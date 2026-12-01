@@ -90,4 +90,5 @@ describe('useFloatingPosition', () => {
     expect(removeListener).toHaveBeenCalledWith('resize', expect.any(Function));
     expect(removeListener).toHaveBeenCalledWith('scroll', expect.any(Function), true);
   });
+
 });

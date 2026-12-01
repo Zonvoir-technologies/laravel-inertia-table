@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch, type ComputedRef } from 'vue';
+import { ref, computed, watch, useSlots, type ComponentPublicInstance, type ComputedRef } from 'vue';
 import { useFloatingPopover } from '../../composables/useFloatingPopover';
 import { useTableConfiguration, useTableDarkMode } from '../../config/tableConfig';
 
@@ -30,6 +30,7 @@ export type CommonDatepickerProps = {
   name?: string;
   id?: string;
   teleport?: boolean;
+  scrollLockSelector?: string;
 };
 
 const props = withDefaults(
@@ -52,6 +53,7 @@ const props = withDefaults(
     name: undefined,
     id: undefined,
     teleport: true,
+    scrollLockSelector: undefined,
   },
 );
 
@@ -65,7 +67,13 @@ const isOpen = ref(false);
 const containerRef = ref<HTMLElement | null>(null);
 const triggerRef = ref<HTMLElement | null>(null);
 const popoverRef = ref<HTMLElement | null>(null);
-const nativeInputRef = ref<HTMLInputElement | null>(null);
+const slots = useSlots();
+
+const setCustomTriggerRef = (element: Element | ComponentPublicInstance | null): void => {
+  if (slots.trigger && element instanceof HTMLElement) {
+    triggerRef.value = element;
+  }
+};
 
 const tableConfig = useTableConfiguration();
 const { isDark: tableIsDark, darkClass } = useTableDarkMode(tableConfig);
@@ -81,6 +89,7 @@ const {
   isOpen,
   defaultWidth: 280,
   defaultHeight: 330,
+  scrollLockSelector: props.scrollLockSelector,
   onClose: () => {
     isOpen.value = false;
   },
@@ -118,8 +127,8 @@ const orderedWeekdayLetters = computed(() => {
 
 // Year options for dropdown: from minDate/1970 to maxDate/2100
 const yearOptions = computed(() => {
-  let startYear = 1970;
-  let endYear = 2050;
+  let startYear = 1900;
+  let endYear = 2100;
   if (props.minDate) {
     const minY = parseInt(props.minDate.substring(0, 4), 10);
     if (!isNaN(minY)) startYear = Math.min(startYear, minY);
@@ -200,6 +209,8 @@ const displayLabel = computed(() => {
   return `${datePart} ${h12}:${mm} ${period}`;
 });
 
+const nativeInputRef = ref<HTMLInputElement | null>(null);
+
 // Value for hidden native input
 const nativeInputValue = computed(() => {
   if (!props.modelValue) return '';
@@ -217,6 +228,13 @@ const nativeInputValue = computed(() => {
   }
   return props.modelValue;
 });
+
+const onNativeInputChange = (event: Event) => {
+  const target = event.target as HTMLInputElement;
+  const val = target.value;
+  emit('update:modelValue', val);
+  emit('change', event);
+};
 
 // Normalized presets
 const normalizedPresets = computed<PresetItem[]>(() => {
@@ -535,14 +553,6 @@ const onTriggerKeydown = (event: KeyboardEvent) => {
   }
 };
 
-// Native input synchronization
-const onNativeInputChange = (event: Event) => {
-  const target = event.target as HTMLInputElement;
-  const val = target.value;
-  emit('update:modelValue', val);
-  emit('change', event);
-};
-
 defineExpose({
   open,
   close,
@@ -552,10 +562,12 @@ defineExpose({
 
 <template>
   <div ref="containerRef" class="zonvoir-common-datepicker relative w-full select-none">
+    <div :ref="setCustomTriggerRef" class="w-full min-w-0">
+      <slot name="trigger" :open="open" :close="close" :toggle="toggleOpen" :is-open="isOpen" :display-label="displayLabel">
     <!-- Trigger Button (styled consistently with CommonSelect) -->
     <div
       :id="id"
-      ref="triggerRef"
+          ref="triggerRef"
       role="combobox"
       tabindex="0"
       :aria-expanded="isOpen"
@@ -628,6 +640,8 @@ defineExpose({
           </svg>
         </span>
       </div>
+    </div>
+      </slot>
     </div>
 
     <!-- Calendar Popover (Matches Reference Image) -->

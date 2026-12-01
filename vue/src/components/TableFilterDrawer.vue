@@ -68,7 +68,7 @@ const drawerClasses = computed(() => {
   const customFilter = tableConfig.value?.classes?.filter;
   const customDrawer = tableConfig.value?.classes?.filterDrawer ?? tableConfig.value?.classes?.filterPanel;
   const baseClasses =
-    'w-screen max-w-sm sm:max-w-md bg-white shadow-2xl dark:bg-slate-900 flex flex-col border-l border-slate-200 dark:border-slate-800';
+    'w-screen max-w-sm sm:max-w-md bg-white shadow-2xl flex flex-col border-l border-slate-200';
   const darkClasses = isDark.value ? 'bg-slate-900 border-slate-800 text-slate-100' : '';
   return twMerge(baseClasses, darkClasses, customFilter, customDrawer);
 });
@@ -77,7 +77,7 @@ const drawerHeaderClasses = computed(() => {
   const custom =
     tableConfig.value?.classes?.filterDrawerHeader ?? tableConfig.value?.classes?.filterPanelHeader;
   const baseClasses =
-    'shrink-0 flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-slate-800';
+    'shrink-0 flex items-center justify-between border-b border-slate-200 px-5 py-4';
   const darkClasses = isDark.value ? 'border-slate-800 text-slate-100' : '';
   return twMerge(baseClasses, darkClasses, custom);
 });
@@ -86,7 +86,7 @@ const drawerBodyClasses = computed(() => {
   const custom =
     tableConfig.value?.classes?.filterDrawerBody ?? tableConfig.value?.classes?.filterPanelBody;
   const baseClasses =
-    'flex-1 overflow-y-auto px-5 py-2 divide-y divide-slate-100 dark:divide-slate-800';
+    'flex-1 overflow-y-auto px-5 py-2 divide-y divide-slate-100';
   const darkClasses = isDark.value ? 'divide-slate-800' : '';
   return twMerge(baseClasses, darkClasses, custom);
 });
@@ -95,7 +95,7 @@ const drawerFooterClasses = computed(() => {
   const custom =
     tableConfig.value?.classes?.filterDrawerFooter ?? tableConfig.value?.classes?.filterPanelFooter;
   const baseClasses =
-    'shrink-0 flex items-center justify-between border-t border-slate-200 px-5 py-3.5 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/40';
+    'shrink-0 flex items-center justify-between border-t border-slate-200 px-5 py-3.5 bg-slate-50';
   const darkClasses = isDark.value ? 'border-slate-800 bg-slate-950/40 text-slate-400' : '';
   return twMerge(baseClasses, darkClasses, custom);
 });
@@ -363,16 +363,16 @@ const handleReset = () => {
             <!-- Header -->
             <div :class="drawerHeaderClasses">
               <div class="flex items-center gap-2.5">
-                <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--zt-primary-50,#f8fafc)] text-[var(--zt-primary,#0f172a)] dark:bg-[var(--zt-primary-950,#020617)] dark:text-[var(--zt-primary-200,#e2e8f0)]">
+                <div :class="isDark ? 'flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--zt-primary-950,#020617)] text-[var(--zt-primary-200,#e2e8f0)]' : 'flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--zt-primary-50,#f8fafc)] text-[var(--zt-primary,#0f172a)]'">
                   <CommonIcon :icon="filterIcon" class="h-4 w-4" />
                 </div>
                 <div>
-                  <h2 class="text-sm font-semibold text-slate-900 dark:text-white">{{ filtersLabel }}</h2>
-                  <p class="text-xs text-slate-500 dark:text-slate-400">Filter records by criteria</p>
+                  <h2 :class="isDark ? 'text-sm font-semibold text-white' : 'text-sm font-semibold text-slate-900'">{{ filtersLabel }}</h2>
+                  <p :class="isDark ? 'text-xs text-slate-400' : 'text-xs text-slate-500'">Filter records by criteria</p>
                 </div>
                 <span
                   v-if="currentActiveCount > 0"
-                  class="ml-1 inline-flex items-center rounded-full bg-[var(--zt-primary-50,#f8fafc)] px-2 py-0.5 text-xs font-semibold text-[var(--zt-primary-700,#334155)] dark:bg-[var(--zt-primary-950,#020617)] dark:text-[var(--zt-primary-200,#e2e8f0)]"
+                  :class="isDark ? 'ml-1 inline-flex items-center rounded-full bg-[var(--zt-primary-950,#020617)] px-2 py-0.5 text-xs font-semibold text-[var(--zt-primary-200,#e2e8f0)]' : 'ml-1 inline-flex items-center rounded-full bg-[var(--zt-primary-50,#f8fafc)] px-2 py-0.5 text-xs font-semibold text-[var(--zt-primary-700,#334155)]'"
                 >
                   {{ currentActiveCount }} active
                 </span>
@@ -380,7 +380,7 @@ const handleReset = () => {
               <button
                 type="button"
                 :aria-label="hideFiltersLabel"
-                class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200 transition-colors"
+                :class="isDark ? 'rounded-lg p-1.5 text-slate-500 hover:bg-slate-800 hover:text-slate-200 transition-colors' : 'rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors'"
                 @click="close"
               >
                 <CommonIcon :icon="filterCloseIcon" class="h-4 w-4" />
@@ -417,7 +417,7 @@ const handleReset = () => {
                   />
                 </template>
               </template>
-              <div v-else class="py-12 text-center text-xs text-slate-400 dark:text-slate-500">
+              <div v-else :class="isDark ? 'py-12 text-center text-xs text-slate-500' : 'py-12 text-center text-xs text-slate-400'">
                 {{ noFiltersLabel }}
               </div>
             </div>

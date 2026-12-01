@@ -6,6 +6,7 @@ namespace Zonvoir\InertiaTable\Columns;
 
 use Closure;
 use Illuminate\Support\Str;
+use Illuminate\Support\Traits\Macroable;
 use ReflectionFunction;
 use ReflectionNamedType;
 use Zonvoir\InertiaTable\Enums\ColumnAlignment;
@@ -14,6 +15,8 @@ use Zonvoir\InertiaTable\Url;
 
 abstract class Column
 {
+    use Macroable;
+
     protected string $name;
 
     protected ?string $key = null;

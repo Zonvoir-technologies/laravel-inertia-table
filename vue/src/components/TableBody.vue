@@ -1,6 +1,7 @@
 <script setup lang="ts" generic="T extends TableRow">
-import type { TableCellValue, TableColumn, TableDefinition, TableRow, TableRowKey } from '../types/table';
+import type { CellUpdatedPayload, TableCellValue, TableColumn, TableDefinition, TableRow, TableRowKey } from '../types/table';
 import CellValue from './CellValue.vue';
+import EditableValue from './EditableValue.vue';
 import TableCell from './TableCell.vue';
 import TableRowComponent from './TableRow.vue';
 import { useTableConfiguration } from '../config/tableConfig';
@@ -17,6 +18,7 @@ export type TableBodyProps<T extends TableRow> = {
 }
 
 export type CellClickPayload<T extends TableRow> = {
+  name?: string;
   row: T;
   column: TableColumn;
   value: TableCellValue;
@@ -36,6 +38,8 @@ const tableConfig = useTableConfiguration();
 const emit = defineEmits<{
   rowClick: [row: T, column: TableColumn | null, event: MouseEvent];
   cellClick: [payload: CellClickPayload<T>];
+  cellUpdated: [payload: CellUpdatedPayload<T>];
+  editError: [message: string];
 }>();
 
 const columnFromEvent = (event: MouseEvent): TableColumn | null => {
@@ -103,12 +107,23 @@ const cellValueFor = (row: T, column: TableColumn, rowIndex: number): TableCellV
             :row-index="rowIndex"
             :value="cellValueFor(row, column, rowIndex)"
           >
-            <CellValue
+            <EditableValue
               :column="column"
               :row="row"
-              :row-index="rowIndex"
-              :row-number-start="rowNumberStart"
-            />
+              :table-class="typeof table?.meta?.table === 'string' ? table.meta.table : null"
+              :table-name="table?.name"
+              @interaction="(event) => emitCellClick({ name: row._column_editing?.[column.attribute]?.emit ?? column.editor?.emit ?? 'cell-click', row, column, value: cellValueFor(row, column, rowIndex), event: event as MouseEvent })"
+              @updated="(payload) => emit('cellUpdated', { row, column, ...payload })"
+              @error="(message) => emit('editError', message)"
+              v-slot="{ row: editedRow }"
+            >
+              <CellValue
+                :column="column"
+                :row="editedRow"
+                :row-index="rowIndex"
+                :row-number-start="rowNumberStart"
+              />
+            </EditableValue>
           </slot>
         </TableCell>
       </slot>

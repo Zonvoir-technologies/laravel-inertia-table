@@ -132,10 +132,11 @@ const orderedWeekdayLetters = computed(() => {
   return letters;
 });
 
-// Year options for dropdown: from minDate/1970 to maxDate/2050
+
+// Year options for dropdown: from minDate/1900 to maxDate/2100
 const yearOptions = computed(() => {
-  let startYear = 1970;
-  let endYear = 2050;
+  let startYear = 1900;
+  let endYear = 2100;
   if (props.minDate) {
     const minY = parseInt(props.minDate.substring(0, 4), 10);
     if (!isNaN(minY)) startYear = Math.min(startYear, minY);

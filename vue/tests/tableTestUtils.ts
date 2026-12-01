@@ -8,6 +8,7 @@ export const installTableTestHooks = (): void => {
 
   beforeEach(() => {
     vi.mocked(router.visit).mockReset();
+    vi.mocked(router.replace).mockReset().mockImplementation((options) => options.onFinish?.());
     HTMLElement.prototype.hasPointerCapture ??= vi.fn(() => false);
     HTMLElement.prototype.setPointerCapture ??= vi.fn();
     HTMLElement.prototype.releasePointerCapture ??= vi.fn();

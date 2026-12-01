@@ -2,10 +2,13 @@
 
 declare(strict_types=1);
 
-
 use Zonvoir\InertiaTable\Columns\TextColumn;
 use Zonvoir\InertiaTable\Enums\ColumnAlignment;
 use Zonvoir\InertiaTable\Url;
+
+it('does not register Pro editing APIs in Core', function (): void {
+    expect(TextColumn::hasMacro('editable'))->toBeFalse();
+});
 
 it('serializes common column configuration', function (): void {
     $column = TextColumn::make('author.name')

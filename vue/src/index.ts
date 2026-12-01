@@ -34,10 +34,19 @@ export { default as CommonSelect, type CommonSelectProps, type SelectItem, type 
 export { default as CommonDatepicker, type CommonDatepickerProps, type PresetItem, type PresetInput } from './components/Common/CommonDatepicker.vue';
 export { default as CommonDateRangePicker, type CommonDateRangePickerProps } from './components/Common/CommonDateRangePicker.vue';
 
+// Kanban components
+export { default as KanbanBoard, type KanbanBoardProps } from './components/kanban/KanbanBoard.vue';
+export { default as KanbanColumn, type KanbanColumnProps } from './components/kanban/KanbanColumn.vue';
+export { default as KanbanCard, type KanbanCardProps } from './components/kanban/KanbanCard.vue';
+export { default as KanbanViewSwitcher, type KanbanViewSwitcherProps } from './components/kanban/KanbanViewSwitcher.vue';
+export { default as KanbanCardList, type KanbanCardListProps } from './components/kanban/KanbanCardList.vue';
+export { default as KanbanEmptyState, type KanbanEmptyStateProps } from './components/kanban/KanbanEmptyState.vue';
+
 export { useTable } from './composables/useTable';
 export { useActions } from './composables/useActions';
 export { useFloatingPopover } from './composables/useFloatingPopover';
 export { useColumnPersistence, type UseColumnPersistenceOptions, type UseColumnPersistenceReturn } from './composables/useColumnPersistence';
+export { useKanban, type UseKanbanOptions, type UseKanbanReturn } from './composables/useKanban';
 export {
   useScreenSize,
   setScreenSize,
@@ -127,4 +136,17 @@ export type {
   TableRowKey,
   TableSorting,
   TableState,
+  TableViewMode,
+  TableViewsConfig,
+  CellUpdatedPayload,
+  CardColumnUpdatedPayload,
+  KanbanCapabilities,
+  KanbanCardAllowed,
+  KanbanCardPayload,
+  KanbanCardClickPayload,
+  KanbanCardColumnClickPayload,
+  KanbanColumnPagination,
+  KanbanColumnPayload,
+  KanbanPayload,
+  KanbanPaginationMode,
 } from './types/table';

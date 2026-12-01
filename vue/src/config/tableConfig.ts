@@ -87,6 +87,23 @@ export type TableLabels = {
   // Reordering labels
   dragToReorder: string;
   resetOrder: string;
+
+  // Kanban labels
+  viewTable: string;
+  viewKanban: string;
+  viewSwitcher: string;
+  loadMore: string;
+  noCards: string;
+  dragCard: string;
+  moveCard: string;
+  moveCardTo: (column: string) => string;
+  reorderCard: string;
+  reorderColumn: string;
+  loadingCards: string;
+  cardMoveSuccess: string;
+  cardMoveFailed: string;
+  cardReorderSuccess: string;
+  cardReorderFailed: string;
   [key: string]: string | ((...args: never[]) => string);
 };
 
@@ -121,6 +138,14 @@ export type TableIcons = {
 
   // Reordering icons
   dragHandle: TableIcon | null;
+
+  // Kanban icons
+  viewTable: TableIcon | null;
+  viewKanban: TableIcon | null;
+  cardDragHandle: TableIcon | null;
+  columnDragHandle: TableIcon | null;
+  cardActionMenu: TableIcon | null;
+  loadMore: TableIcon | null;
   [key: string]: TableIcon | null;
 };
 
@@ -194,6 +219,26 @@ export type TableClasses = {
   reorderDropdownItem: string;
   reorderDropTargetTop: string;
   reorderDropTargetBottom: string;
+
+  // Kanban classes
+  kanbanBoard: string;
+  kanbanColumn: string;
+  kanbanColumnDragging: string;
+  kanbanColumnHeader: string;
+  kanbanColumnTitle: string;
+  kanbanColumnCount: string;
+  kanbanCardList: string;
+  kanbanCardListDropTarget: string;
+  kanbanCard: string;
+  kanbanCardDragging: string;
+  kanbanCardDropTop: string;
+  kanbanCardDropBottom: string;
+  kanbanEmptyState: string;
+  kanbanLoadMoreButton: string;
+  viewSwitcher: string;
+  viewSwitcherButton: string;
+  viewSwitcherButtonActive: string;
+  viewSwitcherButtonInactive: string;
   [key: string]: string;
 };
 
@@ -249,6 +294,14 @@ export const defaultTableConfiguration: ResolvedTableConfiguration = {
 
     // Reordering icons
     dragHandle: 'akar-icons:drag-vertical',
+
+    // Kanban icons
+    viewTable: 'heroicons:table-cells',
+    viewKanban: 'heroicons:view-columns',
+    cardDragHandle: null,
+    columnDragHandle: null,
+    cardActionMenu: 'heroicons:ellipsis-vertical',
+    loadMore: 'heroicons:arrow-down',
   },
   classes: {
     root: 'zt-table flex max-w-full items-stretch border border-slate-200 bg-white shadow-sm rounder-md',
@@ -320,6 +373,26 @@ export const defaultTableConfiguration: ResolvedTableConfiguration = {
     reorderDropdownItem: 'relative cursor-grab active:cursor-grabbing select-none transition-colors duration-150',
     reorderDropTargetTop: 'border-t-2 border-slate-500',
     reorderDropTargetBottom: 'border-b-2 border-slate-500',
+
+    // Kanban classes
+    kanbanBoard: 'zt-kanban-board flex w-full gap-4 overflow-x-auto pb-4 pt-1 items-stretch overscroll-x-contain',
+    kanbanColumn: 'zt-kanban-column flex min-w-80 flex-1 flex-col rounded-lg border border-slate-200 bg-slate-100 transition-colors',
+    kanbanColumnDragging: 'opacity-50 ring-2 ring-primary-500',
+    kanbanColumnHeader: 'zt-kanban-column-header flex items-center justify-between px-3 py-2.5 font-semibold text-sm text-slate-800 border-b border-slate-200/60',
+    kanbanColumnTitle: 'flex items-center gap-2 truncate',
+    kanbanColumnCount: 'inline-flex items-center justify-center px-2 py-0.5 text-xs font-medium rounded-full bg-slate-200 text-slate-700',
+    kanbanCardList: 'zt-kanban-card-list flex min-h-[120px] flex-1 flex-col gap-2 p-2 max-h-[calc(100vh-280px)] overflow-y-auto overscroll-y-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+    kanbanCardListDropTarget: 'bg-slate-200/60 rounded-md ring-2 ring-dashed ring-slate-400',
+    kanbanCard: 'zt-kanban-card group relative flex flex-col rounded-lg border border-slate-200 bg-white px-3 py-2.5 shadow-sm transition-colors duration-150 hover:border-slate-300 hover:shadow',
+    kanbanCardDragging: 'opacity-40 scale-95 shadow-lg',
+    kanbanCardDropTop: 'border-t-2 border-primary-500',
+    kanbanCardDropBottom: 'border-b-2 border-primary-500',
+    kanbanEmptyState: 'zt-kanban-empty-state flex flex-col items-center justify-center p-6 text-center text-xs text-slate-400',
+    kanbanLoadMoreButton: 'w-full py-2 text-xs font-medium text-slate-600 hover:text-slate-900 bg-white/60 hover:bg-white rounded-md border border-slate-200 transition-colors cursor-pointer',
+    viewSwitcher: 'zt-view-switcher inline-flex h-9 items-center rounded-lg p-0.5 bg-slate-100 border border-slate-200',
+    viewSwitcherButton: 'inline-flex h-full items-center gap-1.5 px-3 text-[13px] font-medium rounded-md transition-colors cursor-pointer',
+    viewSwitcherButtonActive: 'bg-white text-slate-900 shadow-xs',
+    viewSwitcherButtonInactive: 'text-slate-600 hover:text-slate-900',
   },
   labels: {
     actions: 'Actions',
@@ -406,6 +479,23 @@ export const defaultTableConfiguration: ResolvedTableConfiguration = {
     // Reordering labels
     dragToReorder: 'Drag to reorder',
     resetOrder: 'Reset to default order',
+
+    // Kanban labels
+    viewTable: 'Table',
+    viewKanban: 'Kanban',
+    viewSwitcher: 'View switcher',
+    loadMore: 'Load more',
+    noCards: 'No cards in this column',
+    dragCard: 'Drag card',
+    moveCard: 'Move card',
+    moveCardTo: (column: string): string => `Move to ${column}`,
+    reorderCard: 'Reorder card',
+    reorderColumn: 'Reorder column',
+    loadingCards: 'Loading cards...',
+    cardMoveSuccess: 'Card moved successfully',
+    cardMoveFailed: 'Failed to move card',
+    cardReorderSuccess: 'Cards reordered',
+    cardReorderFailed: 'Failed to reorder cards',
   },
   darkMode: {
     enabled: false,
@@ -456,6 +546,18 @@ const defaultDarkTableClasses: Partial<TableClasses> = {
   reorderResetButton: 'dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200',
   dragHandle: 'dark:hover:text-slate-300',
   reorderDraggingHeaderCell: 'dark:bg-slate-800',
+
+  // Kanban dark mode classes
+  kanbanColumn: 'dark:bg-slate-900 dark:border-slate-800',
+  kanbanColumnHeader: 'dark:text-slate-100 dark:border-slate-800',
+  kanbanColumnCount: 'dark:bg-slate-800 dark:text-slate-200',
+  kanbanCardListDropTarget: 'dark:bg-slate-800 dark:ring-slate-600',
+  kanbanCard: 'dark:bg-slate-950 dark:border-slate-800 dark:hover:border-slate-700 dark:hover:bg-slate-900',
+  kanbanEmptyState: 'dark:text-slate-400',
+  kanbanLoadMoreButton: 'dark:text-slate-400 dark:hover:text-slate-200 dark:bg-slate-950 dark:hover:bg-slate-800 dark:border-slate-800',
+  viewSwitcher: 'dark:bg-slate-800 dark:border-slate-700',
+  viewSwitcherButtonActive: 'dark:bg-slate-700 dark:text-white',
+  viewSwitcherButtonInactive: 'dark:text-slate-400 dark:hover:text-slate-200',
 };
 
 const uniqueClassTokens = (className: string): string => [...new Set(className.trim().split(/\s+/).filter(Boolean))].join(' ');

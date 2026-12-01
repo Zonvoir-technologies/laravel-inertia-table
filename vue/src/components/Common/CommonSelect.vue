@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue';
+import { twMerge } from 'tailwind-merge';
+import { useTableDarkMode } from '../../config/tableConfig';
 
 export interface SelectOption {
   value: string | number | boolean;
@@ -34,6 +36,7 @@ export type CommonSelectProps = {
   searchable?: boolean;
   searchPlaceholder?: string;
   useIndexValue?: boolean;
+  followTableTheme?: boolean;
   name?: string;
   id?: string;
 };
@@ -51,6 +54,7 @@ const props = withDefaults(
     searchable: false,
     searchPlaceholder: 'Search options...',
     useIndexValue: false,
+    followTableTheme: false,
     name: undefined,
     id: undefined,
   },
@@ -60,6 +64,10 @@ const emit = defineEmits<{
   (e: 'update:modelValue', value: string | number | boolean | (string | number | boolean)[]): void;
   (e: 'change', value: Event | string | number | boolean | (string | number | boolean)[]): void;
 }>();
+
+const { isDark } = useTableDarkMode();
+const themedClass = (baseClass: string, darkClass: string): string =>
+  twMerge(baseClass, !props.followTableTheme || isDark.value ? darkClass : '');
 
 const isOpen = ref(false);
 const highlightedIndex = ref(-1);
@@ -463,8 +471,8 @@ defineExpose({
         'w-full min-w-0 flex items-center justify-between rounded-lg border text-xs shadow-xs transition-colors cursor-pointer select-none text-left focus:outline-none',
         compact ? 'px-2.5 py-1.5' : 'px-3 py-2',
         isOpen
-          ? 'border-[var(--zt-primary,#64748b)] ring-2 ring-[var(--zt-primary,#64748b)]/20 dark:border-[var(--zt-primary,#94a3b8)] dark:ring-[var(--zt-primary,#94a3b8)]/20'
-          : 'border-slate-200 bg-white hover:border-slate-300 focus:border-[var(--zt-primary,#64748b)] focus:ring-2 focus:ring-[var(--zt-primary,#64748b)]/20 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-slate-600 dark:focus:border-[var(--zt-primary,#94a3b8)] dark:focus:ring-2 dark:focus:ring-[var(--zt-primary,#94a3b8)]/20',
+          ? themedClass('border-[var(--zt-primary,#64748b)] ring-2 ring-[var(--zt-primary,#64748b)]/20', 'dark:border-[var(--zt-primary,#94a3b8)] dark:ring-[var(--zt-primary,#94a3b8)]/20')
+          : themedClass('border-slate-200 bg-white hover:border-slate-300 focus:border-[var(--zt-primary,#64748b)] focus:ring-2 focus:ring-[var(--zt-primary,#64748b)]/20', 'dark:border-slate-700 dark:bg-slate-800 dark:hover:border-slate-600 dark:focus:border-[var(--zt-primary,#94a3b8)] dark:focus:ring-2 dark:focus:ring-[var(--zt-primary,#94a3b8)]/20'),
         disabled ? 'cursor-not-allowed opacity-50 pointer-events-none' : '',
       ]"
       @click="toggleOpen"
@@ -474,8 +482,8 @@ defineExpose({
         :class="[
           'truncate font-medium',
           selectedValues.length > 0
-            ? 'text-slate-900 dark:text-slate-100'
-            : 'text-slate-400 dark:text-slate-500',
+            ? themedClass('text-slate-900', 'dark:text-slate-100')
+            : themedClass('text-slate-400', 'dark:text-slate-500'),
         ]"
       >
         {{ displayLabel }}
@@ -513,18 +521,18 @@ defineExpose({
         v-if="isOpen"
         ref="dropdownRef"
         :class="[
-          'absolute left-0 z-50 w-full min-w-[140px] overflow-hidden rounded-xl border border-slate-200 bg-white text-xs shadow-xl ring-1 ring-slate-900/5 focus:outline-none dark:border-slate-800 dark:bg-slate-900 dark:ring-white/10',
+          themedClass('absolute left-0 z-50 w-full min-w-[140px] overflow-hidden rounded-xl border border-slate-200 bg-white text-xs shadow-xl ring-1 ring-slate-900/5 focus:outline-none', 'dark:border-slate-800 dark:bg-slate-900 dark:ring-white/10'),
           placement === 'top' ? 'bottom-full mb-1' : 'top-full mt-1',
         ]"
       >
-        <div v-if="searchable" class="border-b border-slate-100 p-1.5 dark:border-slate-800">
+        <div v-if="searchable" :class="themedClass('border-b border-slate-100 p-1.5', 'dark:border-slate-800')">
           <input
             ref="searchInputRef"
             v-model="searchQuery"
             type="search"
             :placeholder="searchPlaceholder"
             :aria-label="`Search ${ariaLabel.toLowerCase()}`"
-            class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-900 outline-none placeholder:text-slate-400 focus:border-[var(--zt-primary,#64748b)] focus:ring-2 focus:ring-[var(--zt-primary,#64748b)]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500"
+            :class="themedClass('w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-900 outline-none placeholder:text-slate-400 focus:border-[var(--zt-primary,#64748b)] focus:ring-2 focus:ring-[var(--zt-primary,#64748b)]/20', 'dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500')"
             @input="onSearchInput"
             @keydown="onSearchKeydown"
           />
@@ -538,7 +546,7 @@ defineExpose({
           <template v-for="(group, gIdx) in groupedOptions" :key="gIdx">
             <div
               v-if="group.name"
-              class="px-2.5 py-1.5 text-[11px] font-semibold text-slate-400 dark:text-slate-500"
+              :class="themedClass('px-2.5 py-1.5 text-[11px] font-semibold text-slate-400', 'dark:text-slate-500')"
             >
               {{ group.name }}
             </div>
@@ -551,10 +559,10 @@ defineExpose({
               :class="[
                 'relative flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-medium cursor-pointer transition-colors select-none',
                 isSelected(opt)
-                  ? 'bg-slate-50 text-slate-900 font-semibold dark:bg-slate-800/80 dark:text-white'
-                  : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white',
+                  ? themedClass('bg-slate-50 text-slate-900 font-semibold', 'dark:bg-slate-800/80 dark:text-white')
+                  : themedClass('text-slate-700 hover:bg-slate-100', 'dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white'),
                 flatOptions.findIndex((o) => String(o.value) === String(opt.value)) === highlightedIndex
-                  ? 'bg-slate-100 dark:bg-slate-800'
+                  ? themedClass('bg-slate-100', 'dark:bg-slate-800')
                   : '',
                 opt.disabled ? 'cursor-not-allowed opacity-40' : '',
               ]"
@@ -562,7 +570,7 @@ defineExpose({
               @mouseenter="highlightedIndex = flatOptions.findIndex((o) => String(o.value) === String(opt.value))"
             >
               <span class="truncate">{{ opt.label }}</span>
-              <span v-if="isSelected(opt)" class="ml-2 flex shrink-0 items-center text-slate-900 dark:text-white">
+              <span v-if="isSelected(opt)" :class="themedClass('ml-2 flex shrink-0 items-center text-slate-900', 'dark:text-white')">
                 <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
                   <path
                     fill-rule="evenodd"
@@ -576,7 +584,7 @@ defineExpose({
           <div
             v-if="flatOptions.length === 0"
             role="status"
-            class="px-2.5 py-3 text-center text-xs text-slate-400 dark:text-slate-500"
+            :class="themedClass('px-2.5 py-3 text-center text-xs text-slate-400', 'dark:text-slate-500')"
           >
             No options found
           </div>

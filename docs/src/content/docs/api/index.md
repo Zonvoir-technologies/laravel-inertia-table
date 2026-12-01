@@ -45,6 +45,7 @@ Use this index to jump from namespaces to focused reference pages. The layout is
 ## Zonvoir\InertiaTablePro\Concerns
 
 <ul class="api-list">
+  <li><a href="/api/inline-editing/"><code>Inline Editing</code><span>Editable column configuration, update transport, and Vue event contract.</span></a></li>
   <li><a href="/api/column-reordering/"><code>HasColumnPersistence</code><span>User preference column ordering and persistence trait.</span></a></li>
   <li><a href="/api/column-reordering/#php-service-tablepreferenceservice"><code>TablePreferenceService</code><span>Backend preference persistence service.</span></a></li>
   <li><a href="/api/column-reordering/#vue-composable-usecolumnpersistence"><code>useColumnPersistence</code><span>Vue persistence composable.</span></a></li>

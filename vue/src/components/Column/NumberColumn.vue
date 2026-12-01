@@ -9,7 +9,7 @@ type NumberColumnProps = {
 }
 
 const props = defineProps<NumberColumnProps>();
-const rawValue: ComputedRef<TableCellValue> = useRawValue(props.column, props.row);
+const rawValue: ComputedRef<TableCellValue> = useRawValue(() => props.column, () => props.row);
 
 const stringMeta = (key: string, fallback = ''): string => {
   const value = props.column.meta[key];

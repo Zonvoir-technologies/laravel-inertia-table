@@ -5,6 +5,22 @@ export type TableMetaValue = TableMetaPrimitive | TableMetaPrimitive[] | TableMe
 export type TableCellValue = TableMetaValue | Date;
 export type TableMeta = Record<string, TableMetaValue>;
 
+export type ColumnEditorOption = {
+  value: TableMetaPrimitive;
+  label: string;
+};
+
+export type ColumnEditor = {
+  enabled: boolean;
+  authorized?: boolean;
+  type: 'text' | 'textarea' | 'number' | 'boolean' | 'select' | 'date' | 'datetime-local' | 'image-url' | string;
+  options?: ColumnEditorOption[] | Record<string, TableMetaPrimitive> | TableMetaPrimitive[];
+  persisted?: boolean;
+  endpoint?: string;
+  emit?: string | null;
+  width?: number;
+};
+
 export type ImageSize = 'small' | 'medium' | 'large' | 'extra-large';
 
 export type ImagePosition = 'start' | 'end';
@@ -102,12 +118,14 @@ export type TableErrorState = {
 export type TableRow = {
   id?: TableRowKey | null;
   _primary_key?: TableRowKey | null;
+  _edit_key?: TableRowKey | null;
   _url?: TableUrlValue;
   _column_urls?: Record<string, TableUrlValue>;
   _column_images?: Record<string, ImageConfig>;
+  _column_editing?: Record<string, ColumnEditor>;
   _actions?: TableAction[] | string | null;
   _selectable?: boolean;
-  [key: string]: TableCellValue | TableUrlValue | Record<string, TableUrlValue> | Record<string, ImageConfig> | TableAction[];
+  [key: string]: TableCellValue | TableUrlValue | Record<string, TableUrlValue> | Record<string, ImageConfig> | Record<string, ColumnEditor> | TableAction[];
 }
 
 export type TableColumn = {
@@ -132,7 +150,8 @@ export type TableColumn = {
   tooltip?: string | null;
   defaultValue?: TableCellValue;
   meta: TableMeta;
-  [key: string]: TableCellValue | TableMeta | undefined;
+  editor?: ColumnEditor | null;
+  [key: string]: TableCellValue | TableMeta | ColumnEditor | undefined | null;
 }
 
 export type PaginationType = 'full' | 'simple' | 'cursor' | 'standard';
@@ -257,6 +276,127 @@ export type TableState = {
   [key: string]: TableMetaValue | Record<string, boolean> | string[] | TableFiltersState | undefined;
 }
 
+export type TableViewMode = 'table' | 'kanban' | string;
+
+export type TableViewsConfig = {
+  available: string[];
+  active: string;
+  default: string;
+};
+
+export type KanbanCardAllowed = {
+  destinations: string[];
+  reorder: boolean;
+};
+
+export type KanbanCardPayload = {
+  id: string | number;
+  _edit_key?: TableRowKey | null;
+  title?: string | null;
+  description?: string | null;
+  avatar?: string | null;
+  _url?: TableUrlValue;
+  _column_images?: Record<string, ImageConfig>;
+  _column_editing?: Record<string, ColumnEditor>;
+  values?: Record<string, TableCellValue>;
+  group: string | number | boolean | null;
+  order?: number | null;
+  allowed?: KanbanCardAllowed;
+  actions?: TableAction[];
+  [key: string]: unknown;
+};
+
+export type CellUpdatedPayload<T extends TableRow = TableRow> = {
+  row: T;
+  column: TableColumn;
+  value: TableCellValue;
+  previousValue: TableCellValue;
+};
+
+export type CardColumnUpdatedPayload = {
+  card: KanbanCardPayload;
+  column: TableColumn;
+  value: TableCellValue;
+  previousValue: TableCellValue;
+  image?: ImageConfig | null;
+};
+
+export type KanbanCardClickPayload = {
+  row: KanbanCardPayload;
+  cardId: string | number;
+  columnId: string;
+  url: TableUrlValue;
+  event: MouseEvent | KeyboardEvent;
+};
+
+export type KanbanCardColumnClickPayload = {
+  name: string;
+  row: KanbanCardPayload;
+  cardId: string | number;
+  columnId: string;
+  attribute: string;
+  value: TableCellValue;
+  column: TableColumn;
+  event: MouseEvent | KeyboardEvent;
+};
+
+export type KanbanColumnPagination = {
+  page: number;
+  perPage: number;
+  lastPage: number;
+  hasMore: boolean;
+};
+
+export type KanbanPaginationMode = 'infinite' | 'load-more';
+
+export type KanbanColumnPayload = {
+  key: string;
+  value: string | number | boolean | null;
+  label: string;
+  meta?: TableMeta;
+  cards: KanbanCardPayload[];
+  metric: number;
+  pagination: KanbanColumnPagination;
+  [key: string]: unknown;
+};
+
+export type KanbanCapabilities = {
+  move: boolean;
+  reorderCards: boolean;
+  reorderColumns: boolean;
+};
+
+export type KanbanPayload = {
+  table: string;
+  name: string | null;
+  groupBy: string;
+  displayAttributes?: {
+    title?: string | null;
+    description?: string | null;
+    avatar?: string | null;
+  };
+  capabilities: KanbanCapabilities;
+  state: {
+    columns: Record<string, number>;
+  };
+  queryString: {
+    view: string;
+    columns: string;
+  };
+  endpoints: {
+    move: string;
+    reorder: string;
+  };
+  emptyState?: false | TableEmptyState;
+  paginationMode?: KanbanPaginationMode;
+  columns: KanbanColumnPayload[];
+  cardColumns?: TableColumn[];
+  titleColumn?: TableColumn | null;
+  descriptionColumn?: TableColumn | null;
+  avatarColumn?: TableColumn | null;
+  [key: string]: unknown;
+};
+
 export type TableResource<T extends TableRow = TableRow> = {
   name?: string;
   columns?: Array<Partial<TableColumn>>;
@@ -283,7 +423,9 @@ export type TableResource<T extends TableRow = TableRow> = {
   filterLayout?: TableFilterLayout;
   filters?: TableFilter[];
   reorderable?: boolean;
-  [key: string]: TableMetaValue | Array<Partial<TableColumn>> | TableRow[] | PaginatedResults<T> | T[] | TableState | boolean | Partial<TablePagination> | PaginationType | TableAction[] | TableExport[] | TableEmptyState | TableFilterLayout | TableFilter[] | undefined;
+  views?: TableViewsConfig;
+  kanban?: KanbanPayload;
+  [key: string]: TableMetaValue | Array<Partial<TableColumn>> | TableRow[] | PaginatedResults<T> | T[] | TableState | boolean | Partial<TablePagination> | PaginationType | TableAction[] | TableExport[] | TableEmptyState | TableFilterLayout | TableFilter[] | TableViewsConfig | KanbanPayload | undefined;
 }
 
 export type TableDefinition<T extends TableRow = TableRow> = {
@@ -310,6 +452,8 @@ export type TableDefinition<T extends TableRow = TableRow> = {
   filterLayout?: TableFilterLayout;
   filters?: TableFilter[];
   reorderable?: boolean;
+  views?: TableViewsConfig;
+  kanban?: KanbanPayload;
   [key: string]: unknown;
 }
 

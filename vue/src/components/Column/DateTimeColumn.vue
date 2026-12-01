@@ -10,7 +10,7 @@ type DateTimeColumnProps = {
 }
 
 const props = defineProps<DateTimeColumnProps>();
-const rawValue: ComputedRef<TableCellValue> = useRawValue(props.column, props.row);
+const rawValue: ComputedRef<TableCellValue> = useRawValue(() => props.column, () => props.row);
 const displayValue: ComputedRef<string> = computed((): string => formatDateValue(props.column, rawValue.value));
 </script>
 

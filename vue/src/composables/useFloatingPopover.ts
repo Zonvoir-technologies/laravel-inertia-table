@@ -1,4 +1,5 @@
 import { ref, computed, watch, onMounted, onBeforeUnmount, type Ref } from 'vue';
+import { useScrollContainerLock } from './useScrollContainerLock';
 
 export interface UseFloatingPopoverOptions {
   triggerRef: Ref<HTMLElement | null>;
@@ -7,6 +8,7 @@ export interface UseFloatingPopoverOptions {
   isOpen: Ref<boolean>;
   defaultWidth?: number;
   defaultHeight?: number;
+  scrollLockSelector?: string;
   onClose?: () => void;
 }
 
@@ -22,6 +24,7 @@ export function useFloatingPopover({
   isOpen,
   defaultWidth = 280,
   defaultHeight = 330,
+  scrollLockSelector,
   onClose,
 }: UseFloatingPopoverOptions) {
   const windowWidth = ref(typeof window !== 'undefined' ? window.innerWidth : 1024);
@@ -51,6 +54,10 @@ export function useFloatingPopover({
   });
 
   const originalOverflowMap = new Map<HTMLElement, string>();
+  const { lock: lockScrollContainer, unlock: unlockScrollContainer } = useScrollContainerLock(
+    triggerRef,
+    (): string | undefined => scrollLockSelector,
+  );
 
   const ensureParentOverflow = () => {
     const startEl = containerRef?.value || triggerRef.value;
@@ -169,6 +176,7 @@ export function useFloatingPopover({
 
   watch(isOpen, (val) => {
     if (val) {
+      lockScrollContainer();
       if (typeof window !== 'undefined') {
         windowWidth.value = window.innerWidth;
       }
@@ -180,6 +188,7 @@ export function useFloatingPopover({
       }, 0);
       addPositionListeners();
     } else {
+      unlockScrollContainer();
       restoreParentOverflow();
       removePositionListeners();
     }
@@ -192,6 +201,7 @@ export function useFloatingPopover({
   onBeforeUnmount(() => {
     document.removeEventListener('pointerdown', handleDocumentClick, true);
     restoreParentOverflow();
+    unlockScrollContainer();
     removePositionListeners();
   });
 

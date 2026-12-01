@@ -1,4 +1,6 @@
 import { computed } from 'vue';
+import { twMerge } from 'tailwind-merge';
+import { useTableDarkMode } from '../../config/tableConfig';
 import type {
   FilterDefinition,
   FilterDraftState,
@@ -17,6 +19,7 @@ export function useFilterField(
     (e: 'enter'): void;
   },
 ) {
+  const { isDark } = useTableDarkMode();
   const comparator = computed(
     () =>
       props.modelValue?.comparator ??
@@ -38,8 +41,12 @@ export function useFilterField(
   );
   const isNull = computed(() => props.modelValue?.value === null);
 
-  const inputClass =
-    'w-full min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 shadow-xs transition-colors focus:border-[var(--zt-primary,#64748b)] focus:outline-none focus:ring-2 focus:ring-[var(--zt-primary,#64748b)]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-[var(--zt-primary,#94a3b8)] dark:focus:ring-2 dark:focus:ring-[var(--zt-primary,#94a3b8)]/20';
+  const inputClass = computed(() => twMerge(
+    'w-full min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 shadow-xs transition-colors focus:border-[var(--zt-primary,#64748b)] focus:outline-none focus:ring-2 focus:ring-[var(--zt-primary,#64748b)]/20',
+    isDark.value
+      ? 'dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-[var(--zt-primary,#94a3b8)] dark:focus:ring-2 dark:focus:ring-[var(--zt-primary,#94a3b8)]/20'
+      : '',
+  ));
 
   const canClear = computed(
     () => props.modelValue && (props.modelValue.active || props.modelValue.value !== ''),
@@ -131,6 +138,7 @@ export function useFilterField(
   };
 
   return {
+    isDark,
     comparator,
     metadata,
     multiple,

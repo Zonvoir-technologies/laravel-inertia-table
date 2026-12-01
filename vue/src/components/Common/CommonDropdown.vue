@@ -5,6 +5,7 @@ import {
   type Ref,
 } from 'vue'
 import { useFloatingPosition, type FloatingPositionContext } from '../../composables/useFloatingPosition'
+import { useScrollContainerLock } from '../../composables/useScrollContainerLock'
 import { useTableConfiguration } from '../../config/tableConfig'
 
 interface PopoverElement extends HTMLElement {
@@ -17,6 +18,7 @@ interface DropdownProps {
   width?: number
   offset?: number
   ariaLabel?: string
+  scrollLockSelector?: string
 }
 
 const props = withDefaults(
@@ -26,6 +28,7 @@ const props = withDefaults(
     width: 176,
     offset: 6,
     ariaLabel: 'Open menu',
+    scrollLockSelector: undefined,
   }
 )
 
@@ -35,6 +38,10 @@ const open: Ref<boolean> = ref(false)
 
 const tableConfig = useTableConfiguration()
 const viewportPadding: number = 8
+const { lock: lockScrollContainer, unlock: unlockScrollContainer } = useScrollContainerLock(
+  triggerRef,
+  (): string | undefined => props.scrollLockSelector,
+)
 
 function getMenuStyle({ triggerRect, floatingRect, viewportWidth, viewportHeight }: FloatingPositionContext): Record<string, string> {
   const spaceLeft: number = triggerRect.left - viewportPadding
@@ -109,6 +116,7 @@ const {
 function close(): void {
   open.value = false
   removeListeners()
+  unlockScrollContainer()
 }
 
 async function toggle(): Promise<void> {
@@ -118,6 +126,7 @@ async function toggle(): Promise<void> {
   }
 
   open.value = true
+  lockScrollContainer()
   await updatePosition()
   addListeners()
 }
@@ -179,6 +188,7 @@ function removeListeners(): void {
 
 onBeforeUnmount((): void => {
   removeListeners()
+  unlockScrollContainer()
 })
 </script>
 
@@ -222,7 +232,7 @@ onBeforeUnmount((): void => {
         :class="[
           tableConfig.darkMode.enabled
             ? ['dark border-slate-700 bg-slate-900 text-slate-100', tableConfig.darkMode.class]
-            : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100',
+            : 'border-slate-200 bg-white text-slate-700',
         ]"
         :data-dark-mode="tableConfig.darkMode.enabled ? 'enabled' : undefined"
         :data-dark-class="tableConfig.darkMode.class"

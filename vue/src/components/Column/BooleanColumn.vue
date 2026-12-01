@@ -13,7 +13,7 @@ type BooleanColumnProps = {
 
 const props = defineProps<BooleanColumnProps>();
 const tableConfig = useTableConfiguration();
-const rawValue: ComputedRef<TableCellValue> = useRawValue(props.column, props.row);
+const rawValue: ComputedRef<TableCellValue> = useRawValue(() => props.column, () => props.row);
 
 function toBool(value: TableCellValue): boolean {
   if (typeof value === 'boolean') return value;

@@ -166,6 +166,7 @@ const updateInput = (event: Event, index: number) => {
     </div>
     <div class="flex flex-col gap-2">
       <CommonSelect
+        follow-table-theme
         :model-value="comparator"
         :options="definition.comparators"
         aria-label="Filter comparator"

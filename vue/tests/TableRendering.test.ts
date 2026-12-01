@@ -151,9 +151,11 @@ describe('Table Rendering', () => {
     expect(badge.classes()).toContain('zt-badge');
     expect(badge.find('[data-icon="heroicons:check-circle"]').exists()).toBe(true);
     expect(wrapper.find('[data-test="zonvoir-table"]').classes()).toContain('zt-table');
+    expect(wrapper.find('[data-test="zonvoir-table"]').classes()).not.toContain('group');
     expect(wrapper.find('thead').classes()).toContain('zt-table-head');
     expect(wrapper.find('tbody').classes()).toContain('zt-table-body');
     expect(wrapper.find('tbody tr').classes()).toContain('zt-table-row');
+    expect(wrapper.find('tbody tr').classes()).toContain('group');
     expect(wrapper.find('tbody td[data-column="status"]').classes()).toContain('zt-table-cell');
   });
 

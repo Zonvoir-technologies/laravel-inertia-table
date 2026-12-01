@@ -23,6 +23,8 @@ type TableActionsProps = {
   selectedKeys?: TableRowKey[];
   selectionMode?: SelectionMode;
   dropdown?: boolean;
+  triggerDataTest?: string;
+  scrollLockSelector?: string;
 }
 
 const props = withDefaults(
@@ -31,7 +33,9 @@ const props = withDefaults(
     row: undefined,
     selectedKeys: (): TableRowKey[] => [],
     selectionMode: 'page',
-    dropdown: false
+    dropdown: false,
+    triggerDataTest: undefined,
+    scrollLockSelector: undefined,
   }
 );
 
@@ -159,7 +163,13 @@ const execute = (action: TableAction, event: MouseEvent): void => {
 </script>
 
 <template>
-  <CommonDropdown v-if="dropdown" align="end" :width="176" :aria-label="tableConfig.labels.rowActions">
+  <CommonDropdown
+    v-if="dropdown"
+    align="end"
+    :width="176"
+    :aria-label="tableConfig.labels.rowActions"
+    :scroll-lock-selector="scrollLockSelector"
+  >
     <template #trigger="{ open, toggle }">
       <CommonButton
         type="button"
@@ -170,6 +180,7 @@ const execute = (action: TableAction, event: MouseEvent): void => {
         :aria-label="tableConfig.labels.rowActions"
         @click.stop="toggle"
         leading-icon="actions"
+        :data-test="triggerDataTest"
       >
       </CommonButton>
     </template>
@@ -197,6 +208,8 @@ const execute = (action: TableAction, event: MouseEvent): void => {
         <CommonIcon v-if="action.icon" :icon="action.icon" class="h-4 w-4" />
         <span>{{ loadingAction === action.key ? tableConfig.labels.working : actionText(action) }}</span>
       </component>
+
+      <slot name="after" :close="close" />
     </template>
   </CommonDropdown>
 

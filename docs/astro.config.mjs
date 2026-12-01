@@ -138,20 +138,38 @@ export default defineConfig({
             { label: 'Multiple Tables', slug: 'core-concepts/multiple-tables' },
             { label: 'Columns', slug: 'core-concepts/columns' },
             { label: 'Toggle Columns', slug: 'core-concepts/toggle-columns' },
+            { label: 'Sorting', slug: 'core-concepts/sorting' },
+            { label: 'Searching', slug: 'core-concepts/searching' },
             {
-              label: 'Column Reordering',
-              slug: 'core-concepts/column-reorder',
+              label: 'Filters',
+              slug: 'core-concepts/filters',
               badge: {
                 text: '★ Pro',
                 variant: 'tip',
                 class: 'zv-pro-badge',
               },
             },
-            { label: 'Sorting', slug: 'core-concepts/sorting' },
-            { label: 'Searching', slug: 'core-concepts/searching' },
             {
-              label: 'Filters',
-              slug: 'core-concepts/filters',
+              label: 'Column Reordering',
+              slug: 'core-concepts/column-reorder',
+              badge: {
+                  text: '★ Pro',
+                  variant: 'tip',
+                  class: 'zv-pro-badge',
+              },
+            },
+            {
+              label: 'Inline Editing',
+              slug: 'core-concepts/inline-editing',
+              badge: {
+                  text: '★ Pro',
+                  variant: 'tip',
+                  class: 'zv-pro-badge',
+              },
+            },
+            {
+              label: 'Kanban Board',
+              slug: 'core-concepts/kanban',
               badge: {
                 text: '★ Pro',
                 variant: 'tip',
@@ -193,6 +211,15 @@ export default defineConfig({
             { label: 'Table', slug: 'api/table' },
             { label: 'Column', slug: 'api/column' },
             {
+              label: 'Inline Editing',
+              slug: 'api/inline-editing',
+              badge: {
+                text: '★ Pro',
+                variant: 'tip',
+                class: 'zv-pro-badge',
+              },
+            },
+            {
               label: 'Column Reordering',
               slug: 'api/column-reordering',
               badge: {
@@ -204,6 +231,15 @@ export default defineConfig({
             {
               label: 'Filters',
               slug: 'api/filters',
+              badge: {
+                text: '★ Pro',
+                variant: 'tip',
+                class: 'zv-pro-badge',
+              },
+            },
+            {
+              label: 'Kanban',
+              slug: 'api/kanban',
               badge: {
                 text: '★ Pro',
                 variant: 'tip',

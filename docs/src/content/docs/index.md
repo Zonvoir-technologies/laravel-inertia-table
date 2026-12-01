@@ -525,6 +525,11 @@ Get Unlimited Projects
 <td class="px-6 py-3.5"><span class="text-slate-300 dark:text-slate-700 font-light text-base select-none">—</span></td>
 <td class="px-6 py-3.5 bg-[#f05a45]/[0.02] dark:bg-[#f05a45]/[0.04]"><span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-800 dark:text-slate-200"><svg class="w-4 h-4 text-[#f05a45] shrink-0" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>Included</span></td>
 </tr>
+<tr class="border-t border-[#f3f4f6cc] dark:border-slate-800/80 hover:bg-[#f05a45]/[0.02] dark:hover:bg-slate-800/30 transition-colors">
+<td class="px-6 py-3.5 text-sm font-medium text-slate-800 dark:text-slate-200"><span class="text-xs font-mono text-slate-400 dark:text-slate-500 mr-2.5">10</span>Interactive Kanban Board View</td>
+<td class="px-6 py-3.5"><span class="text-slate-300 dark:text-slate-700 font-light text-base select-none">—</span></td>
+<td class="px-6 py-3.5 bg-[#f05a45]/[0.02] dark:bg-[#f05a45]/[0.04]"><span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-800 dark:text-slate-200"><svg class="w-4 h-4 text-[#f05a45] shrink-0" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>Included</span></td>
+</tr>
 </tbody>
 </table>
 </div>

@@ -69,10 +69,6 @@ Use the filter type that matches the underlying value. Each type supplies an app
 
 ## Enabling Filters in Table Classes
 
-:::tip[Single Vue Package]
-All filter components (`TableFilterButton`, `TableFilterDrawer`, `TableFilterHeader`, `TableFilterPanel`, and typed filter inputs) are built directly into `@zonvoir/inertia-table-vue`. You do not need to install any separate Pro package on the frontend!
-:::
-
 To activate filters on your table, use one of the two Pro traits:
 
 | Trait | Best For | What it Includes |

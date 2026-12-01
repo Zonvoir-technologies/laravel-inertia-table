@@ -67,7 +67,7 @@ const { isDark, darkClass } = useTableDarkMode(tableConfig);
 const headerClasses = computed(() => {
   const customFilter = tableConfig.value?.classes?.filter;
   const customHeader = tableConfig.value?.classes?.filterHeader;
-  const baseClasses = 'zonvoir-table-filter-header border-b border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900';
+  const baseClasses = 'zonvoir-table-filter-header border-b border-slate-200 bg-white px-4 py-3';
   const darkClasses = isDark.value ? 'bg-slate-900 border-slate-800 text-slate-100' : '';
   return twMerge(baseClasses, darkClasses, customFilter, customHeader);
 });
@@ -393,7 +393,6 @@ onBeforeUnmount(() => {
   }
 });
 
-console.log('TableFilter', props.filters)
 </script>
 
 <template>

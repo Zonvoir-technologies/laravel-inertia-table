@@ -25,10 +25,6 @@ Zonvoir Table Pro allows users to customize the visual order of table columns di
 
 ## Installation & Setup
 
-:::tip[Single Vue Package]
-On the frontend, **no extra packages are needed**. The single `@zonvoir/inertia-table-vue` package includes full built-in support for column reordering, drag-and-drop handles, persistence composables, and filter interfaces out of the box.
-:::
-
 ### 1. Run Migrations
 
 Zonvoir Table Pro ships with a migration that creates the `zonvoir_table_user_preferences` table. Run the database migration:

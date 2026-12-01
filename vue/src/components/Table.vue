@@ -1,5 +1,6 @@
 <script setup lang="ts" generic="T extends TableRow">
 import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, ref, useSlots, watch, type ComponentInternalInstance, type ComputedRef, type Ref, type Slots } from 'vue';
+import { twMerge } from 'tailwind-merge';
 import { useTable, type TableApi } from '../composables/useTable';
 import { useActions, type CustomActionContext, type UseActionsApi } from '../composables/useActions';
 import { hasCustomActionListener, provideTableContext, provideCustomActionHandler } from '../composables/useTableContext';
@@ -7,12 +8,13 @@ import { normalizeTable } from '../helpers/normalizeTable';
 import { visitUrl } from '../helpers/visitUrl';
 import { useScreenSize, type ScreenBreakpoint } from '../composables/useScreenSize';
 import type { ActiveFilterState } from '../composables/useTableFilters';
-import type { TableAction, TableCellValue, TableColumn, TableDefinition, TableExport, TableEmptyState, TableErrorState as TableErrorStateConfig, TableFilterLayout, TableMetaValue, TablePagination, TableResource, TableRow, TableRowKey, TableSorting, TableState, TableUrl, TableUrlValue } from '../types/table';
+import type { CardColumnUpdatedPayload, CellUpdatedPayload, KanbanCardClickPayload, KanbanCardColumnClickPayload, TableAction, TableCellValue, TableColumn, TableDefinition, TableExport, TableEmptyState, TableErrorState as TableErrorStateConfig, TableFilterLayout, TableMetaValue, TablePagination, TableResource, TableRow, TableRowKey, TableSorting, TableState, TableUrl, TableUrlValue } from '../types/table';
 import { provideTableConfiguration, type TableConfiguration } from '../config/tableConfig';
 import EmptyState from './EmptyState.vue';
 import LoadingState from './LoadingState.vue';
 import TableErrorState from './TableErrorState.vue';
 import CellValue from './CellValue.vue';
+import EditableValue from './EditableValue.vue';
 import TablePaginationComponent from './TablePagination.vue';
 import TableBody from './TableBody.vue';
 import TableCell from './TableCell.vue';
@@ -26,6 +28,9 @@ import TableFilterButton from "./TableFilterButton.vue";
 import TableFilterHeader from "./TableFilterHeader.vue";
 import TableFilterPanel from "./TableFilterPanel.vue";
 import TableFilterDrawer from "./TableFilterDrawer.vue";
+import KanbanViewSwitcher from "./kanban/KanbanViewSwitcher.vue";
+import KanbanBoard from "./kanban/KanbanBoard.vue";
+import type { KanbanCardPayload } from '../types/table';
 
 export type TableProps<T extends TableRow> = {
   table?: TableResource<T> | TableDefinition<T>;
@@ -37,11 +42,12 @@ export type TableProps<T extends TableRow> = {
   config?: TableConfiguration;
   reorderable?: boolean;
   filterBreakpoint?: ScreenBreakpoint | number;
+  defaultView?: string;
 }
 
-export type CellClickPayload<T extends TableRow> = { row: T; column: TableColumn; value: TableCellValue; event: MouseEvent };
+export type CellClickPayload<T extends TableRow> = { name?: string; row: T; column: TableColumn; value: TableCellValue; event: MouseEvent };
 export type SelectionMode = 'page' | 'all';
-type QueryStateKey = 'columns' | 'cursor' | 'direction' | 'page' | 'perPage' | 'search' | 'sort' | 'sticky';
+type QueryStateKey = 'columns' | 'cursor' | 'direction' | 'page' | 'perPage' | 'search' | 'sort' | 'sticky' | 'view';
 type QueryValue = string | number | string[] | null;
 type SortPayload = { column: TableColumn; direction: 'asc' | 'desc' };
 
@@ -54,7 +60,8 @@ const props = withDefaults(
     autoVisit: true,
     searchDebounce: 300,
     config: undefined,
-    reorderable: undefined
+    reorderable: undefined,
+    defaultView: undefined
   }
 );
 
@@ -62,11 +69,21 @@ const emit = defineEmits<{
   'custom-action': [action: TableAction, keys: TableRowKey[], onFinish: () => void, context?: CustomActionContext];
   'row-click': [row: T, column: TableColumn | null, event: MouseEvent];
   'cell-click': [payload: CellClickPayload<T>];
+  'cell-updated': [payload: CellUpdatedPayload<T>];
+  'edit-error': [message: string];
   'search-change': [value: string];
   'per-page-change': [value: number];
   'page-click': [url: string | null];
   'filter-change': [filters: ActiveFilterState[]];
   'reorder': [columns: string[]];
+  'view-change': [view: string];
+  'card-move': [payload: { cardId: string | number; fromColumn: string; toColumn: string; card?: KanbanCardPayload }];
+  'card-reorder': [payload: { column: string; ids: Array<string | number> }];
+  'card-click': [payload: KanbanCardClickPayload];
+  'card-column-click': [payload: KanbanCardColumnClickPayload];
+  'card-column-updated': [payload: CardColumnUpdatedPayload];
+  'column-reorder': [columnKeys: string[]];
+  'kanban-error': [error: string];
   retry: [];
 }>();
 
@@ -85,6 +102,10 @@ const isTableDefinition = (
 const instance: ComponentInternalInstance | null = getCurrentInstance();
 const slots: Slots = useSlots();
 const tableConfig = provideTableConfiguration(computed((): TableConfiguration | undefined => props.config));
+const tableRootClasses = computed((): string => twMerge(
+  tableConfig.value.classes.root,
+  tableConfig.value.darkMode.enabled ? tableConfig.value.classes.rootDark : '',
+));
 
 const tableDefinition: ComputedRef<TableDefinition<T>> = computed((): TableDefinition<T> =>
   isTableDefinition(props.table) ? props.table : normalizeTable<T>(props.table ?? {})
@@ -205,6 +226,37 @@ const columnsWithForwardedHeaderSlots: ComputedRef<TableColumn[]> = computed(():
 const visibleColumnCount: ComputedRef<number> = computed((): number =>
   Math.max(visibleColumns.value.length + (selectable.value ? 1 : 0), 1)
 );
+
+const availableViews: ComputedRef<string[]> = computed((): string[] => {
+  return tableDefinition.value.views?.available ?? ['table'];
+});
+
+const defaultView: ComputedRef<string> = computed((): string => {
+  return props.defaultView ?? tableDefinition.value.views?.default ?? 'table';
+});
+
+const activeView: Ref<string> = ref<string>(tableDefinition.value.views?.active ?? defaultView.value);
+
+watch(
+  (): string | undefined => tableDefinition.value.views?.active,
+  (newActive: string | undefined): void => {
+    if (newActive) {
+      activeView.value = newActive;
+    }
+  },
+  { immediate: true }
+);
+
+const hasMultipleViews: ComputedRef<boolean> = computed((): boolean => availableViews.value.length > 1);
+
+const switchView = (view: string): void => {
+  activeView.value = view;
+  emit('view-change', view);
+
+  if (props.autoVisit) {
+    visitWithQuery({ view });
+  }
+};
 
 const allVisibleRowsSelected: ComputedRef<boolean> = computed(
   (): boolean =>
@@ -402,6 +454,13 @@ const retryTable = (): void => {
 };
 
 const queryKey = (key: QueryStateKey): string => {
+  if (key === 'view') {
+    const kanbanViewKey = tableDefinition.value.kanban?.queryString?.view;
+    if (typeof kanbanViewKey === 'string' && kanbanViewKey !== '') {
+      return kanbanViewKey;
+    }
+  }
+
   const queryString: TableMetaValue = tableDefinition.value.meta.queryString;
 
   if (queryString && typeof queryString === 'object' && !Array.isArray(queryString)) {
@@ -420,6 +479,10 @@ const queryKeyAliases = (key: QueryStateKey): string[] => {
 
   if (tableDefinition.value.name) {
     keys.push(`${tableDefinition.value.name}[${key}]`);
+  }
+
+  if (key === 'view' && tableDefinition.value.kanban?.queryString?.view) {
+    keys.push(tableDefinition.value.kanban.queryString.view);
   }
 
   return [...new Set(keys)];
@@ -760,6 +823,9 @@ defineExpose({
   pagination,
   sorting,
   search: tableApi.search,
+  activeView,
+  switchView,
+  availableViews,
   hasBulkActions: computed((): boolean => bulkActions.value.length > 0),
   hasFilters: computed((): boolean => Boolean(tableDefinition.value.hasFilters)),
   isFiltersOpen,
@@ -792,7 +858,7 @@ defineExpose({
   <div class="flex w-full min-w-0 gap-4">
     <div class="min-w-0 flex-1 overflow-x-auto">
       <section
-      :class="[tableConfig.classes.root, tableConfig.darkMode.enabled ? tableConfig.classes.rootDark : '']"
+      :class="tableRootClasses"
       :data-dark-mode="tableConfig.darkMode.enabled ? 'enabled' : undefined"
       :data-dark-class="tableConfig.darkMode.class"
       :data-dark-attribute="tableConfig.darkMode.attribute"
@@ -827,9 +893,24 @@ defineExpose({
                 <div :class="tableConfig.classes.toolbarActions">
                   <slot name="beforeActions"></slot>
 
+                  <!-- View Switcher -->
+                  <slot
+                    name="view-switcher"
+                    :active-view="activeView"
+                    :available-views="availableViews"
+                    :set-view="switchView"
+                  >
+                    <KanbanViewSwitcher
+                      v-if="hasMultipleViews"
+                      :active-view="activeView"
+                      :available-views="availableViews"
+                      @update:active-view="switchView"
+                    />
+                  </slot>
+
                   <slot name="column-toggle" :table-api="tableApi">
                     <ToggleColumnsDropdown
-                      v-if="showColumnToggle && hideableColumns.length > 0"
+                      v-if="activeView === 'table' && showColumnToggle && hideableColumns.length > 0"
                       :columns="hideableColumns"
                       :all-columns="tableApi.columns?.value ?? tableDefinition.columns"
                       :is-column-visible="tableApi.isColumnVisible"
@@ -901,6 +982,53 @@ defineExpose({
             />
           </slot>
 
+          <!-- Kanban View -->
+          <div
+            v-if="activeView === 'kanban'"
+            class="p-4"
+            data-test="kanban-view-container"
+          >
+            <slot
+              name="kanban"
+              :kanban="tableDefinition.kanban"
+              :table="tableDefinition"
+              :table-api="tableApi"
+            >
+              <KanbanBoard
+                v-if="tableDefinition.kanban"
+                :kanban="tableDefinition.kanban"
+                :table="tableDefinition"
+                :auto-visit="props.autoVisit"
+                @card-move="(payload) => emit('card-move', payload)"
+                @card-reorder="(payload) => emit('card-reorder', payload)"
+                @card-click="(payload) => emit('card-click', payload)"
+                @card-column-click="(payload) => emit('card-column-click', payload)"
+                @card-column-updated="(payload) => emit('card-column-updated', payload)"
+                @column-reorder="(payload) => emit('column-reorder', payload)"
+                @edit-error="(message) => emit('edit-error', message)"
+                @error="(err) => emit('kanban-error', err)"
+              >
+                <template #column="slotProps">
+                  <slot name="kanban-column" v-bind="slotProps" />
+                </template>
+                <template #header="slotProps">
+                  <slot name="kanban-header" v-bind="slotProps" />
+                </template>
+                <template #card="slotProps">
+                  <slot name="kanban-card" v-bind="slotProps" />
+                </template>
+                <template #empty="slotProps">
+                  <slot name="kanban-empty" v-bind="slotProps" />
+                </template>
+                <template #footer="slotProps">
+                  <slot name="kanban-footer" v-bind="slotProps" />
+                </template>
+              </KanbanBoard>
+            </slot>
+          </div>
+
+          <!-- Table View -->
+          <template v-else>
           <div :class="tableConfig.classes.scroll" data-test="table-scroll-container">
             <slot
               name="table"
@@ -1023,6 +1151,8 @@ defineExpose({
                     :has-cell-click-listener="hasCellClickListener"
                     @row-click="handleRowClick"
                     @cell-click="handleCellClick"
+                    @cell-updated="(payload) => emit('cell-updated', payload)"
+                    @edit-error="(message) => emit('edit-error', message)"
                   >
                     <template #row="slotProps">
                       <slot
@@ -1070,12 +1200,23 @@ defineExpose({
                             :row-index="slotProps.rowIndex"
                             :value="cellValueFor(slotProps.row as T, column, slotProps.rowIndex)"
                           >
-                            <CellValue
+                            <EditableValue
                               :column="column"
                               :row="slotProps.row"
-                              :row-index="slotProps.rowIndex"
-                              :row-number-start="rowNumberStart"
-                            />
+                              :table-class="typeof tableDefinition.meta.table === 'string' ? tableDefinition.meta.table : null"
+                              :table-name="tableDefinition.name"
+                              @interaction="(event) => handleForwardedCellClick({ name: slotProps.row._column_editing?.[column.attribute]?.emit ?? column.editor?.emit ?? 'cell-click', row: slotProps.row, column, value: cellValueFor(slotProps.row as T, column, slotProps.rowIndex), event: event as MouseEvent })"
+                              @updated="(payload) => emit('cell-updated', { row: slotProps.row as T, column, ...payload })"
+                              @error="(message) => emit('edit-error', message)"
+                              v-slot="{ row: editedRow }"
+                            >
+                              <CellValue
+                                :column="column"
+                                :row="editedRow"
+                                :row-index="slotProps.rowIndex"
+                                :row-number-start="rowNumberStart"
+                              />
+                            </EditableValue>
                           </slot>
                         </TableCell>
                       </slot>
@@ -1122,6 +1263,7 @@ defineExpose({
               />
             </slot>
           </footer>
+          </template>
           </div>
 
 

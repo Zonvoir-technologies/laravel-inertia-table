@@ -137,6 +137,32 @@ describe('table configuration', () => {
     expect(defaultTableConfiguration.classes.reorderResetButton).toContain('font-medium');
     expect(defaultTableConfiguration.classes.reorderableHeaderCell).toContain('cursor-grab');
     expect(defaultTableConfiguration.classes.reorderDropTargetLeft).toContain('border-l-4');
+
+    // Kanban lanes remain scrollable without showing browser scrollbars
+    expect(defaultTableConfiguration.classes.kanbanCardList).toContain('overflow-y-auto');
+    expect(defaultTableConfiguration.classes.kanbanCardList).toContain('[-ms-overflow-style:none]');
+    expect(defaultTableConfiguration.classes.kanbanCardList).toContain('[scrollbar-width:none]');
+    expect(defaultTableConfiguration.classes.kanbanCardList).toContain('[&::-webkit-scrollbar]:hidden');
+
+    // Kanban columns share spare space, but keep a minimum width that makes the board scroll.
+    const boardClasses = defaultTableConfiguration.classes.kanbanBoard.split(' ');
+    const columnClasses = defaultTableConfiguration.classes.kanbanColumn.split(' ');
+    expect(boardClasses).toContain('overflow-x-auto');
+    expect(boardClasses).toContain('gap-4');
+    expect(boardClasses).not.toContain('border');
+    expect(boardClasses).not.toContain('rounded-lg');
+    expect(boardClasses).not.toContain('bg-slate-100');
+    expect(columnClasses).toContain('flex-1');
+    expect(columnClasses).toContain('min-w-80');
+    expect(columnClasses).toContain('bg-slate-100');
+    expect(columnClasses).toContain('rounded-lg');
+    expect(columnClasses).toContain('border');
+    expect(columnClasses).not.toContain('w-80');
+
+    // The segmented view switcher matches the default toolbar button height.
+    expect(defaultTableConfiguration.classes.viewSwitcher.split(' ')).toContain('h-9');
+    expect(defaultTableConfiguration.classes.viewSwitcherButton.split(' ')).toContain('h-full');
+    expect(defaultTableConfiguration.classes.viewSwitcherButton.split(' ')).toContain('text-[13px]');
   });
 
   it('supports tableLabel helper with string and dynamic functions', () => {
@@ -335,6 +361,77 @@ describe('table configuration', () => {
     expect(wrapper.text()).toContain('Run Query');
 
     wrapper.unmount();
+  });
+
+  it('uses solid dark surfaces in every filter layout', () => {
+    configureTable({ darkMode: true });
+    const table = createTableData();
+
+    const header = mount(TableFilterHeader, {
+      props: { open: true, table },
+    });
+    const panel = mount(TableFilterPanel, {
+      props: { open: true, table },
+    });
+    const drawer = mount(TableFilterDrawer, {
+      props: { open: true, table },
+      global: {
+        stubs: { teleport: true, transition: false },
+      },
+    });
+
+    expect(header.get('.zonvoir-table-filter-header').classes()).toEqual(
+      expect.arrayContaining(['dark', 'bg-slate-900', 'border-slate-800', 'text-slate-100']),
+    );
+    expect(panel.get('.zonvoir-table-filter-panel').classes()).toEqual(
+      expect.arrayContaining(['dark', 'bg-slate-900', 'border-slate-800', 'text-slate-100']),
+    );
+    expect(drawer.get('[role="dialog"]').classes()).toEqual(
+      expect.arrayContaining(['dark', 'bg-slate-900', 'border-slate-800', 'text-slate-100']),
+    );
+    expect(panel.get('[role="combobox"]').classes()).toContain('dark:bg-slate-800');
+    expect(panel.get('input').classes()).toContain('dark:bg-slate-800');
+    expect(panel.get('[data-filter-key] label').classes()).toContain('text-slate-200');
+    expect(drawer.get('[role="combobox"]').classes()).toContain('dark:bg-slate-800');
+    expect(drawer.get('input').classes()).toContain('dark:bg-slate-800');
+
+    header.unmount();
+    panel.unmount();
+    drawer.unmount();
+  });
+
+  it('keeps filter surfaces in light mode regardless of the system color scheme', () => {
+    configureTable({ darkMode: false });
+    const table = createTableData();
+
+    const panel = mount(TableFilterPanel, {
+      props: { open: true, table },
+    });
+    const drawer = mount(TableFilterDrawer, {
+      props: { open: true, table },
+      global: {
+        stubs: { teleport: true, transition: false },
+      },
+    });
+
+    const panelRoot = panel.get('.zonvoir-table-filter-panel');
+    expect(panelRoot.attributes('data-dark-mode')).toBeUndefined();
+    expect(panelRoot.classes()).toContain('bg-white');
+    expect(panelRoot.classes()).not.toContain('bg-slate-900');
+
+    const drawerRoot = drawer.get('.zonvoir-table-filter-drawer');
+    expect(drawerRoot.attributes('data-dark-mode')).toBeUndefined();
+    expect(drawer.get('[role="dialog"]').classes()).toContain('bg-white');
+    expect(drawer.get('[role="dialog"]').classes()).not.toContain('bg-slate-900');
+
+    for (const input of [panel.get('input'), drawer.get('input')]) {
+      expect(input.classes()).toContain('bg-white');
+      expect(input.classes()).not.toContain('bg-slate-800');
+      expect(input.classes()).not.toContain('dark:bg-slate-800');
+    }
+
+    panel.unmount();
+    drawer.unmount();
   });
 
   it('correctly resolves dark mode state via useTableDarkMode', () => {

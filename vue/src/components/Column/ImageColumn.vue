@@ -26,7 +26,8 @@ const sizeClasses: Record<ImageConfig['size'], string> = {
   'extra-large': 'size-10'
 };
 
-const value: ComputedRef<TableCellValue> = computed((): TableCellValue => props.row[props.column.attribute] as TableCellValue);
+const columnAttr = computed((): string => props.column.attribute || props.column.key || props.column.name || '');
+const value: ComputedRef<TableCellValue> = computed((): TableCellValue => props.row[columnAttr.value] as TableCellValue);
 
 const image: ComputedRef<ImageConfig | null> = computed((): ImageConfig | null => {
   if (props.image) {
