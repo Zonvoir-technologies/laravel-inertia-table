@@ -60,26 +60,34 @@ export function generateHomeFaqSchema() {
     mainEntity: [
       {
         '@type': 'Question',
-        name: 'Is Zonvoir Table free for commercial projects?',
+        name: 'Is Zonvoir Table really free for commercial projects?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Yes. The core Zonvoir Table package is free and open source under the Apache License 2.0 and can be used in commercial applications. Zonvoir Table Pro is a separate optional package for advanced features.',
+          text: 'Yes. The core Zonvoir Table package remains free and open-source under the Apache License 2.0. You can use it in commercial SaaS apps, internal dashboards, and client deliverables. Zonvoir Table Pro is a separate, optional package for advanced features.',
         },
       },
       {
         '@type': 'Question',
-        name: 'Will the free package keep working now that Zonvoir Table Pro exists?',
+        name: 'What stack versions does Zonvoir Table support?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Yes. Existing free features continue to work as before. Pro currently adds advanced filters and persisted column reordering. Kanban boards and inline editing are in development; Pro does not replace the free package.',
+          text: 'Zonvoir Table is tested against modern releases: PHP 8.3+, Laravel 11, 12, and 13, Inertia.js 2.x and 3.x, Vue 3.4+, and Tailwind CSS 3.4+ or 4.0+. Full TypeScript type declarations are packaged with the Vue adapter. See the Requirements guide for details.',
         },
       },
       {
         '@type': 'Question',
-        name: 'What versions does Zonvoir Table support?',
+        name: 'How does server-side data fetching work without separate API routes?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Zonvoir Table supports PHP 8.3 or newer, Laravel 11 through 13, Inertia.js 2.x and 3.x, Vue 3.4 or newer, and Tailwind CSS 3.4 or 4.x.',
+          text: 'You define tables using PHP classes, such as UsersTable extending Table. In your Inertia controller, return UsersTable::make(). The table orchestrates the Eloquent query, applies current search, sort, and pagination filters from the request, and passes a normalized payload to your Vue template. The Inertia adapter updates the page via standard Inertia partial reloads.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Can I customize the design, colors, and cell components?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Yes. Zonvoir Table is styled with Tailwind CSS utility classes and includes built-in dark mode support. You can customize theme colors, apply column-level classes, or use Vue slots to render custom interactive components, avatars, status badges, and action dropdowns in any cell. Explore the Slots and Styling guides for details.',
         },
       },
     ],
