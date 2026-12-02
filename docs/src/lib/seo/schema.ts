@@ -53,6 +53,47 @@ export function generateWebSiteSchema() {
   };
 }
 
+export function generateHomeFaqSchema() {
+  return {
+    '@type': 'FAQPage',
+    '@id': `${siteConfig.siteUrl}/#faq`,
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'Is Zonvoir Table really free for commercial projects?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Yes. The core Zonvoir Table package remains free and open-source under the Apache License 2.0. You can use it in commercial SaaS apps, internal dashboards, and client deliverables. Zonvoir Table Pro is a separate, optional package for advanced features.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'What stack versions does Zonvoir Table support?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Zonvoir Table is tested against modern releases: PHP 8.3+, Laravel 11, 12, and 13, Inertia.js 2.x and 3.x, Vue 3.4+, and Tailwind CSS 3.4+ or 4.0+. Full TypeScript type declarations are packaged with the Vue adapter. See the Requirements guide for details.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'How does server-side data fetching work without separate API routes?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'You define tables using PHP classes, such as UsersTable extending Table. In your Inertia controller, return UsersTable::make(). The table orchestrates the Eloquent query, applies current search, sort, and pagination filters from the request, and passes a normalized payload to your Vue template. The Inertia adapter updates the page via standard Inertia partial reloads.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Can I customize the design, colors, and cell components?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Yes. Zonvoir Table is styled with Tailwind CSS utility classes and includes built-in dark mode support. You can customize theme colors, apply column-level classes, or use Vue slots to render custom interactive components, avatars, status badges, and action dropdowns in any cell. Explore the Slots and Styling guides for details.',
+        },
+      },
+    ],
+  };
+}
+
 const sectionLabels: Record<string, string> = {
   'getting-started': 'Getting Started',
   'core-concepts': 'Usage & Core Concepts',

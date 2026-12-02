@@ -126,12 +126,27 @@ for (const file of htmlFiles) {
 
     // Structured Data (JSON-LD) audit
     const ldJsonMatches = [...html.matchAll(/<script\s+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)];
+    let homepageHasFaqPage = false;
     if (ldJsonMatches.length === 0) {
       errors.push(`[${route}] Missing JSON-LD structured data.`);
     } else {
       for (const m of ldJsonMatches) {
         try {
           const parsed = JSON.parse(m[1]);
+          const structuredDataItems = Array.isArray(parsed)
+            ? parsed
+            : Array.isArray(parsed?.['@graph'])
+              ? parsed['@graph']
+              : [parsed];
+          if (
+            route === '/' &&
+            structuredDataItems.some((item) => {
+              const type = item?.['@type'];
+              return type === 'FAQPage' || (Array.isArray(type) && type.includes('FAQPage'));
+            })
+          ) {
+            homepageHasFaqPage = true;
+          }
           if (!parsed['@context'] || !parsed['@graph']) {
             warnings.push(`[${route}] JSON-LD graph does not have standard @graph format.`);
           }
@@ -139,6 +154,9 @@ for (const file of htmlFiles) {
           errors.push(`[${route}] Malformed JSON-LD: ${e.message}`);
         }
       }
+    }
+    if (route === '/' && !homepageHasFaqPage) {
+      errors.push('[/] Homepage JSON-LD is missing FAQPage structured data.');
     }
 
     // OpenGraph & Twitter audit
