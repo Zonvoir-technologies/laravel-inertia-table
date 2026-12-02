@@ -4,6 +4,7 @@ import { visitUrl } from '../helpers/visitUrl';
 import type { TableCellValue, TableColumn, TableRow, TableUrl, TableUrlValue } from '../types/table';
 import { twMerge } from 'tailwind-merge';
 import { useTableConfiguration } from '../config/tableConfig';
+import { safeNavigationUrl } from '../helpers/safeUrl';
 
 type TableCellProps = {
   as?: 'td' | 'th';
@@ -70,7 +71,9 @@ const normalizedUrl: ComputedRef<TableUrl | null> = computed((): TableUrl | null
     return null;
   }
 
-  return typeof value === 'string' ? { url: value, target: null } : value;
+  const normalized = typeof value === 'string' ? { url: value, target: null } : value;
+  const url = safeNavigationUrl(normalized.url);
+  return url ? { ...normalized, url } : null;
 });
 
 const isLinked: ComputedRef<boolean> = computed((): boolean => Boolean(normalizedUrl.value?.url));

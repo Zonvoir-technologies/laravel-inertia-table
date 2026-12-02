@@ -24,9 +24,10 @@ export interface KanbanCardListProps {
   canReorder?: boolean;
   isValidDropTarget?: boolean;
   activeDragCardId?: string | number | null;
-  inFlightCardIds?: Set<string | number>;
+  inFlightCardIds?: Set<string>;
   isLoadingMore?: boolean;
   paginationMode?: KanbanPaginationMode;
+  autoVisit?: boolean;
 }
 
 const props = withDefaults(defineProps<KanbanCardListProps>(), {
@@ -40,6 +41,7 @@ const props = withDefaults(defineProps<KanbanCardListProps>(), {
   inFlightCardIds: () => new Set(),
   isLoadingMore: false,
   paginationMode: 'infinite',
+  autoVisit: true,
 });
 
 const emit = defineEmits<{
@@ -120,6 +122,13 @@ watch(
   }
 );
 
+watch(() => props.isLoadingMore, (isLoading, wasLoading) => {
+  if (wasLoading && !isLoading) {
+    infiniteLoadRequested.value = false;
+    void nextTick(setupInfiniteScroll);
+  }
+});
+
 onMounted(setupInfiniteScroll);
 onBeforeUnmount(disconnectInfiniteScroll);
 
@@ -128,7 +137,7 @@ const handleListDragOver = (event: DragEvent): void => {
     return;
   }
   event.preventDefault();
-  event.dataTransfer!.dropEffect = 'move';
+  if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
   isDragOverList.value = true;
 };
 
@@ -149,7 +158,7 @@ const handleCardDragOver = (event: DragEvent, targetCard: KanbanCardPayload): vo
   }
   event.preventDefault();
   event.stopPropagation();
-  event.dataTransfer!.dropEffect = 'move';
+  if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
 
   dropTargetCardId.value = targetCard.id;
 
@@ -250,7 +259,7 @@ const handleMoveCardDown = (cardIndex: number): void => {
 };
 
 const handleCardDragStart = (event: DragEvent, card: KanbanCardPayload): void => {
-  if (props.inFlightCardIds.has(card.id)) {
+  if (props.inFlightCardIds.has(String(card.id))) {
     event.preventDefault();
     return;
   }
@@ -295,15 +304,15 @@ const handleCardDragEnd = (): void => {
           :column="column"
           :all-columns="allColumns"
           :table="table"
-          :draggable="(canMove || canReorder) && !inFlightCardIds.has(card.id)"
+          :draggable="(canMove || canReorder) && !inFlightCardIds.has(String(card.id))"
           :is-dragging="String(activeDragCardId) === String(card.id)"
-          :is-in-flight="inFlightCardIds.has(card.id)"
+          :is-in-flight="inFlightCardIds.has(String(card.id))"
           :on-dragstart="(event: DragEvent) => handleCardDragStart(event, card)"
           :on-dragend="handleCardDragEnd"
           :on-dragover="(event: DragEvent) => handleCardDragOver(event, card)"
           :on-dragleave="(event: DragEvent) => handleCardDragLeave(event, card)"
           :drag-props="{
-            draggable: (canMove || canReorder) && !inFlightCardIds.has(card.id),
+            draggable: (canMove || canReorder) && !inFlightCardIds.has(String(card.id)),
             onDragstart: (event: DragEvent) => handleCardDragStart(event, card),
             onDragend: handleCardDragEnd,
           }"
@@ -314,12 +323,13 @@ const handleCardDragEnd = (): void => {
             :column="column"
             :all-columns="allColumns"
             :table="table"
+            :auto-visit="autoVisit"
             :draggable="canMove || canReorder"
             :is-dragging="String(activeDragCardId) === String(card.id)"
-            :is-drop-top="dropTargetCardId === card.id && dropPosition === 'top'"
-            :is-drop-bottom="dropTargetCardId === card.id && dropPosition === 'bottom'"
+            :is-drop-top="String(dropTargetCardId) === String(card.id) && dropPosition === 'top'"
+            :is-drop-bottom="String(dropTargetCardId) === String(card.id) && dropPosition === 'bottom'"
             :can-reorder="canReorder"
-            :is-in-flight="inFlightCardIds.has(card.id)"
+            :is-in-flight="inFlightCardIds.has(String(card.id))"
             @dragstart="handleCardDragStart($event, card)"
             @dragend="handleCardDragEnd"
             @dragover="handleCardDragOver($event, card)"

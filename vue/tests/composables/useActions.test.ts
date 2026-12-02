@@ -82,7 +82,7 @@ describe('useActions', () => {
     actions.performAction({ key: 'external', label: 'External', type: 'link', url: { url: 'https://example.test', target: '_blank' } });
     actions.performAction({ key: 'post', label: 'Post', type: 'action', endpoint: '/action', data: { source: 'test' } }, ['a']);
     expect(onExecuted).toHaveBeenCalledWith({ action: custom });
-    expect(open).toHaveBeenCalledWith('https://example.test', '_blank');
+    expect(open).toHaveBeenCalledWith('https://example.test', '_blank', 'noopener,noreferrer');
     expect(router.visit).toHaveBeenCalledWith('/action', expect.objectContaining({ method: 'post', data: expect.objectContaining({ table: 'UsersTable', keys: ['a'] }) }));
     const options = vi.mocked(router.visit).mock.calls[0][1] as { onFinish: () => void };
     options.onFinish();

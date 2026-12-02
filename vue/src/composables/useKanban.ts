@@ -10,10 +10,13 @@ import type {
   TableColumn,
   TableDefinition
 } from '../types/table';
+import { jsonRequestHeaders } from '../helpers/requestHeaders';
+import { sameOriginUrl } from '../helpers/safeUrl';
 
 export interface UseKanbanOptions {
-  table?: TableDefinition;
+  table?: MaybeRef<TableDefinition | undefined>;
   useInertia?: MaybeRef<boolean>;
+  dataKey?: MaybeRef<string | undefined>;
   preferenceEndpoint?: string;
   onCardMoved?: (payload: { cardId: string | number; fromColumn: string; toColumn: string; card?: KanbanCardPayload }) => void;
   onCardReordered?: (payload: { column: string; ids: Array<string | number> }) => void;
@@ -23,40 +26,19 @@ export interface UseKanbanOptions {
   onError?: (error: string) => void;
 }
 
-const xsrfToken = (): string | null => {
-  if (typeof document === 'undefined') {
-    return null;
-  }
-
-  const cookie = document.cookie
-    .split('; ')
-    .find((item: string): boolean => item.startsWith('XSRF-TOKEN='));
-
-  if (!cookie) {
-    return null;
-  }
-
-  try {
-    return decodeURIComponent(cookie.slice('XSRF-TOKEN='.length));
-  } catch {
-    return null;
-  }
+const mutationEndpoint = (value: string): string => {
+  const endpoint = sameOriginUrl(value);
+  if (!endpoint) throw new Error('Mutation endpoint must use the same origin');
+  return endpoint;
 };
 
-const defaultHeaders = (): Record<string, string> => {
-  const token = xsrfToken();
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-    Accept: 'application/json',
-    'X-Requested-With': 'XMLHttpRequest',
-  };
+const safeCardPatch = (value: KanbanCardPayload): Partial<KanbanCardPayload> =>
+  Object.fromEntries(
+    Object.entries(value).filter(([key]) => !['__proto__', 'prototype', 'constructor'].includes(key)),
+  ) as Partial<KanbanCardPayload>;
 
-  if (token) {
-    headers['X-XSRF-TOKEN'] = token;
-  }
-
-  return headers;
-};
+const arraysEqual = <T extends string | number>(left: T[], right: T[]): boolean =>
+  left.length === right.length && left.every((value, index) => String(value) === String(right[index]));
 
 export function useKanban(
   kanbanSource: MaybeRef<KanbanPayload | undefined>,
@@ -68,7 +50,7 @@ export function useKanban(
 
   const columns: Ref<KanbanColumnPayload[]> = ref<KanbanColumnPayload[]>([]);
   const committedColumns: Ref<KanbanColumnPayload[]> = ref<KanbanColumnPayload[]>([]);
-  const inFlightCardIds = ref<Set<string | number>>(new Set());
+  const inFlightCardIds = ref<Set<string>>(new Set());
   const inFlightColumnKeys = ref<Set<string>>(new Set());
   const errorMessage = ref<string | null>(null);
   const statusMessage = ref<string | null>(null);
@@ -94,20 +76,23 @@ export function useKanban(
   const mergeColumnsFromPayload = (
     payload: KanbanPayload,
     existingColumns: KanbanColumnPayload[],
+    sameDataSet: boolean,
   ): KanbanColumnPayload[] => {
     const existingMap = new Map(existingColumns.map((column) => [column.key, column]));
 
     return payload.columns.map((newColumn) => {
       const existing = existingMap.get(newColumn.key);
-      const isIncremental = existing && newColumn.pagination.page > 1;
+      const isIncremental = existing
+        && sameDataSet
+        && newColumn.pagination.page === existing.pagination.page + 1;
 
       if (isIncremental) {
-        const existingCardIds = new Set(existing.cards.map((card) => card.id));
+        const existingCardIds = new Set(existing.cards.map((card) => String(card.id)));
         return {
           ...newColumn,
           cards: [
             ...existing.cards,
-            ...newColumn.cards.filter((card) => !existingCardIds.has(card.id)),
+            ...newColumn.cards.filter((card) => !existingCardIds.has(String(card.id))),
           ],
           metric: newColumn.metric,
           pagination: { ...newColumn.pagination },
@@ -118,23 +103,26 @@ export function useKanban(
     });
   };
 
-  const syncColumnsFromPayload = (payload: KanbanPayload | undefined) => {
+  let previousDataKey: string | undefined;
+  const syncColumnsFromPayload = (payload: KanbanPayload | undefined, dataKey = unref(options.dataKey)) => {
     if (!payload?.columns) {
       columns.value = [];
       committedColumns.value = [];
       return;
     }
 
-    columns.value = mergeColumnsFromPayload(payload, columns.value);
-    committedColumns.value = mergeColumnsFromPayload(payload, committedColumns.value);
+    const sameDataSet = previousDataKey === undefined || dataKey === previousDataKey;
+    columns.value = mergeColumnsFromPayload(payload, columns.value, sameDataSet);
+    committedColumns.value = mergeColumnsFromPayload(payload, committedColumns.value, sameDataSet);
+    previousDataKey = dataKey;
   };
 
   watch(
-    currentKanban,
-    (payload) => {
-      syncColumnsFromPayload(payload);
+    [currentKanban, () => unref(options.dataKey)] as const,
+    ([payload, dataKey]) => {
+      syncColumnsFromPayload(payload, dataKey);
     },
-    { immediate: true, deep: true }
+    { immediate: true }
   );
 
   const findColumn = (key: string): KanbanColumnPayload | undefined =>
@@ -260,7 +248,8 @@ export function useKanban(
     destinationColumnKey: string,
     targetIndex?: number
   ): Promise<{ success: boolean; card?: KanbanCardPayload; error?: string }> => {
-    if (inFlightCardIds.value.has(cardId)) {
+    const cardKey = String(cardId);
+    if (inFlightCardIds.value.has(cardKey)) {
       return { success: false, error: 'Card mutation already in flight' };
     }
 
@@ -284,7 +273,7 @@ export function useKanban(
     const snapshotSourceCards = [...sourceCol.cards];
     const snapshotDestCards = [...destCol.cards];
 
-    inFlightCardIds.value.add(cardId);
+    inFlightCardIds.value.add(cardKey);
     errorMessage.value = null;
 
     // Optimistic update
@@ -302,15 +291,17 @@ export function useKanban(
     }
     statusMessage.value = `Moving card "${card.title || cardId}" to ${destCol.label}...`;
 
-    const endpoint = currentKanban.value?.endpoints?.move ?? '/zonvoir-table/kanban/move';
+    const configuredEndpoint = currentKanban.value?.endpoints?.move ?? '/zonvoir-table/kanban/move';
+    const table = unref(options.table);
     const payload = {
-      table: currentKanban.value?.table ?? options.table?.meta?.table ?? '',
-      name: currentKanban.value?.name ?? options.table?.name ?? null,
+      table: currentKanban.value?.table ?? table?.meta?.table ?? '',
+      name: currentKanban.value?.name ?? table?.name ?? null,
       id: cardId,
       destination: destinationColumnKey,
     };
 
     try {
+      const endpoint = mutationEndpoint(configuredEndpoint);
       const usesInertia = Boolean(unref(options.useInertia));
       const data = usesInertia
         ? await new Promise<Record<string, unknown>>((resolve, reject) => {
@@ -339,7 +330,7 @@ export function useKanban(
         : await (async (): Promise<Record<string, unknown>> => {
             const response = await fetch(endpoint, {
               method: 'POST',
-              headers: defaultHeaders(),
+              headers: jsonRequestHeaders(),
               credentials: 'same-origin',
               body: JSON.stringify(payload),
             });
@@ -354,7 +345,7 @@ export function useKanban(
           })();
       if (data?.card) {
         // Update card with server response data
-        Object.assign(movedCard, data.card as KanbanCardPayload);
+        Object.assign(movedCard, safeCardPatch(data.card as KanbanCardPayload));
       }
 
       if (!usesInertia) {
@@ -364,7 +355,7 @@ export function useKanban(
           committedCardInfo.column.cards.splice(committedCardInfo.index, 1);
           const committedCard = {
             ...committedCardInfo.card,
-            ...(data?.card as Partial<KanbanCardPayload> ?? {}),
+            ...(data?.card ? safeCardPatch(data.card as KanbanCardPayload) : {}),
             group: committedDestination.value,
           };
           if (typeof targetIndex === 'number' && targetIndex >= 0 && targetIndex <= committedDestination.cards.length) {
@@ -397,7 +388,7 @@ export function useKanban(
 
       return { success: false, error: message };
     } finally {
-      inFlightCardIds.value.delete(cardId);
+      inFlightCardIds.value.delete(cardKey);
     }
   };
 
@@ -420,7 +411,7 @@ export function useKanban(
 
     // Verify ordering actually changed
     const currentIds = column.cards.map((c) => c.id);
-    if (JSON.stringify(currentIds) === JSON.stringify(newCardIds)) {
+    if (arraysEqual(currentIds, newCardIds)) {
       return { success: true };
     }
 
@@ -448,18 +439,20 @@ export function useKanban(
     column.cards = reordered;
     statusMessage.value = `Reordering cards in ${column.label}...`;
 
-    const endpoint = currentKanban.value?.endpoints?.reorder ?? '/zonvoir-table/kanban/reorder';
+    const configuredEndpoint = currentKanban.value?.endpoints?.reorder ?? '/zonvoir-table/kanban/reorder';
+    const table = unref(options.table);
     const payload = {
-      table: currentKanban.value?.table ?? options.table?.meta?.table ?? '',
-      name: currentKanban.value?.name ?? options.table?.name ?? null,
+      table: currentKanban.value?.table ?? table?.meta?.table ?? '',
+      name: currentKanban.value?.name ?? table?.name ?? null,
       column: columnKey,
       ids: newCardIds,
     };
 
     try {
+      const endpoint = mutationEndpoint(configuredEndpoint);
       const response = await fetch(endpoint, {
         method: 'POST',
-        headers: defaultHeaders(),
+        headers: jsonRequestHeaders(),
         credentials: 'same-origin',
         body: JSON.stringify(payload),
       });
@@ -511,7 +504,7 @@ export function useKanban(
     }
 
     const currentKeys = columns.value.map((c) => c.key);
-    if (JSON.stringify(currentKeys) === JSON.stringify(newColumnKeys)) {
+    if (arraysEqual(currentKeys, newColumnKeys)) {
       return { success: true };
     }
 
@@ -537,13 +530,15 @@ export function useKanban(
     columns.value = reordered;
     statusMessage.value = 'Reordered columns';
 
-    const endpoint = options.preferenceEndpoint ?? options.table?.meta?.preferenceEndpoint as string ?? '/zonvoir-table/preferences';
-    const tableName = currentKanban.value?.name || currentKanban.value?.table || options.table?.name || options.table?.meta?.table as string || '';
+    const table = unref(options.table);
+    const configuredEndpoint = options.preferenceEndpoint ?? table?.meta?.preferenceEndpoint as string ?? '/zonvoir-table/preferences';
+    const tableName = currentKanban.value?.name || currentKanban.value?.table || table?.name || table?.meta?.table as string || '';
 
     try {
+      const endpoint = mutationEndpoint(configuredEndpoint);
       const response = await fetch(endpoint, {
         method: 'POST',
-        headers: defaultHeaders(),
+        headers: jsonRequestHeaders(),
         credentials: 'same-origin',
         body: JSON.stringify({
           table: tableName,
@@ -598,8 +593,8 @@ export function useKanban(
       return;
     }
 
-    const existingIds = new Set(column.cards.map((c) => c.id));
-    const toAppend = newCards.filter((c) => !existingIds.has(c.id));
+    const existingIds = new Set(column.cards.map((c) => String(c.id)));
+    const toAppend = newCards.filter((c) => !existingIds.has(String(c.id)));
 
     column.cards.push(...toAppend);
     column.pagination = { ...pagination };

@@ -18,6 +18,7 @@ import TableActions from '../TableActions.vue';
 import CellValue from '../CellValue.vue';
 import EditableValue from '../EditableValue.vue';
 import KanbanCardMovementMenu from './KanbanCardMovementMenu.vue';
+import { safeImageUrl } from '../../helpers/safeUrl';
 
 export interface KanbanCardProps {
   card: KanbanCardPayload;
@@ -30,6 +31,7 @@ export interface KanbanCardProps {
   isDropBottom?: boolean;
   canReorder?: boolean;
   isInFlight?: boolean;
+  autoVisit?: boolean;
 }
 
 const props = withDefaults(defineProps<KanbanCardProps>(), {
@@ -41,6 +43,7 @@ const props = withDefaults(defineProps<KanbanCardProps>(), {
   isDropBottom: false,
   canReorder: false,
   isInFlight: false,
+  autoVisit: true,
 });
 
 const emit = defineEmits<{
@@ -60,6 +63,7 @@ const emit = defineEmits<{
 const tableConfig = useTableConfiguration();
 const avatarFailed = ref(false);
 const wasDragged = ref(false);
+const safeAvatarUrl = computed((): string | null => safeImageUrl(props.card.avatar == null ? null : String(props.card.avatar)));
 
 const displayTitle = computed((): string => {
   const title = String(props.card.title ?? '').trim();
@@ -74,15 +78,19 @@ const avatarInitials = computed((): string => displayTitle.value
   .toUpperCase());
 
 const clickable = computed((): boolean => Boolean(props.card._url));
+const unsafeRowKeys = new Set(['__proto__', 'prototype', 'constructor', '_edit_key', '_primary_key', '_column_editing', '_column_images', '_actions']);
+const safeAttribute = (value: string): string | null => value && !unsafeRowKeys.has(value) ? value : null;
 const titleColumn = computed((): TableColumn | null => props.table?.kanban?.titleColumn ?? null);
 const descriptionColumn = computed((): TableColumn | null => props.table?.kanban?.descriptionColumn ?? null);
 const avatarColumn = computed((): TableColumn | null => props.table?.kanban?.avatarColumn ?? null);
-const titleAttribute = computed((): string | null => titleColumn.value ? columnKey(titleColumn.value) : null);
-const descriptionAttribute = computed((): string | null => descriptionColumn.value ? columnKey(descriptionColumn.value) : null);
-const avatarAttribute = computed((): string | null => avatarColumn.value ? columnKey(avatarColumn.value) : null);
+const titleAttribute = computed((): string | null => titleColumn.value ? safeAttribute(columnKey(titleColumn.value)) : null);
+const descriptionAttribute = computed((): string | null => descriptionColumn.value ? safeAttribute(columnKey(descriptionColumn.value)) : null);
+const avatarAttribute = computed((): string | null => avatarColumn.value ? safeAttribute(columnKey(avatarColumn.value)) : null);
 
 const cardValues = computed((): Record<string, TableCellValue> => {
-  return props.card.values ?? {};
+  return Object.fromEntries(
+    Object.entries(props.card.values ?? {}).filter(([key]) => !unsafeRowKeys.has(key)),
+  );
 });
 
 const cardAsRow = computed((): TableRow => {
@@ -305,6 +313,7 @@ const handleDisplayColumnUpdated = (
             :table-class="table?.kanban?.table ?? (typeof table?.meta?.table === 'string' ? table.meta.table : null)"
             :table-name="table?.name"
             source="kanban"
+            :auto-visit="autoVisit"
             inline-input-class="text-sm font-medium leading-5"
             @interaction="(event) => handleDisplayColumnInteraction(titleColumn, event, card.title)"
             @updated="(payload) => handleDisplayColumnUpdated(titleColumn, payload)"
@@ -327,6 +336,7 @@ const handleDisplayColumnUpdated = (
         :table-class="table?.kanban?.table ?? (typeof table?.meta?.table === 'string' ? table.meta.table : null)"
         :table-name="table?.name"
         source="kanban"
+        :auto-visit="autoVisit"
         @interaction="(event) => avatarColumn && emit('column-click', {
           name: card._column_editing?.[columnKey(avatarColumn)]?.emit ?? avatarColumn.editor?.emit ?? 'column-click',
           row: card,
@@ -342,8 +352,8 @@ const handleDisplayColumnUpdated = (
       >
         <div class="flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-100 text-[10px] font-semibold text-slate-600 ring-1 ring-slate-200 dark:bg-slate-700 dark:text-slate-200 dark:ring-slate-600">
           <img
-            v-if="card.avatar && !avatarFailed"
-            :src="String(card.avatar)"
+            v-if="safeAvatarUrl && !avatarFailed"
+            :src="safeAvatarUrl"
             :alt="`${displayTitle} avatar`"
             class="size-full object-cover"
             @error="avatarFailed = true"
@@ -419,6 +429,7 @@ const handleDisplayColumnUpdated = (
       :table-class="table?.kanban?.table ?? (typeof table?.meta?.table === 'string' ? table.meta.table : null)"
       :table-name="table?.name"
       source="kanban"
+      :auto-visit="autoVisit"
       @interaction="(event) => handleDisplayColumnInteraction(descriptionColumn, event, card.description)"
       @updated="(payload) => handleDisplayColumnUpdated(descriptionColumn, payload)"
       @error="(message) => emit('edit-error', message)"
@@ -466,6 +477,7 @@ const handleDisplayColumnUpdated = (
                 :table-class="table?.kanban?.table ?? (typeof table?.meta?.table === 'string' ? table.meta.table : null)"
                 :table-name="table?.name"
                 source="kanban"
+                :auto-visit="autoVisit"
                 @interaction="(event) => emit('column-click', {
                   name: card._column_editing?.[field.key]?.emit ?? field.column.editor?.emit ?? 'column-click',
                   row: card,

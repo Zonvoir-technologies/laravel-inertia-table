@@ -8,6 +8,7 @@ use DateTimeInterface;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\Facades\URL as UrlFactory;
 use Illuminate\Support\Traits\Conditionable;
+use InvalidArgumentException;
 use JsonSerializable;
 use Zonvoir\InertiaTable\Enums\HttpMethod;
 
@@ -59,6 +60,11 @@ final class Url implements Arrayable, JsonSerializable
 
     public function to(string $url): self
     {
+        $scheme = parse_url(trim($url), PHP_URL_SCHEME);
+        if ($scheme === false || (is_string($scheme) && ! in_array(strtolower($scheme), ['http', 'https'], true))) {
+            throw new InvalidArgumentException('URL scheme must be HTTP or HTTPS.');
+        }
+
         $this->url = $url;
 
         return $this;

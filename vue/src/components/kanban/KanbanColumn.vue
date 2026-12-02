@@ -25,10 +25,11 @@ export interface KanbanColumnProps {
   canReorderColumns?: boolean;
   isValidDropTarget?: boolean;
   activeDragCardId?: string | number | null;
-  inFlightCardIds?: Set<string | number>;
+  inFlightCardIds?: Set<string>;
   isDraggingColumn?: boolean;
   isLoadingMore?: boolean;
   paginationMode?: KanbanPaginationMode;
+  autoVisit?: boolean;
 }
 
 const props = withDefaults(defineProps<KanbanColumnProps>(), {
@@ -44,6 +45,7 @@ const props = withDefaults(defineProps<KanbanColumnProps>(), {
   isDraggingColumn: false,
   isLoadingMore: false,
   paginationMode: 'infinite',
+  autoVisit: true,
 });
 
 const emit = defineEmits<{
@@ -105,7 +107,7 @@ const handleColumnDragOver = (event: DragEvent): void => {
 
   event.preventDefault();
   event.stopPropagation();
-  event.dataTransfer!.dropEffect = 'move';
+  if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
 
   const colElement = event.currentTarget as HTMLElement | null;
   if (colElement) {
@@ -210,6 +212,7 @@ const handleColumnDrop = (event: DragEvent): void => {
       :in-flight-card-ids="inFlightCardIds"
       :is-loading-more="isLoadingMore"
       :pagination-mode="paginationMode"
+      :auto-visit="autoVisit"
       @card-move="(cardId, destKey, targetIdx) => emit('card-move', cardId, destKey, targetIdx)"
       @card-reorder="(ids) => emit('card-reorder', ids)"
       @card-dragstart="(card, colKey) => emit('card-dragstart', card, colKey)"

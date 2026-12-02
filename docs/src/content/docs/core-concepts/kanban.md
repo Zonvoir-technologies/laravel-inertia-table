@@ -169,6 +169,8 @@ $table->viewMode(TableView::Both)->defaultView(TableView::Kanban);
 
 Kanban cards in Zonvoir Table leverage the exact same column system as table cells. Declare card fields with `cardColumns()`:
 
+Eager-load every relation used by `title()`, `description()`, `avatar()`, or `cardColumns()` in the table query. Dot-notation attributes and resolver closures are evaluated for each card and cannot automatically infer the required Eloquent relations.
+
 ```php
 ->cardColumns([
     BadgeColumn::make('status', 'Status')

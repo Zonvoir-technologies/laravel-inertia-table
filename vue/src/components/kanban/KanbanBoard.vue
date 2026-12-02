@@ -4,6 +4,7 @@ import { useTableConfiguration } from '../../config/tableConfig';
 import { useKanban } from '../../composables/useKanban';
 import { normalizeTable } from '../../helpers/normalizeTable';
 import { syncKanbanHistory } from '../../helpers/syncKanbanHistory';
+import { openExternalUrl, safeNavigationUrl } from '../../helpers/safeUrl';
 import { visitUrl } from '../../helpers/visitUrl';
 import type {
   CardColumnUpdatedPayload,
@@ -54,6 +55,15 @@ const resolvedTable = computed((): TableDefinition => {
   });
 });
 
+const kanbanDatasetKey = computed((): string => {
+  const url = new URL(currentUrl(), typeof window === 'undefined' ? 'http://localhost' : window.location.origin);
+  const columnsQueryBase = props.kanban.queryString?.columns ?? 'kanban[columns]';
+  for (const key of [...url.searchParams.keys()]) {
+    if (key.startsWith(`${columnsQueryBase}[`)) url.searchParams.delete(key);
+  }
+  return url.searchParams.toString();
+});
+
 const queueHistorySync = (columns: KanbanColumnPayload[]): Promise<void> => {
   historySync = historySync
     .catch(() => undefined)
@@ -63,8 +73,9 @@ const queueHistorySync = (columns: KanbanColumnPayload[]): Promise<void> => {
 };
 
 const kanbanApi = useKanban(kanbanProp, {
-  table: resolvedTable.value,
+  table: resolvedTable,
   useInertia: toRef(props, 'autoVisit'),
+  dataKey: kanbanDatasetKey,
   onCardMoved: (payload) => emit('card-move', payload),
   onCardReordered: (payload) => emit('card-reorder', payload),
   onColumnsReordered: (columnKeys) => emit('column-reorder', columnKeys),
@@ -139,18 +150,19 @@ const handleCardClick = async (payload: KanbanCardClickPayload): Promise<void> =
     ? { url: payload.url }
     : payload.url;
 
-  if (!configuredUrl?.url || configuredUrl.disabled || configuredUrl.hidden) {
+  const safeUrl = safeNavigationUrl(configuredUrl?.url);
+  if (!configuredUrl || !safeUrl || configuredUrl.disabled || configuredUrl.hidden) {
     return;
   }
 
   if (configuredUrl.target) {
-    window.open(configuredUrl.url, configuredUrl.target);
+    openExternalUrl(safeUrl, configuredUrl.target);
     return;
   }
 
   await historySync;
 
-  visitUrl(configuredUrl.url, {
+  visitUrl(safeUrl, {
     method: configuredUrl.method ?? 'get',
     preserveScroll: configuredUrl.preserveScroll ?? false,
     preserveState: configuredUrl.preserveState ?? false,
@@ -221,8 +233,9 @@ const handleColumnDrop = async (
   await reorderColumns(newKeys);
 };
 
-const currentUrl = (): string =>
-  typeof window === 'undefined' ? '/' : `${window.location.pathname}${window.location.search}`;
+function currentUrl(): string {
+  return typeof window === 'undefined' ? '/' : `${window.location.pathname}${window.location.search}`;
+}
 
 const handleLoadMore = (payload: { column: string; page: number }): void => {
   emit('load-more', payload);
@@ -240,6 +253,8 @@ const handleLoadMore = (payload: { column: string; page: number }): void => {
   visitUrl(`${url.pathname}${url.search}`, {
     preserveState: true,
     preserveScroll: true,
+    preserveUrl: true,
+    onFinish: () => loadingColumns.value.delete(payload.column),
   });
 };
 
@@ -248,7 +263,6 @@ watch(
   () => {
     loadingColumns.value.clear();
   },
-  { deep: true }
 );
 
 defineExpose({
@@ -322,6 +336,7 @@ defineExpose({
             :is-dragging-column="activeDragColumnKey === column.key"
             :is-loading-more="loadingColumns.has(column.key)"
             :pagination-mode="kanban.paginationMode ?? 'infinite'"
+            :auto-visit="autoVisit"
             @card-move="(cardId, destKey, targetIdx) => handleCardMove(cardId, destKey, targetIdx)"
             @card-reorder="(ids) => handleCardReorder(column.key, ids)"
             @card-dragstart="handleCardDragStart"

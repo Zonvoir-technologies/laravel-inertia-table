@@ -1,4 +1,4 @@
-import { ref, computed, watch, onMounted, onBeforeUnmount, type Ref } from 'vue';
+import { ref, computed, watch, onBeforeUnmount, type Ref } from 'vue';
 import { useScrollContainerLock } from './useScrollContainerLock';
 
 export interface UseFloatingPopoverOptions {
@@ -43,7 +43,6 @@ export function useFloatingPopover({
       triggerRef.value?.closest('.dark') ||
       containerRef?.value?.closest('[data-dark-mode="enabled"]') ||
       triggerRef.value?.closest('[data-dark-mode="enabled"]') ||
-      document.querySelector('[data-dark-mode="enabled"]') ||
       document.documentElement.classList.contains('dark') ||
       document.body.classList.contains('dark') ||
       document.documentElement.getAttribute('data-theme') === 'dark' ||
@@ -163,6 +162,18 @@ export function useFloatingPopover({
     onClose?.();
   };
 
+  let documentListenerAttached = false;
+  const addDocumentListener = () => {
+    if (documentListenerAttached || typeof document === 'undefined') return;
+    documentListenerAttached = true;
+    document.addEventListener('pointerdown', handleDocumentClick, true);
+  };
+  const removeDocumentListener = () => {
+    if (!documentListenerAttached || typeof document === 'undefined') return;
+    documentListenerAttached = false;
+    document.removeEventListener('pointerdown', handleDocumentClick, true);
+  };
+
   const updateParentLinks = () => {
     if (popoverRef.value && triggerRef.value) {
       const el = popoverRef.value as ExtendedPopoverElement;
@@ -187,19 +198,17 @@ export function useFloatingPopover({
         updateParentLinks();
       }, 0);
       addPositionListeners();
+      addDocumentListener();
     } else {
       unlockScrollContainer();
       restoreParentOverflow();
       removePositionListeners();
+      removeDocumentListener();
     }
-  });
-
-  onMounted(() => {
-    document.addEventListener('pointerdown', handleDocumentClick, true);
-  });
+  }, { immediate: true });
 
   onBeforeUnmount(() => {
-    document.removeEventListener('pointerdown', handleDocumentClick, true);
+    removeDocumentListener();
     restoreParentOverflow();
     unlockScrollContainer();
     removePositionListeners();

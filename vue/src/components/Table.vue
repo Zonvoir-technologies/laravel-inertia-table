@@ -6,6 +6,7 @@ import { useActions, type CustomActionContext, type UseActionsApi } from '../com
 import { hasCustomActionListener, provideTableContext, provideCustomActionHandler } from '../composables/useTableContext';
 import { normalizeTable } from '../helpers/normalizeTable';
 import { visitUrl } from '../helpers/visitUrl';
+import { safeNavigationUrl } from '../helpers/safeUrl';
 import { useScreenSize, type ScreenBreakpoint } from '../composables/useScreenSize';
 import type { ActiveFilterState } from '../composables/useTableFilters';
 import type { CardColumnUpdatedPayload, CellUpdatedPayload, KanbanCardClickPayload, KanbanCardColumnClickPayload, TableAction, TableCellValue, TableColumn, TableDefinition, TableExport, TableEmptyState, TableErrorState as TableErrorStateConfig, TableFilterLayout, TableMetaValue, TablePagination, TableResource, TableRow, TableRowKey, TableSorting, TableState, TableUrl, TableUrlValue } from '../types/table';
@@ -404,7 +405,9 @@ const normalizeUrl = (value: TableUrlValue | undefined): TableUrl | null => {
     return null;
   }
 
-  return typeof value === 'string' ? { url: value, target: null } : value;
+  const normalized = typeof value === 'string' ? { url: value, target: null } : value;
+  const url = safeNavigationUrl(normalized.url);
+  return url ? { ...normalized, url } : null;
 };
 
 const visitResolvedUrl = (value: TableUrlValue | undefined, event: MouseEvent): void => {
@@ -711,7 +714,10 @@ const toggleAllVisibleRows = (): void => {
   selectedRows.value = nextSelectedRows;
 };
 
-const columnAttribute = (column: TableColumn | string): string => typeof column === 'string' ? column : column.attribute;
+const columnAttribute = (column: TableColumn | string): string =>
+  typeof column === 'string' ? column : column.attribute || column.key || column.name || '';
+const hasEditor = (row: TableRow, column: TableColumn): boolean =>
+  Boolean(column.editor || row._column_editing?.[columnAttribute(column)]);
 
 const setSearch = (value: string): void => {
   updateSearch(value);
@@ -1201,11 +1207,13 @@ defineExpose({
                             :value="cellValueFor(slotProps.row as T, column, slotProps.rowIndex)"
                           >
                             <EditableValue
+                              v-if="hasEditor(slotProps.row, column)"
                               :column="column"
                               :row="slotProps.row"
                               :table-class="typeof tableDefinition.meta.table === 'string' ? tableDefinition.meta.table : null"
                               :table-name="tableDefinition.name"
-                              @interaction="(event) => handleForwardedCellClick({ name: slotProps.row._column_editing?.[column.attribute]?.emit ?? column.editor?.emit ?? 'cell-click', row: slotProps.row, column, value: cellValueFor(slotProps.row as T, column, slotProps.rowIndex), event: event as MouseEvent })"
+                              :auto-visit="autoVisit"
+                              @interaction="(event) => handleForwardedCellClick({ name: slotProps.row._column_editing?.[columnAttribute(column)]?.emit ?? column.editor?.emit ?? 'cell-click', row: slotProps.row, column, value: cellValueFor(slotProps.row as T, column, slotProps.rowIndex), event: event as MouseEvent })"
                               @updated="(payload) => emit('cell-updated', { row: slotProps.row as T, column, ...payload })"
                               @error="(message) => emit('edit-error', message)"
                               v-slot="{ row: editedRow }"
@@ -1217,6 +1225,13 @@ defineExpose({
                                 :row-number-start="rowNumberStart"
                               />
                             </EditableValue>
+                            <CellValue
+                              v-else
+                              :column="column"
+                              :row="slotProps.row"
+                              :row-index="slotProps.rowIndex"
+                              :row-number-start="rowNumberStart"
+                            />
                           </slot>
                         </TableCell>
                       </slot>

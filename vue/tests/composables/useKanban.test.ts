@@ -111,11 +111,11 @@ describe('useKanban composable', () => {
     const { columns, moveCard, inFlightCardIds, statusMessage } = useKanban(payload, { onCardMoved, onStateCommitted });
 
     const movePromise = moveCard(1, 'done');
-    expect(inFlightCardIds.value.has(1)).toBe(true);
+    expect(inFlightCardIds.value.has('1')).toBe(true);
 
     const result = await movePromise;
     expect(result.success).toBe(true);
-    expect(inFlightCardIds.value.has(1)).toBe(false);
+    expect(inFlightCardIds.value.has('1')).toBe(false);
 
     // Card should be moved from todo to done
     expect(columns.value[0].cards).toHaveLength(1);
@@ -181,7 +181,7 @@ describe('useKanban composable', () => {
     const { moveCard, inFlightCardIds } = useKanban(payload);
 
     const first = moveCard(1, 'done');
-    expect(inFlightCardIds.value.has(1)).toBe(true);
+    expect(inFlightCardIds.value.has('1')).toBe(true);
 
     const second = await moveCard(1, 'done');
     expect(second.success).toBe(false);
@@ -319,6 +319,23 @@ describe('useKanban composable', () => {
     await moveCard(1, 'done');
 
     expect(onStateCommitted.mock.calls[0][0][0].cards.map((card: { id: number }) => card.id)).toEqual([2, 4]);
+  });
+
+  it('replaces stale cards when the dataset changes during pagination', async () => {
+    const payloadRef = ref(createSamplePayload());
+    const dataKey = ref('search=old');
+    const { columns } = useKanban(payloadRef, { dataKey });
+
+    const filteredPayload = createSamplePayload();
+    filteredPayload.columns[0].pagination = { page: 2, perPage: 10, lastPage: 2, hasMore: false };
+    filteredPayload.columns[0].cards = [
+      { id: 4, title: 'Filtered task', description: null, group: 'todo' },
+    ];
+    dataKey.value = 'search=new';
+    payloadRef.value = filteredPayload;
+    await nextTick();
+
+    expect(columns.value[0].cards.map((card) => card.id)).toEqual([4]);
   });
 
   it('triggers onLoadMore callback when loadMore is called', () => {

@@ -137,7 +137,9 @@ type InlineEditRequest = {
 | `source` | Layout that initiated the update: `table` or `kanban`. |
 | `value` | New editor value. |
 
-The visit uses `preserveScroll: true` and `preserveState: false`. A successful response refreshes the Inertia page props; refreshed server data is the source of truth rather than an optimistic local mutation.
+With the default `autoVisit` setting, the visit uses `preserveScroll: true` and `preserveState: false`. A successful response refreshes the Inertia page props; refreshed server data is the source of truth rather than an optimistic local mutation.
+
+When the parent `Table` or `KanbanBoard` uses `autoVisit="false"`, the editor sends a same-origin JSON `POST` instead. A successful response emits `cell-updated` or `card-column-updated` so the parent can retain the local value and refresh any related data itself.
 
 ## Validation response
 
@@ -160,6 +162,8 @@ Both a string and an array of strings are accepted by the adapter. The first ava
 | `edit-error` | `string` | Validation or update failure message from either table or Kanban editing. |
 | `cell-click` | `CellClickPayload` | Interaction forwarded by a non-persisted or event-based table editor. |
 | `card-column-click` | `KanbanCardColumnClickPayload` | Interaction forwarded by a non-persisted or event-based Kanban field. |
+| `cell-updated` | `CellUpdatedPayload` | Successful JSON table edit when `autoVisit` is disabled. |
+| `card-column-updated` | `CardColumnUpdatedPayload` | Successful JSON Kanban edit when `autoVisit` is disabled. |
 
 ```vue
 <ZonvoirTable
@@ -168,7 +172,7 @@ Both a string and an array of strings are accepted by the adapter. The first ava
 />
 ```
 
-Persisted successful edits are reflected by refreshed Inertia props. Applications should not depend on a client-side success mutation to replace the returned server state.
+Persisted successful edits use refreshed Inertia props by default. With `autoVisit="false"`, applications should handle the update event and reconcile any server-computed fields returned by their own refresh flow.
 
 ## Kanban integration
 
@@ -180,4 +184,5 @@ Editable definitions can be supplied through `cardColumns()` or as column instan
 - Validate the submitted `value` with `editRules()` or equivalent server-side rules.
 - Resolve the table and record from trusted backend configuration rather than accepting arbitrary client class or column names.
 - Treat `authorized`, `enabled`, and other serialized flags as presentation metadata, not as security enforcement.
+- Mutation endpoints must be same-origin, and user-editable image URLs must use a supported image URL scheme.
 

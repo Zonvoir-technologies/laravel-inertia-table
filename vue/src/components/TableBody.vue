@@ -68,7 +68,11 @@ const emitRowClick = (payload: { row: T; event: MouseEvent }): void => {
   emit('rowClick', payload.row, columnFromEvent(payload.event), payload.event);
 };
 const cellValueFor = (row: T, column: TableColumn, rowIndex: number): TableCellValue =>
-  (column.type === 'serial-number' ? props.rowNumberStart + rowIndex : row[column.attribute]) as TableCellValue;
+  (column.type === 'serial-number' ? props.rowNumberStart + rowIndex : row[column.attribute || column.key || column.name || '']) as TableCellValue;
+
+const columnAttr = (column: TableColumn): string => column.attribute || column.key || column.name || '';
+const hasEditor = (row: T, column: TableColumn): boolean =>
+  Boolean(column.editor || row._column_editing?.[columnAttr(column)]);
 </script>
 
 <template>
@@ -108,11 +112,13 @@ const cellValueFor = (row: T, column: TableColumn, rowIndex: number): TableCellV
             :value="cellValueFor(row, column, rowIndex)"
           >
             <EditableValue
+              v-if="hasEditor(row, column)"
               :column="column"
               :row="row"
               :table-class="typeof table?.meta?.table === 'string' ? table.meta.table : null"
               :table-name="table?.name"
-              @interaction="(event) => emitCellClick({ name: row._column_editing?.[column.attribute]?.emit ?? column.editor?.emit ?? 'cell-click', row, column, value: cellValueFor(row, column, rowIndex), event: event as MouseEvent })"
+              :auto-visit="autoVisit"
+              @interaction="(event) => emitCellClick({ name: row._column_editing?.[columnAttr(column)]?.emit ?? column.editor?.emit ?? 'cell-click', row, column, value: cellValueFor(row, column, rowIndex), event: event as MouseEvent })"
               @updated="(payload) => emit('cellUpdated', { row, column, ...payload })"
               @error="(message) => emit('editError', message)"
               v-slot="{ row: editedRow }"
@@ -124,6 +130,13 @@ const cellValueFor = (row: T, column: TableColumn, rowIndex: number): TableCellV
                 :row-number-start="rowNumberStart"
               />
             </EditableValue>
+            <CellValue
+              v-else
+              :column="column"
+              :row="row"
+              :row-index="rowIndex"
+              :row-number-start="rowNumberStart"
+            />
           </slot>
         </TableCell>
       </slot>

@@ -127,6 +127,8 @@ Persisted edits are submitted through Inertia to the configured column update en
 
 On success, the page props are refreshed and become the source of truth for the rendered value. Scroll position is preserved during the request.
 
+Set `autoVisit` to `false` when the parent application should own refreshing. In that mode the editor uses a same-origin JSON request and emits `cell-updated` or `card-column-updated` after a successful response.
+
 ## Validation errors
 
 Update failures are emitted by the `Table` component through `edit-error`. The editor remains open where applicable, and your application can show the server message with its preferred notification library:

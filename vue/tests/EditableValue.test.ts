@@ -95,6 +95,46 @@ describe('EditableValue', () => {
     expect(wrapper.emitted('updated')).toBeFalsy();
   });
 
+  it('uses JSON and emits a local update when autoVisit is disabled', async () => {
+    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      json: async () => ({ ok: true }),
+    } as Response);
+    const wrapper = mount(EditableValue, {
+      props: {
+        column: column(null),
+        row: {
+          id: 10,
+          status: 'draft',
+          _column_editing: {
+            status: {
+              enabled: true,
+              authorized: true,
+              type: 'select',
+              persisted: true,
+              endpoint: '/zonvoir-table/columns/update',
+              options: { draft: 'Draft', done: 'Done' },
+            },
+          },
+        },
+        tableClass: 'App\\Tables\\TasksTable',
+        autoVisit: false,
+      },
+      slots: { default: 'Draft' },
+    });
+
+    await wrapper.get('[data-test="editable-status"]').trigger('click');
+    await vi.waitFor(() => expect(document.querySelector('[data-test="editable-option-done"]')).not.toBeNull());
+    document.querySelector<HTMLButtonElement>('[data-test="editable-option-done"]')?.click();
+
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledWith(
+      '/zonvoir-table/columns/update',
+      expect.objectContaining({ method: 'POST', credentials: 'same-origin' }),
+    ));
+    expect(router.visit).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(wrapper.emitted('updated')?.[0]?.[0]).toEqual({ value: 'done', previousValue: 'draft' }));
+  });
+
   it('emits validation errors returned by an Inertia Kanban update', async () => {
     vi.mocked(router.visit).mockImplementation((_url, options) => {
       const callbacks = options as {

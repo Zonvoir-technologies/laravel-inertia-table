@@ -2,6 +2,8 @@
 import { router } from '@inertiajs/vue3';
 import { computed, nextTick, ref } from 'vue';
 import type { ColumnEditor, ColumnEditorOption, ImageConfig, TableCellValue, TableColumn, TableRow } from '../types/table';
+import { jsonRequestHeaders } from '../helpers/requestHeaders';
+import { safeImageUrl, sameOriginUrl } from '../helpers/safeUrl';
 import CommonDatepicker from './Common/CommonDatepicker.vue';
 import CommonDropdown from './Common/CommonDropdown.vue';
 
@@ -11,14 +13,17 @@ export type EditableValueUpdatedPayload = {
   image?: ImageConfig | null;
 };
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   column: TableColumn;
   row: TableRow;
   tableClass?: string | null;
   tableName?: string | null;
   source?: 'table' | 'kanban';
   inlineInputClass?: string;
-}>();
+  autoVisit?: boolean;
+}>(), {
+  autoVisit: true,
+});
 
 const emit = defineEmits<{
   interaction: [event: MouseEvent | KeyboardEvent];
@@ -160,6 +165,27 @@ const saveWithInertia = (
   });
 });
 
+const saveWithFetch = async (
+  endpoint: string,
+  data: Record<string, TableCellValue>,
+): Promise<boolean> => {
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: jsonRequestHeaders(),
+    credentials: 'same-origin',
+    body: JSON.stringify(data),
+  });
+
+  if (response.ok) return true;
+
+  const responseData = await response.json().catch(() => null);
+  errorMessage.value = responseData?.errors
+    ? messageFromInertiaErrors(responseData.errors)
+    : responseData?.message ?? `Unable to update this value (status ${response.status}).`;
+  emit('error', errorMessage.value ?? 'Unable to update this value.');
+  return false;
+};
+
 const save = async (nextValue: TableCellValue = draft.value): Promise<boolean> => {
   const current = editor.value;
   const recordId = props.row._edit_key ?? props.row._primary_key ?? props.row.id;
@@ -168,8 +194,20 @@ const save = async (nextValue: TableCellValue = draft.value): Promise<boolean> =
     return false;
   }
 
+  const endpoint = sameOriginUrl(current.endpoint);
+  if (!endpoint) {
+    emit('error', 'The update endpoint must use the same origin.');
+    return false;
+  }
+
+  if (current.type === 'image-url' && nextValue && !safeImageUrl(String(nextValue))) {
+    emit('error', 'Image URLs must use a supported and safe URL scheme.');
+    return false;
+  }
+
   errorMessage.value = null;
   saving.value = true;
+  const previousValue = value.value;
   try {
     const data: Record<string, TableCellValue> = {
       table: props.tableClass,
@@ -180,7 +218,14 @@ const save = async (nextValue: TableCellValue = draft.value): Promise<boolean> =
       value: nextValue,
     };
 
-    return await saveWithInertia(current.endpoint, data);
+    const saved = !props.autoVisit
+      ? await saveWithFetch(endpoint, data)
+      : await saveWithInertia(endpoint, data);
+
+    if (saved && !props.autoVisit) {
+      emit('updated', { value: nextValue, previousValue });
+    }
+    return saved;
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : 'Unable to update this value.';
     emit('error', errorMessage.value);
@@ -301,7 +346,7 @@ const clearError = (): void => {
       class="inline-flex min-w-0 items-center text-left cursor-pointer disabled:cursor-wait disabled:opacity-60"
       :disabled="saving"
       :aria-label="`Edit ${column.label}`"
-      :data-test="`editable-${column.attribute}`"
+      :data-test="`editable-${columnAttr}`"
       @click="handleDirect"
       @keydown.enter.prevent="handleDirect"
       @keydown.space.prevent="handleDirect"
@@ -311,7 +356,7 @@ const clearError = (): void => {
 
     <template v-else-if="interactive && (editor?.type === 'date' || editor?.type === 'datetime-local')">
       <CommonDatepicker
-        :model-value="String(draft || draftValueFor(value))"
+        :model-value="String(draft ?? draftValueFor(value))"
         :enable-time="editor.type === 'datetime-local'"
         :disabled="saving"
         :clearable="false"
@@ -325,7 +370,7 @@ const clearError = (): void => {
             class="inline-flex min-w-0 items-center text-left cursor-pointer disabled:cursor-wait disabled:opacity-60"
             :disabled="saving"
             :aria-label="`Edit ${column.label}`"
-            :data-test="`editable-${column.attribute}`"
+            :data-test="`editable-${columnAttr}`"
             @click.stop="prepareDraft().then(toggle)"
           >
             <slot :row="displayRow" :value="value" />
@@ -341,7 +386,7 @@ const clearError = (): void => {
         class="inline-flex min-w-0 items-center text-left cursor-text disabled:cursor-wait disabled:opacity-60"
         :disabled="saving"
         :aria-label="`Edit ${column.label}`"
-        :data-test="`editable-${column.attribute}`"
+        :data-test="`editable-${columnAttr}`"
         @click="startInlineEdit"
       >
         <slot :row="displayRow" :value="value" />
@@ -377,7 +422,7 @@ const clearError = (): void => {
           class="inline-flex min-w-0 items-center text-left cursor-pointer disabled:cursor-wait disabled:opacity-60"
           :disabled="saving"
           :aria-label="`Edit ${column.label}`"
-          :data-test="`editable-${column.attribute}`"
+          :data-test="`editable-${columnAttr}`"
           @click="openDropdown(toggle, $event)"
         >
           <slot :row="displayRow" :value="value" />
