@@ -21,7 +21,7 @@ export default defineConfig({
         alt: 'Zonvoir Table Logo',
       },
       favicon: '/favicon.ico',
-      description: 'Build Laravel Inertia tables for Vue with a free open-source core and optional Pro filters and column reordering. Kanban and inline editing are in progress.',
+      description: 'Build Laravel Inertia tables for Vue with a free open-source core and optional Pro filters, column reordering, Kanban boards, and inline editing.',
       head: [
         {
           tag: 'script',
@@ -54,7 +54,7 @@ export default defineConfig({
           attrs: {
             name: 'keywords',
             content:
-              'laravel data table, laravel table, laravel table component, laravel data table package, laravel table package, inertia table, inertia.js table, laravel inertia table, laravel inertia table pro, laravel inertia components, vue data table, vue 3 data table, vue table component, laravel vue data table, server side data table, eloquent data table, inertia vue table, laravel datatables alternative, vue 3 data table component, laravel eloquent datatable, server side pagination laravel, tailwind data table, laravel dynamic table, inertia data grid, vue data grid, laravel kanban board, laravel inline editing, laravel advanced filters, vue kanban board, laravel pdf export, laravel table pdf export',
+              'laravel data table, laravel table, laravel table component, laravel data table package, laravel table package, inertia table, inertia.js table, laravel inertia table, laravel inertia table pro, laravel inertia components, vue data table, vue 3 data table, vue table component, laravel vue data table, server side data table, eloquent data table, inertia vue table, laravel datatables alternative, vue 3 data table component, laravel eloquent datatable, server side pagination laravel, tailwind data table, laravel dynamic table, inertia data grid, vue data grid, laravel kanban board, inertia kanban board, laravel inertia kanban, laravel kanban package, vue kanban board, vue kanban component, drag and drop kanban board, laravel inline editing, inertia inline editing, vue inline editing, editable vue data table, laravel editable table, inline editable data table, laravel advanced filters, laravel pdf export, laravel table pdf export',
           },
         },
         {

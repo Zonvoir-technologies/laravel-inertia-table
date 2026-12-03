@@ -92,11 +92,11 @@ Tables can enable column reordering and database persistence using either `HasPr
 | Trait | Best For | What it Includes |
 | --- | --- | --- |
 | `HasColumnPersistence` | Tables needing **only column reordering & persistence** | Header drag-and-drop, toggle dropdown handles, per-user database persistence, reset endpoints |
-| `HasProFeatures` | Tables needing **all Pro capabilities** | Includes `HasColumnPersistence` + `HasFilters` (column reordering & database persistence + advanced filters) |
+| `HasProFeatures` | Tables needing **all Pro capabilities** | Includes `HasColumnPersistence` + `HasFilters` + `HasKanban` |
 
 ### 1. Using HasProFeatures (All Pro Features)
 
-Tables using the `HasProFeatures` trait automatically have column reordering, database persistence, and advanced filters enabled:
+Tables using the `HasProFeatures` trait automatically have column reordering, database persistence, advanced filters, and Kanban enabled:
 
 ```php
 namespace App\Tables;

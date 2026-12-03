@@ -1,6 +1,6 @@
 ---
 title: Laravel Inertia Tables for Vue — Free & Pro
-description: Build Laravel Inertia tables for Vue with a free open-source core and optional Pro filters and column reordering. Kanban and inline editing are in progress.
+description: Build Laravel Inertia tables for Vue with a free open-source core and optional Pro filters, column reordering, Kanban boards, and inline editing.
 template: splash
 head:
     - tag: title
@@ -12,14 +12,14 @@ head:
     - tag: meta
       attrs:
           property: og:description
-          content: Build Laravel Inertia tables for Vue with a free open-source core and optional Pro filters and column reordering. Kanban and inline editing are in progress.
+          content: Build Laravel Inertia tables for Vue with a free open-source core and optional Pro filters, column reordering, Kanban boards, and inline editing.
     - tag: meta
       attrs:
           property: og:type
           content: website
 hero:
     title: Laravel Inertia <br />Tables for <span>Vue.</span>
-    tagline: Start with the complete free, open-source table package for Laravel, Inertia and Vue. Pro currently adds advanced filters and persisted column order, with Kanban boards and inline editing in development.
+    tagline: Start with the complete free, open-source table package for Laravel, Inertia and Vue. Pro adds advanced filters, persisted column order, Kanban boards, and inline editing.
     actions:
         - text: Start building
           link: /getting-started/installation/
@@ -55,6 +55,8 @@ hero:
 <div class="zv-ledger-row interactive" role="row"><span>08</span><span>Column Reordering</span><span>Vue</span><span><em>Pro</em></span></div>
 <div class="zv-ledger-row filtered" role="row"><span>09</span><span>Excel, CSV &amp; PDF Exports</span><span>Server</span><span><em>Filtered / Selected</em></span></div>
 <div class="zv-ledger-row generated" role="row"><span>10</span><span>TypeScript Types</span><span>Frontend</span><span><em>Generated</em></span></div>
+<div class="zv-ledger-row filtered" role="row"><span>11</span><span>Kanban Board</span><span>PHP + Vue</span><span><em>Pro</em></span></div>
+<div class="zv-ledger-row filtered" role="row"><span>12</span><span>Inline Editing</span><span>PHP + Vue</span><span><em>Pro</em></span></div>
 </div>
 
 </section>
@@ -159,24 +161,29 @@ hero:
 <input class="feature-tab-input" type="radio" name="home-feature" id="feature-exports">
 <input class="feature-tab-input" type="radio" name="home-feature" id="feature-url">
 <input class="feature-tab-input" type="radio" name="home-feature" id="feature-multiple">
+<input class="feature-tab-input" type="radio" name="home-feature" id="feature-kanban">
+<input class="feature-tab-input" type="radio" name="home-feature" id="feature-inline-editing">
 <aside class="feature-rail">
 <!-- <div class="rail-path">~/features</div> -->
 <p>Core</p>
 <label for="feature-table">Table Definition</label>
 <label for="feature-search">Search State</label>
 <label for="feature-sorting">Sorting</label>
-<label for="feature-filters">Advanced Filters · Pro</label>
 <label for="feature-pagination">Pagination</label>
 <label for="feature-actions">Row Actions & Links</label>
 <label for="feature-bulk">Bulk Actions</label>
 <p>Presentation</p>
 <label for="feature-columns">Columns</label>
-<label for="feature-reorder">Column Reordering · Pro</label>
 <label for="feature-sticky">Sticky Columns</label>
 <p>Data</p>
 <label for="feature-exports">Excel, CSV &amp; PDF</label>
 <label for="feature-url">URL State</label>
 <label for="feature-multiple">Multiple Tables</label>
+<p>Pro</p>
+<label for="feature-filters">Filters</label>
+<label for="feature-reorder">Column Reordering</label>
+<label for="feature-kanban">Kanban Board</label>
+<label for="feature-inline-editing">Inline Editing</label>
 </aside>
 <div class="feature-main">
 <div class="feature-panel panel-table"><p class="feature-breadcrumb">features <span>/</span> table-definition.php</p><h2><span>#</span> Built-in Table Definition</h2><p>One PHP class drives the query, columns, URL state, row actions, exports, and frontend metadata.</p><div class="feature-content"><ul><li>Resolve an Eloquent model class or query builder.</li><li>Return typed column, action, and export definitions.</li><li>Serialize a stable payload for Inertia.</li></ul><div class="terminal-window" aria-label="Table definition PHP example"><div class="terminal-bar"><span></span><span></span><span></span><strong>table-definition.php</strong></div><pre><code><span class="ln">1</span>  UsersTable::make();</code></pre></div><p class="read-mr" style="margin-top: 1rem;"><a href="/core-concepts/generate-tables/">Read the Table Generation Guide →</a></p></div></div>
@@ -221,6 +228,15 @@ hero:
 <span class="ln">2</span>  $table->navigation()->sort('name');</code></pre></div><p class="read-mr" style="margin-top: 1rem;"><a href="/api/configuration/#tablestate">Read the Table State & URL API →</a></p></div></div>
 <div class="feature-panel panel-multiple"><p class="feature-breadcrumb">features <span>/</span> multiple-tables.php</p><h2><span>#</span> Multiple Tables</h2><p>Name each table to avoid query string collisions when a page renders more than one table.</p><div class="feature-content"><ul><li>Use `named()` or `as()`.</li><li>Separate page, search, sort, columns, and sticky state.</li><li>Render multiple independent table payloads.</li></ul><div class="terminal-window" aria-label="Multiple tables PHP example"><div class="terminal-bar"><span></span><span></span><span></span><strong>multiple-tables.php</strong></div><pre><code><span class="ln">1</span>  UsersTable::make()->named('users')->results();
 <span class="ln">2</span>  OrdersTable::make()->named('orders')->results();</code></pre></div><p class="read-mr" style="margin-top: 1rem;"><a href="/core-concepts/multiple-tables/">Read the Multiple Tables Guide →</a></p></div></div>
+<div class="feature-panel panel-kanban"><p class="feature-breadcrumb">pro <span>/</span> kanban.php</p><h2><span>#</span> Kanban Board</h2><p>Turn the same Eloquent-backed table data into interactive workflow lanes with table and Kanban view switching.</p><div class="feature-content"><ul><li>Group cards into independently paginated columns.</li><li>Move and reorder cards with authorization and transition rules.</li><li>Reuse typed columns, row actions, and inline editors on cards.</li></ul><div class="terminal-window" aria-label="Pro Kanban PHP example"><div class="terminal-bar"><span></span><span></span><span></span><strong>kanban.php</strong></div><pre><code><span class="ln">1</span>  <b>use</b> HasKanban;
+<span class="ln">2</span>
+<span class="ln">3</span>  <b>public function</b> kanban(): ?Kanban
+<span class="ln">4</span>  {
+<span class="ln">5</span>      <b>return</b> Kanban::make()->groupBy('status')->draggable();
+<span class="ln">6</span>  }</code></pre></div><p class="read-mr" style="margin-top: 1rem;"><a href="/core-concepts/kanban/">Read the Kanban Guide →</a></p></div></div>
+<div class="feature-panel panel-inline-editing"><p class="feature-breadcrumb">pro <span>/</span> inline-editing.php</p><h2><span>#</span> Inline Editing</h2><p>Edit supported table cells and Kanban card fields in place while validation and authorization remain on the server.</p><div class="feature-content"><ul><li>Choose text, textarea, number, boolean, select, date, or image URL editors.</li><li>Validate every submitted value with Laravel rules.</li><li>Refresh through Inertia or handle successful JSON update events.</li></ul><div class="terminal-window" aria-label="Pro inline editing PHP example"><div class="terminal-bar"><span></span><span></span><span></span><strong>inline-editing.php</strong></div><pre><code><span class="ln">1</span>  TextColumn::make('name')
+<span class="ln">2</span>      ->editable()
+<span class="ln">3</span>      ->editRules(['required', 'max:255']);</code></pre></div><p class="read-mr" style="margin-top: 1rem;"><a href="/core-concepts/inline-editing/">Read the Inline Editing Guide →</a></p></div></div>
 </div>
 </section>
 </div>
@@ -422,8 +438,8 @@ Get Unlimited Projects
 <div class="bg-white dark:bg-[#0b1220] border border-[#f05a45]/25 dark:border-slate-800 rounded-3xl p-6 sm:p-10 md:p-12 mt-14 mb-16 shadow-[0_12px_36px_rgba(15,23,42,0.05)] dark:shadow-[0_10px_35px_rgba(0,0,0,0.2)] relative overflow-hidden">
 <div class="text-center max-w-2xl mx-auto mb-10">
 <p class="zv-eyebrow the-capability-ledger">Optional Pro Features</p>
-<h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white m-0! mt-2! mb-3! border-0!">Available now. <span class="text-[#f05a45]">More in progress.</span></h3>
-<p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base leading-relaxed m-0!">Advanced filters and persisted column reordering are available in Pro today. Kanban boards and inline editing are actively in development. The free package remains fully usable on its own.</p>
+<h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white m-0! mt-2! mb-3! border-0!">Available now. <span class="text-[#f05a45]">Built for complete workflows.</span></h3>
+<p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base leading-relaxed m-0!">Advanced filters, persisted column reordering, Kanban boards, and inline editing are available in Pro today. The free package remains fully usable on its own.</p>
 </div>
 
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch">
@@ -432,10 +448,10 @@ Get Unlimited Projects
 <div class="w-10.5 h-10.5 rounded-xl flex items-center justify-center bg-[#f05a45]/15 text-[#f05a45]">
 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="17" y="4" width="5" height="13" rx="1.5"/></svg>
 </div>
-<span class="text-[11px] font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">In progress</span>
+<span class="text-[11px] font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">Available</span>
 </div>
 <h4 class="text-lg font-bold text-slate-900 dark:text-white m-0! mb-2! border-0!">Kanban Board</h4>
-<p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed m-0!"><strong>In development:</strong> switch between table and drag-and-drop Kanban views, group records into lanes, and update Eloquent-backed status fields.</p>
+<p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed m-0!">Switch between table and drag-and-drop Kanban views, group records into independently paginated lanes, and update Eloquent-backed workflows.</p>
 </div>
 <div class="bg-[#fff8f6] dark:bg-[#111c2f] border border-[#f05a45]/20 dark:border-slate-800 rounded-2xl p-6 m-0! mt-0! flex flex-col h-full transition-all duration-200 hover:-translate-y-1 hover:border-[#f05a45]">
 <div class="flex items-center justify-between mb-4">
@@ -452,10 +468,10 @@ Get Unlimited Projects
 <div class="w-10.5 h-10.5 rounded-xl flex items-center justify-center bg-[#f05a45]/15 text-[#f05a45]">
 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
 </div>
-<span class="text-[11px] font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">In progress</span>
+<span class="text-[11px] font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">Available</span>
 </div>
 <h4 class="text-lg font-bold text-slate-900 dark:text-white m-0! mb-2! border-0!">Inline Cell Editing</h4>
-<p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed m-0!"><strong>In development:</strong> edit supported strings, numbers, booleans, and dates directly in table cells with validation and Eloquent updates.</p>
+<p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed m-0!">Edit supported table cells and Kanban card fields in place with server-side authorization, validation, and Eloquent updates.</p>
 </div>
 </div>
 </div>
@@ -528,12 +544,12 @@ Get Unlimited Projects
 <tr class="border-t border-[#f3f4f6cc] dark:border-slate-800/80 hover:bg-[#f05a45]/[0.02] dark:hover:bg-slate-800/30 transition-colors">
 <td class="px-6 py-3.5 text-sm font-medium text-slate-800 dark:text-slate-200"><span class="text-xs font-mono text-slate-400 dark:text-slate-500 mr-2.5">10</span>Interactive Kanban Board View</td>
 <td class="px-6 py-3.5"><span class="text-slate-300 dark:text-slate-700 font-light text-base select-none">—</span></td>
-<td class="px-6 py-3.5 bg-[#f05a45]/[0.02] dark:bg-[#f05a45]/[0.04]"><span class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300">In progress</span></td>
+<td class="px-6 py-3.5 bg-[#f05a45]/[0.02] dark:bg-[#f05a45]/[0.04]"><span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-800 dark:text-slate-200"><svg class="w-4 h-4 text-[#f05a45] shrink-0" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>Included</span></td>
 </tr>
 <tr class="border-t border-[#f3f4f6cc] dark:border-slate-800/80 hover:bg-[#f05a45]/[0.02] dark:hover:bg-slate-800/30 transition-colors">
 <td class="px-6 py-3.5 text-sm font-medium text-slate-800 dark:text-slate-200"><span class="text-xs font-mono text-slate-400 dark:text-slate-500 mr-2.5">11</span>Inline Cell Editing</td>
 <td class="px-6 py-3.5"><span class="text-slate-300 dark:text-slate-700 font-light text-base select-none">—</span></td>
-<td class="px-6 py-3.5 bg-[#f05a45]/[0.02] dark:bg-[#f05a45]/[0.04]"><span class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300">In progress</span></td>
+<td class="px-6 py-3.5 bg-[#f05a45]/[0.02] dark:bg-[#f05a45]/[0.04]"><span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-800 dark:text-slate-200"><svg class="w-4 h-4 text-[#f05a45] shrink-0" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>Included</span></td>
 </tr>
 </tbody>
 </table>

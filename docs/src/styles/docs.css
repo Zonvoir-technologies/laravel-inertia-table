@@ -946,6 +946,8 @@ body {
 #feature-sticky:checked~.feature-rail label[for='feature-sticky'],
 #feature-exports:checked~.feature-rail label[for='feature-exports'],
 #feature-url:checked~.feature-rail label[for='feature-url'],
+#feature-kanban:checked~.feature-rail label[for='feature-kanban'],
+#feature-inline-editing:checked~.feature-rail label[for='feature-inline-editing'],
 #feature-multiple:checked~.feature-rail label[for='feature-multiple'] {
   border-inline-start-color: var(--sl-color-accent);
   background: color-mix(in srgb, var(--sl-color-accent-low), transparent 55%);
@@ -964,6 +966,8 @@ body {
 #feature-sticky:checked~.feature-main .panel-sticky,
 #feature-exports:checked~.feature-main .panel-exports,
 #feature-url:checked~.feature-main .panel-url,
+#feature-kanban:checked~.feature-main .panel-kanban,
+#feature-inline-editing:checked~.feature-main .panel-inline-editing,
 #feature-multiple:checked~.feature-main .panel-multiple {
   display: block;
 }
@@ -1759,6 +1763,8 @@ html {
 #feature-sticky:checked~.feature-main .panel-sticky,
 #feature-exports:checked~.feature-main .panel-exports,
 #feature-url:checked~.feature-main .panel-url,
+#feature-kanban:checked~.feature-main .panel-kanban,
+#feature-inline-editing:checked~.feature-main .panel-inline-editing,
 #feature-multiple:checked~.feature-main .panel-multiple {
   visibility: visible;
   opacity: 1;
@@ -1906,6 +1912,8 @@ html {
   #feature-sticky:checked~.feature-rail label[for='feature-sticky'],
   #feature-exports:checked~.feature-rail label[for='feature-exports'],
   #feature-url:checked~.feature-rail label[for='feature-url'],
+  #feature-kanban:checked~.feature-rail label[for='feature-kanban'],
+  #feature-inline-editing:checked~.feature-rail label[for='feature-inline-editing'],
   #feature-multiple:checked~.feature-rail label[for='feature-multiple'] {
     border-color: var(--sl-color-accent);
     background: color-mix(in srgb, var(--sl-color-accent-low), transparent 62%);
@@ -2990,6 +2998,8 @@ section.zv-code.zv-code-wrapper {
 #feature-sticky:checked~.feature-rail label[for='feature-sticky'],
 #feature-exports:checked~.feature-rail label[for='feature-exports'],
 #feature-url:checked~.feature-rail label[for='feature-url'],
+#feature-kanban:checked~.feature-rail label[for='feature-kanban'],
+#feature-inline-editing:checked~.feature-rail label[for='feature-inline-editing'],
 #feature-multiple:checked~.feature-rail label[for='feature-multiple'] {
   border-inline-start-color: #b73826;
   background: var(--sl-color-accent);
@@ -3072,6 +3082,8 @@ ul.top-level li {
   #feature-sticky:checked ~ .feature-main .panel-sticky,
   #feature-exports:checked ~ .feature-main .panel-exports,
   #feature-url:checked ~ .feature-main .panel-url,
+  #feature-kanban:checked ~ .feature-main .panel-kanban,
+  #feature-inline-editing:checked ~ .feature-main .panel-inline-editing,
   #feature-multiple:checked ~ .feature-main .panel-multiple {
     display: block;
   }

@@ -18,9 +18,6 @@ The core Laravel package and Vue adapter remain free and open source. Existing f
 
 - Advanced typed filters with drawer and header layouts
 - Drag-and-drop column reordering with per-user database persistence
-
-In active development, but not yet complete:
-
 - Interactive Kanban board views
 - Inline editing for supported table and Kanban fields
 
@@ -116,6 +113,8 @@ defineProps<{ users: object }>();
 - [Usage - Column Sorting](https://zonvoir-table.com/core-concepts/sorting/)
 - [Usage - Search Queries & Filters](https://zonvoir-table.com/core-concepts/searching/)
 - [Pro - Advanced Filters](https://zonvoir-table.com/core-concepts/filters/)
+- [Pro - Kanban Board](https://zonvoir-table.com/core-concepts/kanban/)
+- [Pro - Inline Editing](https://zonvoir-table.com/core-concepts/inline-editing/)
 - [Usage - Pagination Modes](https://zonvoir-table.com/core-concepts/pagination/)
 - [Usage - Sticky Headers & Columns](https://zonvoir-table.com/core-concepts/sticky-columns/)
 - [Usage - Row Actions & Links](https://zonvoir-table.com/core-concepts/row-actions/)
@@ -132,6 +131,8 @@ defineProps<{ users: object }>();
 - [API Reference - Index](https://zonvoir-table.com/api/)
 - [API Reference - Table](https://zonvoir-table.com/api/table/)
 - [API Reference - Columns](https://zonvoir-table.com/api/column/)
+- [API Reference - Kanban](https://zonvoir-table.com/api/kanban/)
+- [API Reference - Inline Editing](https://zonvoir-table.com/api/inline-editing/)
 - [API Reference - Actions](https://zonvoir-table.com/api/actions-reference/)
 - [API Reference - Exports](https://zonvoir-table.com/api/exports/)
 - [API Reference - Builders](https://zonvoir-table.com/api/builders/)
