@@ -18,6 +18,7 @@ const mountPicker = (options: ComponentMountingOptions<typeof CommonDateRangePic
 describe('CommonDateRangePicker component', () => {
   afterEach(() => {
     resetTableConfiguration();
+    document.documentElement.removeAttribute('data-theme');
   });
   it('renders closed initially and displays placeholder', () => {
     const wrapper = mountPicker({
@@ -240,6 +241,22 @@ describe('CommonDateRangePicker component', () => {
     expect(popover.classes()).toContain('border-slate-800');
     expect(popover.classes()).toContain('dark');
     expect(popover.classes()).not.toContain('bg-white');
+
+    wrapper.unmount();
+  });
+
+  it('stays light when the host page is dark but table dark mode is disabled', async () => {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    const wrapper = mountPicker();
+
+    await wrapper.find('[role="combobox"]').trigger('click');
+
+    const popover = wrapper.find('.zonvoir-datepicker-popover');
+    expect(popover.classes()).toContain('bg-white');
+    expect(popover.classes()).not.toContain('bg-slate-900');
+    expect(popover.attributes('data-dark-mode')).toBe('disabled');
+    expect(popover.attributes('style')).toContain('color-scheme: light');
+    expect(wrapper.findAll('*').flatMap((node) => node.classes()).some((className) => className.startsWith('dark:'))).toBe(false);
 
     wrapper.unmount();
   });

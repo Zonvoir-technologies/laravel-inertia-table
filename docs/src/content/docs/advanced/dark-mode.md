@@ -3,7 +3,19 @@ title: Dark Mode Configuration
 description: Enable and customize built-in dark mode themes and CSS classes for Zonvoir Table with reactive Vue props.
 ---
 
-Pass a boolean to config.darkMode on ZonvoirTable. When the value is true, the adapter adds its built-in dark classes to the table, toolbar, cells, menus, pagination, loading state, and empty state.
+`config.darkMode` supports three color modes. The default is light, so a host page or operating-system preference cannot unexpectedly change the table. Choose dark or system mode explicitly when needed.
+
+| Value | Behavior |
+| --- | --- |
+| `'light'` or `false` | Always light. This is the default. |
+| `'dark'` or `true` | Always dark. |
+| `'system'` | Reactively follows `prefers-color-scheme`. |
+
+~~~vue
+<ZonvoirTable :table="employees" :config="{ darkMode: 'system' }" />
+~~~
+
+The boolean API remains available for reactive light/dark toggles:
 
 ~~~vue
 <script setup lang="ts">
@@ -22,7 +34,7 @@ const checked = ref(false);
 </template>
 ~~~
 
-Vue unwraps refs in templates, so checked is passed as true or false. You can also pass a normal boolean.
+Vue unwraps refs in templates, so checked is passed as true or false. You can also pass a normal boolean or the equivalent `'light'` and `'dark'` strings.
 
 ~~~vue
 <ZonvoirTable :table="employees" :config="{ darkMode: true }" />
@@ -36,7 +48,7 @@ Pass an object when you need dark mode and custom class overrides. Overrides are
 <ZonvoirTable
   :table="employees"
   :config="{
-    darkMode: { enabled: checked },
+    darkMode: { mode: 'system' },
     classes: {
       rootDark: 'bg-zinc-950 text-zinc-100',
       headerCell: 'bg-zinc-900 text-zinc-100',
@@ -46,7 +58,7 @@ Pass an object when you need dark mode and custom class overrides. Overrides are
 />
 ~~~
 
-The table root receives data-dark-mode="enabled" when dark mode is active. The optional darkMode.class and darkMode.attribute values are exposed as data-dark-class and data-dark-attribute for application-level theme integrations.
+For backward compatibility, `{ enabled: true }` maps to dark and `{ enabled: false }` maps to light. The table root receives `data-dark-mode="enabled"` only while the resolved mode is dark. The optional `darkMode.class` and `darkMode.attribute` values are exposed as `data-dark-class` and `data-dark-attribute` for application-level theme integrations.
 
 Slot content belongs to your application. Add your own dark utilities when rendering custom headers, cells, or empty states.
 

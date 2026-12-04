@@ -1,4 +1,4 @@
-import { computed, getCurrentInstance, inject, markRaw, provide, type Component, type ComputedRef, type InjectionKey } from 'vue';
+import { computed, getCurrentInstance, inject, markRaw, provide, ref, type Component, type ComputedRef, type InjectionKey, type Ref } from 'vue';
 import { twMerge } from 'tailwind-merge';
 
 export type TableIcon = string | Component;
@@ -242,24 +242,29 @@ export type TableClasses = {
   [key: string]: string;
 };
 
+export type TableColorMode = 'light' | 'dark' | 'system';
+
 export type TableDarkMode = {
   enabled: boolean;
+  mode?: TableColorMode;
   class?: string;
   attribute?: string;
 };
+
+export type ResolvedTableDarkMode = Omit<TableDarkMode, 'mode'> & { mode: TableColorMode };
 
 export type TableConfiguration = {
   icons?: Partial<TableIcons>;
   classes?: Partial<TableClasses>;
   labels?: Partial<TableLabels>;
-  darkMode?: Partial<TableDarkMode> | boolean;
+  darkMode?: Partial<TableDarkMode> | TableColorMode | boolean;
 };
 
 export type ResolvedTableConfiguration = {
   icons: TableIcons;
   classes: TableClasses;
   labels: TableLabels;
-  darkMode: TableDarkMode;
+  darkMode: ResolvedTableDarkMode;
 };
 
 export const defaultTableConfiguration: ResolvedTableConfiguration = {
@@ -499,6 +504,7 @@ export const defaultTableConfiguration: ResolvedTableConfiguration = {
   },
   darkMode: {
     enabled: false,
+    mode: 'light',
     class: undefined,
     attribute: undefined,
   },
@@ -581,12 +587,24 @@ const mergeClasses = (baseClasses: TableClasses, overrideClasses: Partial<TableC
   return classes;
 };
 
-const mergeDarkMode = (baseDarkMode: TableDarkMode, darkMode: TableConfiguration['darkMode']): TableDarkMode => {
+const mergeDarkMode = (baseDarkMode: ResolvedTableDarkMode, darkMode: TableConfiguration['darkMode']): ResolvedTableDarkMode => {
   if (typeof darkMode === 'boolean') {
-    return { ...baseDarkMode, enabled: darkMode };
+    return { ...baseDarkMode, enabled: darkMode, mode: darkMode ? 'dark' : 'light' };
   }
 
-  return Object.assign({}, baseDarkMode, darkMode ?? {});
+  if (typeof darkMode === 'string') {
+    return { ...baseDarkMode, enabled: darkMode !== 'light', mode: darkMode };
+  }
+
+  const merged: ResolvedTableDarkMode = Object.assign({}, baseDarkMode, darkMode ?? {});
+  if (darkMode && Object.prototype.hasOwnProperty.call(darkMode, 'mode')) {
+    merged.mode = darkMode.mode ?? baseDarkMode.mode;
+    merged.enabled = merged.mode !== 'light';
+  } else if (darkMode && Object.prototype.hasOwnProperty.call(darkMode, 'enabled')) {
+    merged.mode = merged.enabled ? 'dark' : 'light';
+  }
+
+  return merged;
 };
 
 const mergeIcons = (...iconSets: Array<Partial<TableIcons> | undefined>): TableIcons => {
@@ -616,9 +634,31 @@ const mergeConfiguration = (...configs: Array<TableConfiguration | undefined>): 
     }
   );
 
-  return resolved.darkMode.enabled
+  return resolved.darkMode.mode !== 'light'
     ? { ...resolved, classes: mergeClasses(resolved.classes, defaultDarkTableClasses) }
     : resolved;
+};
+
+const systemPrefersDark: Ref<boolean> = ref(false);
+let systemPreferenceInitialized = false;
+
+const initializeSystemPreference = (): void => {
+  if (systemPreferenceInitialized || typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return;
+  }
+
+  systemPreferenceInitialized = true;
+  const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+  systemPrefersDark.value = mediaQuery.matches;
+  const updatePreference = (event: MediaQueryListEvent): void => {
+    systemPrefersDark.value = event.matches;
+  };
+
+  if (typeof mediaQuery.addEventListener === 'function') {
+    mediaQuery.addEventListener('change', updatePreference);
+  } else {
+    mediaQuery.addListener(updatePreference);
+  }
 };
 
 let tableConfiguration: ResolvedTableConfiguration = mergeConfiguration();
@@ -684,7 +724,8 @@ export const tableLabel = (key: keyof TableLabels | string, ...args: Array<strin
   return typeof label === 'string' ? label : String(key);
 };
 
-export const useTableDarkMode = (configRef?: ComputedRef<{ darkMode?: TableDarkMode | boolean }>) => {
+export const useTableDarkMode = (configRef?: ComputedRef<{ darkMode?: TableDarkMode | TableColorMode | boolean }>) => {
+  initializeSystemPreference();
   let tableConfig = configRef;
   if (!tableConfig) {
     if (getCurrentInstance()) {
@@ -703,10 +744,21 @@ export const useTableDarkMode = (configRef?: ComputedRef<{ darkMode?: TableDarkM
     const raw = tableConfig?.value ?? resolveTableConfiguration();
     const dm = raw?.darkMode;
     if (typeof dm === 'boolean') return dm;
+    if (typeof dm === 'string') return dm === 'dark' || (dm === 'system' && systemPrefersDark.value);
     if (dm && typeof dm === 'object') {
+      if (dm.mode === 'system') return systemPrefersDark.value;
+      if (dm.mode === 'dark') return true;
+      if (dm.mode === 'light') return false;
       if ('enabled' in dm && typeof dm.enabled === 'boolean') return dm.enabled;
     }
     return false;
+  });
+
+  const mode = computed<TableColorMode>(() => {
+    const dm = (tableConfig?.value ?? resolveTableConfiguration())?.darkMode;
+    if (typeof dm === 'boolean') return dm ? 'dark' : 'light';
+    if (typeof dm === 'string') return dm;
+    return dm?.mode ?? (dm?.enabled ? 'dark' : 'light');
   });
 
   const darkClass = computed(() => {
@@ -718,5 +770,5 @@ export const useTableDarkMode = (configRef?: ComputedRef<{ darkMode?: TableDarkM
     return 'dark';
   });
 
-  return { isDark, darkClass };
+  return { isDark, darkClass, mode };
 };

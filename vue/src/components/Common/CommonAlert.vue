@@ -2,7 +2,7 @@
 import { onBeforeUnmount, onMounted } from 'vue';
 import CommonButton from './CommonButton.vue';
 import CommonIcon from './CommonIcon.vue';
-import { useTableConfiguration } from '../../config/tableConfig';
+import { useTableConfiguration, useTableDarkMode } from '../../config/tableConfig';
 
 interface CommonAlertProps {
   modelValue: boolean;
@@ -23,6 +23,7 @@ withDefaults(
 );
 
 const tableConfig = useTableConfiguration();
+const { isDark } = useTableDarkMode(tableConfig);
 
 const emit = defineEmits<{
   'update:modelValue': [value: boolean];
@@ -50,7 +51,7 @@ onBeforeUnmount((): void => document.removeEventListener('keydown', onKeydown));
       <div
         v-if="modelValue"
         class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-        :class="{ dark: tableConfig.darkMode.enabled }"
+        :class="{ dark: isDark }"
         role="alertdialog"
         aria-modal="true"
         :aria-label="title"

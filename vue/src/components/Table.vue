@@ -10,7 +10,7 @@ import { safeNavigationUrl } from '../helpers/safeUrl';
 import { useScreenSize, type ScreenBreakpoint } from '../composables/useScreenSize';
 import type { ActiveFilterState } from '../composables/useTableFilters';
 import type { CardColumnUpdatedPayload, CellUpdatedPayload, KanbanCardClickPayload, KanbanCardColumnClickPayload, TableAction, TableCellValue, TableColumn, TableDefinition, TableExport, TableEmptyState, TableErrorState as TableErrorStateConfig, TableFilterLayout, TableMetaValue, TablePagination, TableResource, TableRow, TableRowKey, TableSorting, TableState, TableUrl, TableUrlValue } from '../types/table';
-import { provideTableConfiguration, type TableConfiguration } from '../config/tableConfig';
+import { provideTableConfiguration, useTableDarkMode, type TableConfiguration } from '../config/tableConfig';
 import EmptyState from './EmptyState.vue';
 import LoadingState from './LoadingState.vue';
 import TableErrorState from './TableErrorState.vue';
@@ -103,9 +103,10 @@ const isTableDefinition = (
 const instance: ComponentInternalInstance | null = getCurrentInstance();
 const slots: Slots = useSlots();
 const tableConfig = provideTableConfiguration(computed((): TableConfiguration | undefined => props.config));
+const { isDark } = useTableDarkMode(tableConfig);
 const tableRootClasses = computed((): string => twMerge(
   tableConfig.value.classes.root,
-  tableConfig.value.darkMode.enabled ? tableConfig.value.classes.rootDark : '',
+  isDark.value ? tableConfig.value.classes.rootDark : '',
 ));
 
 const tableDefinition: ComputedRef<TableDefinition<T>> = computed((): TableDefinition<T> =>
@@ -865,7 +866,7 @@ defineExpose({
     <div class="min-w-0 flex-1 overflow-x-auto">
       <section
       :class="tableRootClasses"
-      :data-dark-mode="tableConfig.darkMode.enabled ? 'enabled' : undefined"
+      :data-dark-mode="isDark ? 'enabled' : 'disabled'"
       :data-dark-class="tableConfig.darkMode.class"
       :data-dark-attribute="tableConfig.darkMode.attribute"
       data-test="zonvoir-table"

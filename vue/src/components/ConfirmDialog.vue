@@ -2,7 +2,7 @@
 import { onBeforeUnmount, onMounted, watch } from 'vue';
 import CommonButton from "./Common/CommonButton.vue";
 import { usePageScrollLock } from '../composables/usePageScrollLock';
-import { useTableConfiguration } from '../config/tableConfig';
+import { useTableConfiguration, useTableDarkMode } from '../config/tableConfig';
 
 type DialogResult = 'confirm' | 'cancel';
 
@@ -33,6 +33,7 @@ const emit = defineEmits<{
 
 const { lockPageScroll, unlockPageScroll } = usePageScrollLock();
 const tableConfig = useTableConfiguration();
+const { isDark } = useTableDarkMode(tableConfig);
 
 const close = (result: DialogResult): void => {
   emit('update:modelValue', false);
@@ -82,7 +83,7 @@ onBeforeUnmount((): void => {
       <div
         v-if="modelValue"
         class="zt-confirm-dialog fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-        :class="{ dark: tableConfig.darkMode.enabled }"
+        :class="{ dark: isDark }"
         role="alertdialog"
         aria-modal="true"
         :aria-label="title"

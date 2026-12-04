@@ -4,7 +4,7 @@ import { useRawValue } from '../../composables/useCellValue';
 import type { TableCellValue, TableColumn, TableRow } from '../../types/table';
 import { twMerge } from "tailwind-merge";
 import CommonIcon from "../Common/CommonIcon.vue";
-import { useTableConfiguration } from '../../config/tableConfig';
+import { useTableConfiguration, useTableDarkMode } from '../../config/tableConfig';
 
 type BooleanColumnProps = {
   column: TableColumn;
@@ -13,6 +13,7 @@ type BooleanColumnProps = {
 
 const props = defineProps<BooleanColumnProps>();
 const tableConfig = useTableConfiguration();
+const { isDark } = useTableDarkMode(tableConfig);
 const rawValue: ComputedRef<TableCellValue> = useRawValue(() => props.column, () => props.row);
 
 function toBool(value: TableCellValue): boolean {
@@ -47,7 +48,7 @@ const isIconMode: ComputedRef<boolean> = computed((): boolean => props.column.me
 const iconClasses: ComputedRef<string> = computed((): string =>
   twMerge([
     'h-5 w-5 shrink-0',
-    boolValue.value ? `text-green-600${tableConfig.value.darkMode.enabled ? ' dark:text-green-300' : ''}` : `text-red-600${tableConfig.value.darkMode.enabled ? ' dark:text-red-300' : ''}`,
+    boolValue.value ? `text-green-600${isDark.value ? ' dark:text-green-300' : ''}` : `text-red-600${isDark.value ? ' dark:text-red-300' : ''}`,
     props.column.cellClass
   ].filter(Boolean).join(' '))
 );
@@ -57,7 +58,7 @@ const iconClasses: ComputedRef<string> = computed((): string =>
   <span
     v-if="isIconMode"
     class="inline-flex h-7 w-7 items-center justify-center rounded-full"
-    :class="boolValue ? `bg-green-100${tableConfig.darkMode.enabled ? ' dark:bg-green-950' : ''}` : `bg-red-100${tableConfig.darkMode.enabled ? ' dark:bg-red-950' : ''}`"
+    :class="boolValue ? `bg-green-100${isDark ? ' dark:bg-green-950' : ''}` : `bg-red-100${isDark ? ' dark:bg-red-950' : ''}`"
   >
     <CommonIcon
       :icon="explicitIcon || defaultIconComponent"

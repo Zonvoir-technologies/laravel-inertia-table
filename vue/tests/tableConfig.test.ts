@@ -1,4 +1,5 @@
 import { computed, defineComponent, h, type Component } from 'vue';
+import { vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import {
   configureTable,
@@ -48,8 +49,14 @@ describe('table configuration', () => {
       darkMode: { enabled: true, class: 'theme-dark', attribute: 'data-theme' },
     });
 
-    expect(configuration.darkMode).toMatchObject({ enabled: true, class: 'theme-dark', attribute: 'data-theme' });
+    expect(configuration.darkMode).toMatchObject({ enabled: true, mode: 'dark', class: 'theme-dark', attribute: 'data-theme' });
     expect(configuration.icons.retry).toBe(Icon);
+  });
+
+  it('supports explicit light, dark, and system color modes', () => {
+    expect(resolveTableConfiguration({ darkMode: 'light' }).darkMode).toMatchObject({ enabled: false, mode: 'light' });
+    expect(resolveTableConfiguration({ darkMode: 'dark' }).darkMode).toMatchObject({ enabled: true, mode: 'dark' });
+    expect(resolveTableConfiguration({ darkMode: 'system' }).darkMode).toMatchObject({ enabled: true, mode: 'system' });
   });
 
   it('provides configuration to descendants and resolves classes and icons', () => {
@@ -404,6 +411,9 @@ describe('table configuration', () => {
     configureTable({ darkMode: false });
     const table = createTableData();
 
+    const header = mount(TableFilterHeader, {
+      props: { open: true, table },
+    });
     const panel = mount(TableFilterPanel, {
       props: { open: true, table },
     });
@@ -415,14 +425,16 @@ describe('table configuration', () => {
     });
 
     const panelRoot = panel.get('.zonvoir-table-filter-panel');
-    expect(panelRoot.attributes('data-dark-mode')).toBeUndefined();
+    expect(panelRoot.attributes('data-dark-mode')).toBe('disabled');
     expect(panelRoot.classes()).toContain('bg-white');
     expect(panelRoot.classes()).not.toContain('bg-slate-900');
 
     const drawerRoot = drawer.get('.zonvoir-table-filter-drawer');
-    expect(drawerRoot.attributes('data-dark-mode')).toBeUndefined();
+    expect(drawerRoot.attributes('data-dark-mode')).toBe('disabled');
     expect(drawer.get('[role="dialog"]').classes()).toContain('bg-white');
     expect(drawer.get('[role="dialog"]').classes()).not.toContain('bg-slate-900');
+
+    expect(header.findAll('*').flatMap((node) => node.classes()).some((className) => className.startsWith('dark:'))).toBe(false);
 
     for (const input of [panel.get('input'), drawer.get('input')]) {
       expect(input.classes()).toContain('bg-white');
@@ -430,6 +442,7 @@ describe('table configuration', () => {
       expect(input.classes()).not.toContain('dark:bg-slate-800');
     }
 
+    header.unmount();
     panel.unmount();
     drawer.unmount();
   });
@@ -460,5 +473,31 @@ describe('table configuration', () => {
 
     const { isDark: disabledDark } = useTableDarkMode();
     expect(disabledDark.value).toBe(false);
+  });
+
+  it('reacts to the operating-system preference in system mode', () => {
+    let changeListener: ((event: { matches: boolean }) => void) | undefined;
+    vi.stubGlobal('matchMedia', vi.fn(() => ({
+      matches: false,
+      media: '(prefers-color-scheme: dark)',
+      onchange: null,
+      addEventListener: (_event: string, listener: (event: { matches: boolean }) => void) => {
+        changeListener = listener;
+      },
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })));
+    configureTable({ darkMode: 'system' });
+
+    const { isDark, mode } = useTableDarkMode();
+    expect(mode.value).toBe('system');
+    expect(isDark.value).toBe(false);
+
+    changeListener?.({ matches: true });
+    expect(isDark.value).toBe(true);
+
+    vi.unstubAllGlobals();
   });
 });

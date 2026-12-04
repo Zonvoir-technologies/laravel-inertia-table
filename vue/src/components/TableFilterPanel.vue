@@ -297,7 +297,7 @@ const handleReset = () => {
     v-if="open"
     ref="panelRef"
     :class="[panelClasses, { [darkClass]: isDark }]"
-    :data-dark-mode="isDark ? 'enabled' : undefined"
+    :data-dark-mode="isDark ? 'enabled' : 'disabled'"
   >
     <div
       :class="panelStickyClasses"

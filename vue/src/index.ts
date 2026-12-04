@@ -88,7 +88,9 @@ export type { CustomActionHandler, CustomActionContext, ActionExecutionPayload, 
 export type { VisitUrlOptions } from './helpers/visitUrl';
 export type {
   ResolvedTableConfiguration,
+  ResolvedTableDarkMode,
   TableClasses,
+  TableColorMode,
   TableConfiguration,
   TableDarkMode,
   TableIcon,

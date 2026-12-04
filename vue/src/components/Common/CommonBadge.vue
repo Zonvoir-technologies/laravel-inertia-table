@@ -2,7 +2,7 @@
 import { computed, normalizeClass, useAttrs } from 'vue';
 import { twMerge } from 'tailwind-merge';
 import CommonIcon from "./CommonIcon.vue";
-import { useTableConfiguration } from '../../config/tableConfig';
+import { useTableConfiguration, useTableDarkMode } from '../../config/tableConfig';
 
 defineOptions({ inheritAttrs: false });
 
@@ -31,6 +31,7 @@ const props = withDefaults(
 );
 
 const tableConfig = useTableConfiguration();
+const { isDark } = useTableDarkMode(tableConfig);
 
 const normalizeVariant = (variant: string): BadgeVariant => {
   return ['solid', 'outline', 'ghost'].includes(variant) ? variant as BadgeVariant : 'outline';
@@ -253,7 +254,7 @@ const rootClasses = computed((): string =>
     sizeClasses[props.size] ?? sizeClasses.default,
     props.round ? 'rounded-full' : '',
     badgeClasses.value,
-    tableConfig.value.darkMode.enabled ? darkVariantClasses.value : '',
+    isDark.value ? darkVariantClasses.value : '',
     normalizeClass(attrs.class)
   ].join(' '))
 );

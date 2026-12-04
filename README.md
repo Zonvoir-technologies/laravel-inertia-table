@@ -283,7 +283,13 @@ Example payload:
 
 ### Dark mode
 
-The adapter uses Tailwind's `dark:` utilities. Enable class-based dark mode in the consuming application, then add the `dark` class to an ancestor of the table.
+The table defaults to light mode. Set `config.darkMode` to `'dark'` (or `true`) for dark mode, or to `'system'` to reactively follow `prefers-color-scheme`.
+
+```vue
+<ZonvoirTable :table="users" :config="{ darkMode: 'system' }" />
+```
+
+The adapter uses Tailwind's `dark:` utilities and applies its dark class when the resolved mode is dark.
 
 For Tailwind CSS 4, add this to your CSS after importing Tailwind:
 

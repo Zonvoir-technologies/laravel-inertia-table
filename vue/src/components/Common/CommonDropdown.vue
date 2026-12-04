@@ -6,7 +6,7 @@ import {
 } from 'vue'
 import { useFloatingPosition, type FloatingPositionContext } from '../../composables/useFloatingPosition'
 import { useScrollContainerLock } from '../../composables/useScrollContainerLock'
-import { useTableConfiguration } from '../../config/tableConfig'
+import { useTableConfiguration, useTableDarkMode } from '../../config/tableConfig'
 
 interface PopoverElement extends HTMLElement {
   __parentMenu?: HTMLElement;
@@ -37,6 +37,7 @@ const menuRef: Ref<HTMLElement | null> = ref(null)
 const open: Ref<boolean> = ref(false)
 
 const tableConfig = useTableConfiguration()
+const { isDark } = useTableDarkMode(tableConfig)
 const viewportPadding: number = 8
 const { lock: lockScrollContainer, unlock: unlockScrollContainer } = useScrollContainerLock(
   triggerRef,
@@ -230,11 +231,11 @@ onBeforeUnmount((): void => {
         role="menu"
         class="zt-dropdown z-[9999] overflow-hidden rounded-lg border py-1 text-left shadow-lg"
         :class="[
-          tableConfig.darkMode.enabled
+          isDark
             ? ['dark border-slate-700 bg-slate-900 text-slate-100', tableConfig.darkMode.class]
             : 'border-slate-200 bg-white text-slate-700',
         ]"
-        :data-dark-mode="tableConfig.darkMode.enabled ? 'enabled' : undefined"
+        :data-dark-mode="isDark ? 'enabled' : 'disabled'"
         :data-dark-class="tableConfig.darkMode.class"
         :data-dark-attribute="tableConfig.darkMode.attribute"
         :style="menuStyle"

@@ -320,7 +320,7 @@ const handleReset = () => {
       v-if="open"
       class="zonvoir-table-filter-drawer relative z-[999]"
       :class="[{ [darkClass]: isDark }]"
-      :data-dark-mode="isDark ? 'enabled' : undefined"
+      :data-dark-mode="isDark ? 'enabled' : 'disabled'"
       aria-labelledby="slide-over-title"
       role="region"
     >
