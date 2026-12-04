@@ -2,25 +2,33 @@ import { router } from '@inertiajs/vue3';
 import { toRaw } from 'vue';
 import type { KanbanColumnPayload, KanbanPayload, TableDefinition } from '../types/table';
 
-type UnknownRecord = Record<string, unknown>;
+type InertiaPageValue = object | string | number | boolean | bigint | symbol | null | undefined;
+type InertiaPageRecord = Record<string, InertiaPageValue>;
 
-const isRecord = (value: unknown): value is UnknownRecord =>
+const isRecord = (value: InertiaPageValue): value is InertiaPageRecord =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
 
-const isSameKanban = (candidate: UnknownRecord, source: KanbanPayload): boolean =>
+const isSameKanban = (candidate: InertiaPageRecord, source: KanbanPayload): boolean =>
   Array.isArray(candidate.columns)
   && isRecord(candidate.capabilities)
   && candidate.table === source.table
   && (candidate.name ?? null) === (source.name ?? null)
   && candidate.groupBy === source.groupBy;
 
-const replaceKanban = (
-  value: unknown,
+function replaceKanban<T extends InertiaPageValue>(
+  value: T,
   sourceKanban: KanbanPayload,
   sourceTable: TableDefinition | undefined,
   columns: KanbanColumnPayload[],
   replaced: { value: boolean },
-): unknown => {
+): T;
+function replaceKanban(
+  value: InertiaPageValue,
+  sourceKanban: KanbanPayload,
+  sourceTable: TableDefinition | undefined,
+  columns: KanbanColumnPayload[],
+  replaced: { value: boolean },
+): InertiaPageValue {
   if (replaced.value || value === null || typeof value !== 'object') return value;
 
   if (Array.isArray(value)) {
@@ -33,7 +41,7 @@ const replaceKanban = (
     return changed ? next : value;
   }
 
-  const record = value as UnknownRecord;
+  const record = value as InertiaPageRecord;
   const rawRecord = toRaw(record);
   const rawSourceKanban = toRaw(sourceKanban);
   const rawSourceTable = sourceTable ? toRaw(sourceTable) : null;
@@ -59,7 +67,7 @@ const replaceKanban = (
   }
 
   return value;
-};
+}
 
 export const syncKanbanHistory = (
   kanban: KanbanPayload,
@@ -78,7 +86,7 @@ export const syncKanbanHistory = (
         table,
         columns,
         { value: false },
-      ) as typeof currentProps,
+      ),
       onFinish: () => resolve(),
     });
   });

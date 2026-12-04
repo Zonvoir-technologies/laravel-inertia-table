@@ -51,7 +51,7 @@ describe('syncKanbanHistory', () => {
     const options = vi.mocked(router.replace).mock.calls[0][0] as {
       preserveState: boolean;
       preserveScroll: boolean;
-      props: (props: Record<string, unknown>) => Record<string, unknown>;
+      props: <TProps extends object>(props: TProps) => TProps;
     };
     const filters = [{ key: 'status', value: 'active' }];
     const currentProps = {

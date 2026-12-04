@@ -303,7 +303,6 @@ export type KanbanCardPayload = {
   order?: number | null;
   allowed?: KanbanCardAllowed;
   actions?: TableAction[];
-  [key: string]: unknown;
 };
 
 export type CellUpdatedPayload<T extends TableRow = TableRow> = {
@@ -356,8 +355,8 @@ export type KanbanColumnPayload = {
   meta?: TableMeta;
   cards: KanbanCardPayload[];
   metric: number;
+  count?: number;
   pagination: KanbanColumnPagination;
-  [key: string]: unknown;
 };
 
 export type KanbanCapabilities = {
@@ -394,7 +393,9 @@ export type KanbanPayload = {
   titleColumn?: TableColumn | null;
   descriptionColumn?: TableColumn | null;
   avatarColumn?: TableColumn | null;
-  [key: string]: unknown;
+  title?: string;
+  description?: string;
+  avatar?: string;
 };
 
 export type TableResource<T extends TableRow = TableRow> = {

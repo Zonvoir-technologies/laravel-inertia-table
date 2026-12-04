@@ -26,6 +26,11 @@ export interface UseKanbanOptions {
   onError?: (error: string) => void;
 }
 
+type KanbanMutationResponse = {
+  ok?: boolean;
+  card?: KanbanCardPayload;
+};
+
 const mutationEndpoint = (value: string): string => {
   const endpoint = sameOriginUrl(value);
   if (!endpoint) throw new Error('Mutation endpoint must use the same origin');
@@ -304,7 +309,7 @@ export function useKanban(
       const endpoint = mutationEndpoint(configuredEndpoint);
       const usesInertia = Boolean(unref(options.useInertia));
       const data = usesInertia
-        ? await new Promise<Record<string, unknown>>((resolve, reject) => {
+        ? await new Promise<KanbanMutationResponse>((resolve, reject) => {
             let settled = false;
             const finish = (callback: () => void): void => {
               if (settled) return;
@@ -327,7 +332,7 @@ export function useKanban(
               onFinish: (): void => finish(() => reject(new Error('Failed to move card'))),
             });
           })
-        : await (async (): Promise<Record<string, unknown>> => {
+        : await (async (): Promise<KanbanMutationResponse> => {
             const response = await fetch(endpoint, {
               method: 'POST',
               headers: jsonRequestHeaders(),
@@ -345,7 +350,7 @@ export function useKanban(
           })();
       if (data?.card) {
         // Update card with server response data
-        Object.assign(movedCard, safeCardPatch(data.card as KanbanCardPayload));
+        Object.assign(movedCard, safeCardPatch(data.card));
       }
 
       if (!usesInertia) {
@@ -355,7 +360,7 @@ export function useKanban(
           committedCardInfo.column.cards.splice(committedCardInfo.index, 1);
           const committedCard = {
             ...committedCardInfo.card,
-            ...(data?.card ? safeCardPatch(data.card as KanbanCardPayload) : {}),
+            ...(data?.card ? safeCardPatch(data.card) : {}),
             group: committedDestination.value,
           };
           if (typeof targetIndex === 'number' && targetIndex >= 0 && targetIndex <= committedDestination.cards.length) {
@@ -376,7 +381,7 @@ export function useKanban(
       });
 
       return { success: true, card: movedCard };
-    } catch (err: unknown) {
+    } catch (err) {
       // Rollback
       sourceCol.cards = snapshotSourceCards;
       destCol.cards = snapshotDestCards;
@@ -482,7 +487,7 @@ export function useKanban(
       options.onCardReordered?.({ column: columnKey, ids: newCardIds });
 
       return { success: true };
-    } catch (err: unknown) {
+    } catch (err) {
       // Rollback
       column.cards = snapshotCards;
       const message = err instanceof Error ? err.message : 'Failed to reorder cards';
@@ -571,7 +576,7 @@ export function useKanban(
 
       options.onColumnsReordered?.(newColumnKeys);
       return { success: true };
-    } catch (err: unknown) {
+    } catch (err) {
       // Rollback
       columns.value = snapshotColumns;
       const message = err instanceof Error ? err.message : 'Failed to save column order';

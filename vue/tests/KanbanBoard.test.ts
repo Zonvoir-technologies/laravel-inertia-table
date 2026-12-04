@@ -3,8 +3,8 @@ import { nextTick } from 'vue';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { router } from '@inertiajs/vue3';
 import { KanbanBoard } from '../src';
-import type { KanbanCardClickPayload, KanbanPayload, TableColumn, TableDefinition } from '../src/types/table';
-import { installTableTestHooks } from './tableTestUtils';
+import type { KanbanCardClickPayload, KanbanPayload, TableCellValue, TableColumn, TableDefinition } from '../src/types/table';
+import { installTableTestHooks, makeTableDefinition } from './tableTestUtils';
 
 installTableTestHooks();
 
@@ -199,7 +199,7 @@ describe('KanbanBoard.vue & Components', () => {
     payload.columns[0].cards[0]._column_editing = {
       assignee_avatar: { enabled: false, type: 'image-url', emit: 'edit-assignee' },
     };
-    const table = { name: 'projects', meta: {}, columns: [], kanban: payload } as unknown as TableDefinition;
+    const table = makeTableDefinition({ name: 'projects', kanban: payload });
     const wrapper = mount(KanbanBoard, { props: { kanban: payload, table } });
 
     await wrapper.get('[data-test="editable-assignee_avatar"]').trigger('click');
@@ -241,7 +241,7 @@ describe('KanbanBoard.vue & Components', () => {
       },
     };
 
-    const table = { name: 'projects', meta: {}, columns: [], kanban: payload } as unknown as TableDefinition;
+    const table = makeTableDefinition({ name: 'projects', kanban: payload });
     const wrapper = mount(KanbanBoard, { props: { kanban: payload, table }, attachTo: document.body });
 
     await wrapper.get('[data-test="editable-assignee_id"]').trigger('click');
@@ -290,7 +290,7 @@ describe('KanbanBoard.vue & Components', () => {
       },
     };
 
-    const table = { name: 'projects', meta: {}, columns: [], kanban: payload } as unknown as TableDefinition;
+    const table = makeTableDefinition({ name: 'projects', kanban: payload });
     const wrapper = mount(KanbanBoard, { props: { kanban: payload, table }, attachTo: document.body });
 
     await wrapper.get('[data-test="kanban-card-101"] [data-test="editable-task_name"]').trigger('click');
@@ -352,7 +352,7 @@ describe('KanbanBoard.vue & Components', () => {
       },
     };
 
-    const table = { name: 'projects', meta: {}, columns: [], kanban: payload } as unknown as TableDefinition;
+    const table = makeTableDefinition({ name: 'projects', kanban: payload });
     const wrapper = mount(KanbanBoard, { props: { kanban: payload, table }, attachTo: document.body });
 
     await wrapper.get('[data-test="kanban-card-101"] [data-test="editable-task_name"]').trigger('click');
@@ -391,7 +391,7 @@ describe('KanbanBoard.vue & Components', () => {
         options: { todo: 'To Do', done: 'Done' },
       },
     };
-    const table = { name: 'projects', meta: {}, columns: [], kanban: payload } as unknown as TableDefinition;
+    const table = makeTableDefinition({ name: 'projects', kanban: payload });
     const wrapper = mount(KanbanBoard, { props: { kanban: payload, table }, attachTo: document.body });
 
     await wrapper.get('[data-test="kanban-card-101"] [data-test="editable-status"]').trigger('click');
@@ -434,7 +434,7 @@ describe('KanbanBoard.vue & Components', () => {
         endpoint: '/zonvoir-table/columns/update',
       },
     };
-    const table = { name: 'projects', meta: {}, columns: [], kanban: payload } as unknown as TableDefinition;
+    const table = makeTableDefinition({ name: 'projects', kanban: payload });
     const wrapper = mount(KanbanBoard, { props: { kanban: payload, table }, attachTo: document.body });
 
     await wrapper.get('[data-test="kanban-card-101"] [data-test="editable-first_name"]').trigger('click');
@@ -481,7 +481,11 @@ describe('KanbanBoard.vue & Components', () => {
         options: { active: 'Active', inactive: 'Inactive' },
       },
     };
-    const table = { name: 'employees', meta: { table: 'App\\Tables\\EmployeesTable' }, columns: [], kanban: payload } as unknown as TableDefinition;
+    const table = makeTableDefinition({
+      name: 'employees',
+      meta: { table: 'App\\Tables\\EmployeesTable' },
+      kanban: payload,
+    });
     const wrapper = mount(KanbanBoard, { props: { kanban: payload, table }, attachTo: document.body });
 
     expect(wrapper.get('[data-test="card-meta-status"]').text()).toContain('inactive');
@@ -545,8 +549,8 @@ describe('KanbanBoard.vue & Components', () => {
       attribute: 'title', label: 'Title', type: 'text', sortable: false,
       toggleable: true, visible: true, alignment: 'left', meta: {}, editor: null,
     } as TableColumn;
-    const exposed = wrapper.vm as unknown as {
-      updateCard: (cardId: number, column: TableColumn, value: unknown) => void;
+    const exposed = wrapper.vm as typeof wrapper.vm & {
+      updateCard: (cardId: number, column: TableColumn, value: TableCellValue) => void;
     };
 
     exposed.updateCard(101, titleColumn, 'Renamed');
