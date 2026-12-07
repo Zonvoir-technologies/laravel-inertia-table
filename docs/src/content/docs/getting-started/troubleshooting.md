@@ -43,6 +43,29 @@ php artisan config:cache
 
 For frontend changes, restart the Vite development server or rebuild production assets.
 
+## Composer cannot download Zonvoir Table Pro
+
+An HTTP `401` or `403` response from `satis.zonvoir-table.com` usually means Composer is missing valid private repository credentials. Confirm that:
+
+- The repository username and license key match the values in the customer portal.
+- The license is entitled to the version being requested.
+- CI and deployment environments configure their own Composer authentication.
+- Composer is not reading stale credentials from a different global or project-level `auth.json`.
+
+Reconfigure authentication using the command in [Install Zonvoir Table Pro](/getting-started/installation/#install-zonvoir-table-pro-paid). Never paste a license key into a public issue.
+
+## Pro features do not appear
+
+Check that `zonvoir/laravel-inertia-table-pro` is installed and that the table uses `HasProFeatures` or the feature-specific trait, such as `HasFilters`, `HasKanban`, or `HasColumnPersistence`. The frontend still uses `@zonvoir/inertia-table-vue`; there is no separate Pro Vue package.
+
+For persisted column ordering, also run:
+
+```bash
+php artisan migrate
+```
+
+After installing or updating Pro, clear Laravel's configuration and route caches before testing again.
+
 ## Actions or exports fail
 
 Verify that the package routes are available and that the action or export is authorized for the current user. Inspect the Network tab for the request to `/zonvoir-table/actions` or `/zonvoir-table/exports`, then check Laravel logs for the server exception.

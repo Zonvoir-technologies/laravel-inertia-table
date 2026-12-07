@@ -323,6 +323,10 @@ TextColumn::make('author')
 
 ## Clause
 
+:::tip[Zonvoir Table Pro Feature]
+`Clause` and its `Comparator` alias are provided by the optional paid filter package. See [Filters API](/api/filters/) and [Pro installation](/getting-started/installation/#install-zonvoir-table-pro-paid).
+:::
+
 `Zonvoir\InertiaTablePro\Enums\Clause` (aliased to `Comparator`) defines the query operators for table filters.
 
 ### Cases

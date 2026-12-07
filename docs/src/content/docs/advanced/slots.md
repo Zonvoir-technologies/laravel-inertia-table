@@ -24,6 +24,13 @@ For Vue slot syntax, see the [Vue slots documentation](https://vuejs.org/guide/c
 | `filter-panel` <span class="zv-pro-tag">★ Pro</span> | Replaces the entire slide-out filter panel / sidebar container. |
 | `filters` <span class="zv-pro-tag">★ Pro</span> | Container wrapper slot around filter-panel. |
 | `filter(attribute)` <span class="zv-pro-tag">★ Pro</span> | Replaces the editor UI for a specific filter attribute. |
+| `view-switcher` <span class="zv-pro-tag">★ Pro</span> | Replaces the table/Kanban view switcher. |
+| `kanban` <span class="zv-pro-tag">★ Pro</span> | Replaces the complete Kanban board. |
+| `kanban-column` <span class="zv-pro-tag">★ Pro</span> | Replaces an individual Kanban lane. |
+| `kanban-header` <span class="zv-pro-tag">★ Pro</span> | Replaces each Kanban lane header. |
+| `kanban-card` <span class="zv-pro-tag">★ Pro</span> | Replaces each Kanban card. |
+| `kanban-empty` <span class="zv-pro-tag">★ Pro</span> | Replaces an empty lane state. |
+| `kanban-footer` <span class="zv-pro-tag">★ Pro</span> | Adds or replaces lane footer content. |
 | table | Replaces the complete table element inside its scroll container. |
 | thead | Replaces the table header. |
 | header | Replaces every default column header label. |
@@ -174,6 +181,24 @@ If you want to keep the built-in Pro drawer or header and only replace the input
   </template>
 </ZonvoirTable>
 ~~~
+
+## Kanban slots
+
+:::tip[Pro Feature]
+Kanban boards are included with **Zonvoir Table Pro**. The shared Vue adapter exposes these slots whenever the backend payload enables the Kanban view.
+:::
+
+| Slot | Props | Description |
+| --- | --- | --- |
+| `view-switcher` | `active-view`, `available-views`, `set-view` | Replaces the table/Kanban view control. |
+| `kanban` | `kanban`, `table`, `table-api` | Replaces the complete board. |
+| `kanban-column` | `column` | Replaces one lane, including its default header and cards. |
+| `kanban-header` | `column` | Replaces a lane header. |
+| `kanban-card` | `card`, `column`, `all-columns`, `table`, drag and click handlers | Replaces a card while preserving access to built-in interactions. |
+| `kanban-empty` | `column`, `empty-state` | Replaces the empty state inside a lane. |
+| `kanban-footer` | `column` | Adds custom content after a lane's card list. |
+
+Use the outer `kanban` slot when you own the entire board implementation. Prefer the narrower lane and card slots when you want to keep built-in pagination, movement, reordering, and accessibility behavior. See [Kanban Frontend Customization](/core-concepts/kanban/#frontend-customization--slots) for examples.
 
 ## Structure slots
 

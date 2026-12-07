@@ -1,6 +1,6 @@
 ---
 title: Installation & Setup
-description: Install Zonvoir Table in your Laravel application via Composer and the Vue 3 adapter via npm, pnpm, or yarn, with Tailwind CSS setup.
+description: Install the free or paid Zonvoir Table packages in Laravel, add the Vue 3 adapter, and configure Tailwind CSS.
 ---
 
 Install the Laravel package and Vue adapter to start using Zonvoir Table in your application. If you are new to the package, review the [Introduction to Zonvoir Table](/getting-started/introduction/) and verify your environment meets the [system requirements](/getting-started/requirements/) (PHP 8.3+, Laravel 11/12/13, Vue 3.4+).
@@ -34,6 +34,43 @@ Or Yarn:
 ```bash
 yarn add @zonvoir/inertia-table-vue
 ```
+
+## Install Zonvoir Table Pro (paid)
+
+Zonvoir Table Pro is an optional Composer package that adds advanced filters, persisted column reordering, Kanban boards, and inline editing. It uses the same `@zonvoir/inertia-table-vue` adapter installed above, so no separate Pro frontend package is required.
+
+First, [purchase a Pro license](https://app.zonvoir-table.com) or sign in to the customer portal. Copy the private Composer repository username and license key shown for your license.
+
+Configure Composer authentication globally so the credentials are not written to your project's `composer.json`:
+
+```bash
+composer config --global --auth http-basic.satis.zonvoir-table.com YOUR_REPOSITORY_USERNAME YOUR_LICENSE_KEY
+```
+
+Add the private repository to your project and install the Pro package:
+
+```bash
+composer config repositories.zonvoir-table composer https://satis.zonvoir-table.com
+composer require zonvoir/laravel-inertia-table-pro
+```
+
+The package and service provider are discovered automatically. Run its migration to create the table used for per-user column preferences:
+
+```bash
+php artisan migrate
+```
+
+Publishing the Pro configuration is optional:
+
+```bash
+php artisan zon-table-pro:publish-config
+```
+
+:::caution[Keep your license key private]
+Never commit Composer credentials, `auth.json`, license keys, or downloaded Pro package archives to source control. Configure credentials separately in CI and deployment environments.
+:::
+
+After installation, use `Zonvoir\InertiaTablePro\Concerns\HasProFeatures` for all Pro capabilities, or add only the feature trait you need, such as `HasFilters`, `HasKanban`, or `HasColumnPersistence`.
 
 ## Import the component
 

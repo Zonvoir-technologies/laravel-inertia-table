@@ -5,6 +5,10 @@ description: Complete PHP namespace and class index for Zonvoir Table, including
 
 Use this index to jump from namespaces to focused reference pages. The layout is inspired by generated PHP API indexes while staying hand-written and scoped to the public surface that exists today.
 
+:::note[Core and Pro namespaces]
+`Zonvoir\InertiaTable` is the free, open-source package. Namespaces beginning with `Zonvoir\InertiaTablePro` belong to the optional paid package and require the [Pro installation steps](/getting-started/installation/#install-zonvoir-table-pro-paid).
+:::
+
 ## Zonvoir\InertiaTable
 
 <ul class="api-list">
@@ -44,6 +48,8 @@ Use this index to jump from namespaces to focused reference pages. The layout is
 
 ## Zonvoir\InertiaTablePro\Concerns
 
+<span class="zv-pro-tag">★ Pro</span>
+
 <ul class="api-list">
   <li><a href="/api/kanban/"><code>HasKanban</code><span>Kanban configuration, view switching, lane pagination, and card mutations.</span></a></li>
   <li><a href="/api/inline-editing/"><code>Inline Editing</code><span>Editable column configuration, update transport, and Vue event contract.</span></a></li>
@@ -53,6 +59,8 @@ Use this index to jump from namespaces to focused reference pages. The layout is
 </ul>
 
 ## Zonvoir\InertiaTablePro\Filters
+
+<span class="zv-pro-tag">★ Pro</span>
 
 <ul class="api-list">
   <li><a href="/api/filters/"><code>Filter</code><span>Base filter definition API.</span></a></li>

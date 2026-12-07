@@ -68,6 +68,19 @@ These are all stable zt-* selectors rendered by the current Vue adapter.
 | .zt-table-select-cell | Per-row selection cell. |
 | .zt-table-pagination-container | Footer container for pagination controls. |
 
+### Pro Kanban classes
+
+These selectors are rendered when the paid Kanban feature is active.
+
+| Class | Description |
+| --- | --- |
+| .zt-kanban-board | Horizontally scrollable Kanban board. |
+| .zt-kanban-column | Individual workflow lane. |
+| .zt-kanban-column-header | Lane heading and metric container. |
+| .zt-kanban-card-list | Independently scrollable card list. |
+| .zt-kanban-card | Individual Kanban card. |
+| .zt-kanban-empty-state | Empty lane content. |
+
 ## Configuration class keys
 
 Use config.classes to add or override utility classes without writing a CSS selector. Every key below is supported by the current adapter.
@@ -127,7 +140,9 @@ Use config.classes to add or override utility classes without writing a CSS sele
 | dropdownItem | Column-toggle item. |
 | dropdownEmpty | Empty message in the column-toggle dropdown. |
 
-### Filters and column reordering
+### Filters and column reordering <span class="zv-pro-tag">★ Pro</span>
+
+These class keys apply to the paid advanced-filter and persisted-column-ordering features.
 
 | Key | Applies to |
 | --- | --- |
@@ -146,6 +161,25 @@ Use config.classes to add or override utility classes without writing a CSS sele
 | reorderDropdownItem | Draggable item inside column toggle dropdown. |
 | reorderDropTargetTop | Dropdown insertion indicator on top. |
 | reorderDropTargetBottom | Dropdown insertion indicator on bottom. |
+
+### Kanban <span class="zv-pro-tag">★ Pro</span>
+
+| Key | Applies to |
+| --- | --- |
+| kanbanBoard | Kanban board and horizontal lane container. |
+| kanbanColumn | Individual lane. |
+| kanbanColumnDragging | Lane while it is being reordered. |
+| kanbanColumnHeader | Lane header. |
+| kanbanColumnTitle | Lane title wrapper. |
+| kanbanColumnCount | Lane metric badge. |
+| kanbanCardList | Scrollable card list. |
+| kanbanCardListDropTarget | Card list while it is a valid drop target. |
+| kanbanCard | Individual card. |
+| kanbanCardDragging | Card while dragging. |
+| kanbanCardDropTop | Insertion indicator above a card. |
+| kanbanCardDropBottom | Insertion indicator below a card. |
+| kanbanEmptyState | Empty lane content. |
+| kanbanLoadMoreButton | Manual card pagination button. |
 
 ## Column and action classes
 
