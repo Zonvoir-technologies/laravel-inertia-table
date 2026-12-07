@@ -91,6 +91,10 @@ export function useKanban(
         && sameDataSet
         && newColumn.pagination.page === existing.pagination.page + 1;
 
+      const isOlderPage = existing
+        && sameDataSet
+        && newColumn.pagination.page < existing.pagination.page;
+
       if (isIncremental) {
         const existingCardIds = new Set(existing.cards.map((card) => String(card.id)));
         return {
@@ -101,6 +105,14 @@ export function useKanban(
           ],
           metric: newColumn.metric,
           pagination: { ...newColumn.pagination },
+        };
+      }
+
+      if (isOlderPage) {
+        return {
+          ...newColumn,
+          cards: existing.cards,
+          pagination: { ...existing.pagination },
         };
       }
 

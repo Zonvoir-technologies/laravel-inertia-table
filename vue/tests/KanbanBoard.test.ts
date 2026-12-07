@@ -680,6 +680,116 @@ describe('KanbanBoard.vue & Components', () => {
     expect(wrapper.emitted('load-more')?.[0]?.[0]).toEqual({ column: 'todo', page: 2 });
   });
 
+  it('does not repeatedly request the same page when an infinite-scroll response does not advance pagination', async () => {
+    let observerCallback: IntersectionObserverCallback | undefined;
+
+    vi.stubGlobal('IntersectionObserver', class IntersectionObserverMock {
+      constructor(callback: IntersectionObserverCallback) {
+        observerCallback = callback;
+      }
+
+      observe = vi.fn();
+      disconnect = vi.fn();
+      unobserve = vi.fn();
+      takeRecords = vi.fn(() => []);
+      root = null;
+      rootMargin = '';
+      thresholds = [];
+    });
+    resolveInertiaVisit();
+
+    const wrapper = mount(KanbanBoard, {
+      props: { kanban: createBoardPayload() },
+    });
+    const visibleEntry = { isIntersecting: true } as IntersectionObserverEntry;
+
+    observerCallback?.([visibleEntry], {} as IntersectionObserver);
+    await nextTick();
+    await nextTick();
+
+    // The visit has finished, but the payload still reports page 1. A visible
+    // sentinel must not start another request for page 2.
+    observerCallback?.([visibleEntry], {} as IntersectionObserver);
+    await nextTick();
+
+    expect(wrapper.emitted('load-more')).toHaveLength(1);
+    expect(router.visit).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps cards loaded in one column when another column advances its page', async () => {
+    const initialPayload = createBoardPayload();
+    initialPayload.columns[1].pagination = { page: 1, perPage: 1, lastPage: 2, hasMore: true };
+
+    const wrapper = mount(KanbanBoard, {
+      props: { kanban: initialPayload, autoVisit: false },
+    });
+
+    const firstColumnResponse = createBoardPayload();
+    firstColumnResponse.columns[0] = {
+      ...firstColumnResponse.columns[0],
+      cards: [{
+        id: 104,
+        title: 'Loaded To Do card',
+        values: {},
+        group: 'todo',
+      }],
+      pagination: { page: 2, perPage: 10, lastPage: 2, hasMore: false },
+    };
+    firstColumnResponse.columns[1].pagination = { page: 1, perPage: 1, lastPage: 2, hasMore: true };
+    await wrapper.setProps({ kanban: firstColumnResponse });
+
+    expect(wrapper.get('[data-test="kanban-column-todo"]').text()).toContain('Loaded To Do card');
+
+    const secondColumnResponse = createBoardPayload();
+    secondColumnResponse.columns[1] = {
+      ...secondColumnResponse.columns[1],
+      cards: [{
+        id: 105,
+        title: 'Loaded In Progress card',
+        values: {},
+        group: 'in_progress',
+      }],
+      pagination: { page: 2, perPage: 1, lastPage: 2, hasMore: false },
+    };
+    await wrapper.setProps({ kanban: secondColumnResponse });
+
+    const todoColumn = wrapper.get('[data-test="kanban-column-todo"]');
+    const inProgressColumn = wrapper.get('[data-test="kanban-column-in_progress"]');
+    expect(todoColumn.text()).toContain('Design UI');
+    expect(todoColumn.text()).toContain('Loaded To Do card');
+    expect(inProgressColumn.text()).toContain('Backend Controller');
+    expect(inProgressColumn.text()).toContain('Loaded In Progress card');
+  });
+
+  it('queues simultaneous pagination requests so Inertia does not cancel other columns', async () => {
+    const payload = createBoardPayload();
+    payload.paginationMode = 'load-more';
+    payload.columns[1].pagination = { page: 1, perPage: 1, lastPage: 2, hasMore: true };
+    const finishCallbacks: Array<() => void> = [];
+
+    vi.mocked(router.visit).mockImplementation((_url, options) => {
+      const callbacks = options as { onFinish?: () => void };
+      if (callbacks.onFinish) finishCallbacks.push(callbacks.onFinish);
+    });
+
+    const wrapper = mount(KanbanBoard, { props: { kanban: payload } });
+    const exposed = wrapper.vm as typeof wrapper.vm & {
+      loadMore: (column: string) => void;
+    };
+
+    exposed.loadMore('todo');
+    exposed.loadMore('in_progress');
+
+    expect(router.visit).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(router.visit).mock.calls[0][0]).toContain('%5Btodo%5D%5Bpage%5D=2');
+
+    finishCallbacks[0]();
+    await nextTick();
+
+    expect(router.visit).toHaveBeenCalledTimes(2);
+    expect(vi.mocked(router.visit).mock.calls[1][0]).toContain('%5Bin_progress%5D%5Bpage%5D=2');
+  });
+
   it('moves card to valid destination via accessible non-drag dropdown', async () => {
     const payload = createBoardPayload();
     resolveInertiaVisit();

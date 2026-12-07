@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, toRef, watch } from 'vue';
+import { computed, ref, toRef } from 'vue';
 import { useTableConfiguration } from '../../config/tableConfig';
 import { useKanban } from '../../composables/useKanban';
 import { normalizeTable } from '../../helpers/normalizeTable';
@@ -112,6 +112,8 @@ const activeDragColumnKey = ref<string | null>(null);
 
 // Column incremental loading state
 const loadingColumns = ref<Set<string>>(new Set());
+const pendingColumnLoads: Array<{ column: string; page: number }> = [];
+let activeColumnLoad: { column: string; page: number } | null = null;
 
 const isColumnValidDropTarget = (column: KanbanColumnPayload): boolean => {
   if (!activeDragCard.value) {
@@ -237,13 +239,23 @@ function currentUrl(): string {
   return typeof window === 'undefined' ? '/' : `${window.location.pathname}${window.location.search}`;
 }
 
-const handleLoadMore = (payload: { column: string; page: number }): void => {
-  emit('load-more', payload);
-
-  if (!props.autoVisit) {
+const visitNextColumnPage = (): void => {
+  if (activeColumnLoad !== null) {
     return;
   }
 
+  const payload = pendingColumnLoads.shift();
+  if (!payload) {
+    return;
+  }
+
+  const column = columns.value.find((item) => item.key === payload.column);
+  if (!column || !column.pagination.hasMore || column.pagination.page >= payload.page) {
+    visitNextColumnPage();
+    return;
+  }
+
+  activeColumnLoad = payload;
   loadingColumns.value.add(payload.column);
 
   const url = new URL(currentUrl(), typeof window === 'undefined' ? 'http://localhost' : window.location.origin);
@@ -254,16 +266,31 @@ const handleLoadMore = (payload: { column: string; page: number }): void => {
     preserveState: true,
     preserveScroll: true,
     preserveUrl: true,
-    onFinish: () => loadingColumns.value.delete(payload.column),
+    onFinish: () => {
+      loadingColumns.value.delete(payload.column);
+      activeColumnLoad = null;
+      visitNextColumnPage();
+    },
   });
 };
 
-watch(
-  () => props.kanban,
-  () => {
-    loadingColumns.value.clear();
-  },
-);
+const handleLoadMore = (payload: { column: string; page: number }): void => {
+  if (
+    (activeColumnLoad?.column === payload.column && activeColumnLoad.page === payload.page)
+    || pendingColumnLoads.some((item) => item.column === payload.column)
+  ) {
+    return;
+  }
+
+  emit('load-more', payload);
+
+  if (!props.autoVisit) {
+    return;
+  }
+
+  pendingColumnLoads.push(payload);
+  visitNextColumnPage();
+};
 
 defineExpose({
   columns,

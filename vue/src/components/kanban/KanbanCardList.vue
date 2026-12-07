@@ -88,9 +88,14 @@ const setupInfiniteScroll = (): void => {
 
   infiniteScrollObserver = new IntersectionObserver(
     (entries) => {
+      const isIntersecting = entries.some((entry) => entry.isIntersecting);
+      if (!isIntersecting) {
+        infiniteLoadRequested.value = false;
+        return;
+      }
+
       if (
-        entries.some((entry) => entry.isIntersecting)
-        && !props.isLoadingMore
+        !props.isLoadingMore
         && !infiniteLoadRequested.value
       ) {
         infiniteLoadRequested.value = true;
@@ -121,13 +126,6 @@ watch(
     setupInfiniteScroll();
   }
 );
-
-watch(() => props.isLoadingMore, (isLoading, wasLoading) => {
-  if (wasLoading && !isLoading) {
-    infiniteLoadRequested.value = false;
-    void nextTick(setupInfiniteScroll);
-  }
-});
 
 onMounted(setupInfiniteScroll);
 onBeforeUnmount(disconnectInfiniteScroll);
