@@ -126,6 +126,7 @@ export default defineConfig({
             { label: 'Introduction', slug: 'getting-started/introduction' },
             { label: 'Requirements', slug: 'getting-started/requirements' },
             { label: 'Installation', slug: 'getting-started/installation' },
+            { label: 'AI-Assisted Coding', slug: 'getting-started/ai-assisted-coding' },
             { label: 'Troubleshooting', slug: 'getting-started/troubleshooting' },
           ],
         },

@@ -105,6 +105,7 @@ defineProps<{ users: object }>();
 - [Getting Started - Introduction](https://zonvoir-table.com/getting-started/introduction/)
 - [Getting Started - Requirements](https://zonvoir-table.com/getting-started/requirements/)
 - [Getting Started - Installation](https://zonvoir-table.com/getting-started/installation/)
+- [Getting Started - AI-Assisted Coding](https://zonvoir-table.com/getting-started/ai-assisted-coding/)
 - [Usage - Artisan Table Generation](https://zonvoir-table.com/core-concepts/generate-tables/)
 - [Usage - Basic Usage](https://zonvoir-table.com/core-concepts/basic-usage/)
 - [Usage - Typed Columns](https://zonvoir-table.com/core-concepts/columns/)
