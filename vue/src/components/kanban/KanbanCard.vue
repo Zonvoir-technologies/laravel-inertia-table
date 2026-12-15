@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, getCurrentInstance, ref, watch } from 'vue';
 import { useTableConfiguration } from '../../config/tableConfig';
 import type {
   CardColumnUpdatedPayload,
@@ -32,6 +32,7 @@ export interface KanbanCardProps {
   canReorder?: boolean;
   isInFlight?: boolean;
   autoVisit?: boolean;
+  hasClickListener?: boolean;
 }
 
 const props = withDefaults(defineProps<KanbanCardProps>(), {
@@ -44,6 +45,7 @@ const props = withDefaults(defineProps<KanbanCardProps>(), {
   canReorder: false,
   isInFlight: false,
   autoVisit: true,
+  hasClickListener: undefined,
 });
 
 const emit = defineEmits<{
@@ -77,7 +79,12 @@ const avatarInitials = computed((): string => displayTitle.value
   .join('')
   .toUpperCase());
 
-const clickable = computed((): boolean => Boolean(props.card._url));
+const instance = getCurrentInstance();
+const clickable = computed(() => Boolean(props.card._url)
+  || (props.hasClickListener ?? Boolean(instance?.vnode.props?.onClick)));
+const visitOnEdit = computed(() => props.autoVisit
+  && props.column.pagination.page <= 1
+  && !props.allColumns.some((column) => column.pagination.page > 1));
 const unsafeRowKeys = new Set(['__proto__', 'prototype', 'constructor', '_edit_key', '_primary_key', '_column_editing', '_column_images', '_actions']);
 const safeAttribute = (value: string): string | null => value && !unsafeRowKeys.has(value) ? value : null;
 const titleColumn = computed((): TableColumn | null => props.table?.kanban?.titleColumn ?? null);
@@ -231,7 +238,7 @@ const handleClick = (event: MouseEvent): void => {
 };
 
 const handleKeyDown = (event: KeyboardEvent): void => {
-  if ((event.key === 'Enter' || event.key === ' ') && !isInteractiveTarget(event)) {
+  if (clickable.value && !props.isInFlight && (event.key === 'Enter' || event.key === ' ') && !isInteractiveTarget(event)) {
     event.preventDefault();
     emit('click', event);
   }
@@ -287,7 +294,7 @@ const handleDisplayColumnUpdated = (
     :data-card-id="card.id"
     :data-test="`kanban-card-${card.id}`"
     role="article"
-    tabindex="0"
+    :tabindex="clickable && !isInFlight ? 0 : undefined"
     :aria-label="displayTitle"
     :aria-disabled="isInFlight"
     @dragstart="handleDragStart"
@@ -313,7 +320,7 @@ const handleDisplayColumnUpdated = (
             :table-class="table?.kanban?.table ?? (typeof table?.meta?.table === 'string' ? table.meta.table : null)"
             :table-name="table?.name"
             source="kanban"
-            :auto-visit="autoVisit"
+            :auto-visit="visitOnEdit"
             inline-input-class="text-sm font-medium leading-5"
             @interaction="(event) => handleDisplayColumnInteraction(titleColumn, event, card.title)"
             @updated="(payload) => handleDisplayColumnUpdated(titleColumn, payload)"
@@ -336,7 +343,7 @@ const handleDisplayColumnUpdated = (
         :table-class="table?.kanban?.table ?? (typeof table?.meta?.table === 'string' ? table.meta.table : null)"
         :table-name="table?.name"
         source="kanban"
-        :auto-visit="autoVisit"
+        :auto-visit="visitOnEdit"
         @interaction="(event) => avatarColumn && emit('column-click', {
           name: card._column_editing?.[columnKey(avatarColumn)]?.emit ?? avatarColumn.editor?.emit ?? 'column-click',
           row: card,
@@ -429,7 +436,7 @@ const handleDisplayColumnUpdated = (
       :table-class="table?.kanban?.table ?? (typeof table?.meta?.table === 'string' ? table.meta.table : null)"
       :table-name="table?.name"
       source="kanban"
-      :auto-visit="autoVisit"
+      :auto-visit="visitOnEdit"
       @interaction="(event) => handleDisplayColumnInteraction(descriptionColumn, event, card.description)"
       @updated="(payload) => handleDisplayColumnUpdated(descriptionColumn, payload)"
       @error="(message) => emit('edit-error', message)"
@@ -477,7 +484,7 @@ const handleDisplayColumnUpdated = (
                 :table-class="table?.kanban?.table ?? (typeof table?.meta?.table === 'string' ? table.meta.table : null)"
                 :table-name="table?.name"
                 source="kanban"
-                :auto-visit="autoVisit"
+                :auto-visit="visitOnEdit"
                 @interaction="(event) => emit('column-click', {
                   name: card._column_editing?.[field.key]?.emit ?? field.column.editor?.emit ?? 'column-click',
                   row: card,

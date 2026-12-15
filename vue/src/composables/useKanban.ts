@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/vue3';
-import { computed, ref, unref, watch, type MaybeRef, type Ref } from 'vue';
+import { computed, ref, toValue, unref, watch, type MaybeRef, type MaybeRefOrGetter, type Ref } from 'vue';
 import type {
   KanbanCardPayload,
   KanbanColumnPagination,
@@ -16,7 +16,7 @@ import { sameOriginUrl } from '../helpers/safeUrl';
 export interface UseKanbanOptions {
   table?: MaybeRef<TableDefinition | undefined>;
   useInertia?: MaybeRef<boolean>;
-  dataKey?: MaybeRef<string | undefined>;
+  dataKey?: MaybeRefOrGetter<string | undefined>;
   preferenceEndpoint?: string;
   onCardMoved?: (payload: { cardId: string | number; fromColumn: string; toColumn: string; card?: KanbanCardPayload }) => void;
   onCardReordered?: (payload: { column: string; ids: Array<string | number> }) => void;
@@ -121,7 +121,7 @@ export function useKanban(
   };
 
   let previousDataKey: string | undefined;
-  const syncColumnsFromPayload = (payload: KanbanPayload | undefined, dataKey = unref(options.dataKey)) => {
+  const syncColumnsFromPayload = (payload: KanbanPayload | undefined, dataKey = toValue(options.dataKey)) => {
     if (!payload?.columns) {
       columns.value = [];
       committedColumns.value = [];
@@ -135,7 +135,7 @@ export function useKanban(
   };
 
   watch(
-    [currentKanban, () => unref(options.dataKey)] as const,
+    [currentKanban, () => toValue(options.dataKey)] as const,
     ([payload, dataKey]) => {
       syncColumnsFromPayload(payload, dataKey);
     },
@@ -319,7 +319,9 @@ export function useKanban(
 
     try {
       const endpoint = mutationEndpoint(configuredEndpoint);
-      const usesInertia = Boolean(unref(options.useInertia));
+      // An Inertia mutation reloads the page, which only carries one page per column.
+      const usesInertia = Boolean(unref(options.useInertia))
+        && !columns.value.some((column) => column.pagination.page > 1);
       const data = usesInertia
         ? await new Promise<KanbanMutationResponse>((resolve, reject) => {
             let settled = false;

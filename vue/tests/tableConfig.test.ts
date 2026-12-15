@@ -59,6 +59,14 @@ describe('table configuration', () => {
     expect(resolveTableConfiguration({ darkMode: 'system' }).darkMode).toMatchObject({ enabled: true, mode: 'system' });
   });
 
+  it('keeps light dropdown styles when system mode adds dark variants', () => {
+    const { classes } = resolveTableConfiguration({ darkMode: 'system' });
+    expect(classes.dropdownItem.split(' ')).toEqual(expect.arrayContaining(['text-slate-950', 'dark:text-slate-100']));
+    expect(classes.dropdownSearchInput.split(' ')).toContain('dark:bg-slate-950');
+    expect(classes.dropdownSearchInput.split(' ')).not.toContain('bg-slate-950');
+    expect(classes.filterPanel.split(' ')).not.toContain('text-slate-100');
+  });
+
   it('provides configuration to descendants and resolves classes and icons', () => {
     const Child = defineComponent({
       setup() {

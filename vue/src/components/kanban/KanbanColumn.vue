@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, getCurrentInstance, ref } from 'vue';
 import { useTableConfiguration } from '../../config/tableConfig';
 import type {
   CardColumnUpdatedPayload,
@@ -30,6 +30,7 @@ export interface KanbanColumnProps {
   isLoadingMore?: boolean;
   paginationMode?: KanbanPaginationMode;
   autoVisit?: boolean;
+  hasCardClickListener?: boolean;
 }
 
 const props = withDefaults(defineProps<KanbanColumnProps>(), {
@@ -46,7 +47,11 @@ const props = withDefaults(defineProps<KanbanColumnProps>(), {
   isLoadingMore: false,
   paginationMode: 'infinite',
   autoVisit: true,
+  hasCardClickListener: undefined,
 });
+
+const instance = getCurrentInstance();
+const cardClickEnabled = computed(() => props.hasCardClickListener ?? Boolean(instance?.vnode.props?.onCardClick));
 
 const emit = defineEmits<{
   'card-move': [cardId: string | number, destinationKey: string, targetIndex?: number];
@@ -213,6 +218,7 @@ const handleColumnDrop = (event: DragEvent): void => {
       :is-loading-more="isLoadingMore"
       :pagination-mode="paginationMode"
       :auto-visit="autoVisit"
+      :has-card-click-listener="cardClickEnabled"
       @card-move="(cardId, destKey, targetIdx) => emit('card-move', cardId, destKey, targetIdx)"
       @card-reorder="(ids) => emit('card-reorder', ids)"
       @card-dragstart="(card, colKey) => emit('card-dragstart', card, colKey)"

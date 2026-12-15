@@ -236,6 +236,24 @@ describe('Kanban View Switching & Table Integration', () => {
     expect(switcher.find('[data-test="view-switcher-kanban"]').exists()).toBe(true);
   });
 
+  it('uses the defaultView prop when there is no explicit view selection', () => {
+    const table = createBaseTableResource();
+    const wrapper = mount(Table, { props: { table, defaultView: 'kanban' } });
+    expect(wrapper.get('[data-test="view-switcher-kanban"]').attributes('aria-selected')).toBe('true');
+  });
+
+  it('keeps an explicit URL view ahead of the defaultView prop', () => {
+    const originalUrl = window.location.href;
+    try {
+      window.history.replaceState(null, '', '?projects%5Bview%5D=table');
+      const table = createBaseTableResource();
+      const wrapper = mount(Table, { props: { table, defaultView: 'kanban' } });
+      expect(wrapper.get('[data-test="view-switcher-table"]').attributes('aria-selected')).toBe('true');
+    } finally {
+      window.history.replaceState(null, '', originalUrl);
+    }
+  });
+
   it('switches from Table to Kanban view on toggle click with URL persistence', async () => {
     const table = createBaseTableResource();
 
@@ -335,6 +353,7 @@ describe('Kanban View Switching & Table Integration', () => {
 
   it('supports keyboard navigation between views in KanbanViewSwitcher', async () => {
     const wrapper = mount(KanbanViewSwitcher, {
+      attachTo: document.body,
       props: {
         activeView: 'table',
         availableViews: ['table', 'kanban'],
@@ -350,13 +369,16 @@ describe('Kanban View Switching & Table Integration', () => {
     expect(kanbanBtn.attributes('tabindex')).toBe('-1');
 
     // Arrow right switches to Kanban
+    (tableBtn.element as HTMLElement).focus();
     await tableBtn.trigger('keydown', { key: 'ArrowRight' });
     expect(wrapper.emitted('update:activeView')![0][0]).toBe('kanban');
+    expect(document.activeElement).toBe(kanbanBtn.element);
 
     // Arrow left switches back to Table
     await wrapper.setProps({ activeView: 'kanban' });
     await kanbanBtn.trigger('keydown', { key: 'ArrowLeft' });
     expect(wrapper.emitted('update:activeView')![1][0]).toBe('table');
+    expect(document.activeElement).toBe(tableBtn.element);
   });
 
   it('renders custom view-switcher slot when provided', () => {

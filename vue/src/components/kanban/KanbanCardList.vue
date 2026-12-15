@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useTableConfiguration } from '../../config/tableConfig';
 import type {
   CardColumnUpdatedPayload,
@@ -28,6 +28,7 @@ export interface KanbanCardListProps {
   isLoadingMore?: boolean;
   paginationMode?: KanbanPaginationMode;
   autoVisit?: boolean;
+  hasCardClickListener?: boolean;
 }
 
 const props = withDefaults(defineProps<KanbanCardListProps>(), {
@@ -42,6 +43,7 @@ const props = withDefaults(defineProps<KanbanCardListProps>(), {
   isLoadingMore: false,
   paginationMode: 'infinite',
   autoVisit: true,
+  hasCardClickListener: undefined,
 });
 
 const emit = defineEmits<{
@@ -57,6 +59,8 @@ const emit = defineEmits<{
 }>();
 
 const tableConfig = useTableConfiguration();
+const instance = getCurrentInstance();
+const cardClickEnabled = computed(() => props.hasCardClickListener ?? Boolean(instance?.vnode.props?.onCardClick));
 const isDragOverList = ref(false);
 const dropTargetCardId = ref<string | number | null>(null);
 const dropPosition = ref<'top' | 'bottom' | null>(null);
@@ -68,6 +72,16 @@ let infiniteScrollObserver: IntersectionObserver | null = null;
 const cards = computed((): KanbanCardPayload[] => props.column.cards || []);
 const hasCards = computed((): boolean => cards.value.length > 0);
 const configuredEmptyState = computed((): TableEmptyState => props.emptyState || {});
+const canDragCard = (card: KanbanCardPayload): boolean => {
+  if (props.inFlightCardIds.has(String(card.id))) return false;
+  if (props.canReorder && card.allowed?.reorder !== false) return true;
+  if (!props.canMove) return false;
+
+  const destinations = card.allowed?.destinations;
+  if (!props.allColumns.length) return destinations?.some((key) => key !== props.column.key) ?? true;
+
+  return props.allColumns.some(({ key }) => key !== props.column.key && (destinations?.includes(key) ?? true));
+};
 
 const disconnectInfiniteScroll = (): void => {
   infiniteScrollObserver?.disconnect();
@@ -117,11 +131,13 @@ watch(
     props.paginationMode,
     props.column.pagination?.page,
     props.column.pagination?.hasMore,
+    props.isLoadingMore,
   ] as const,
-  async ([, page], [, previousPage]) => {
-    if (page !== previousPage) {
+  async ([, page, hasMore, isLoadingMore], [, previousPage]) => {
+    if (page !== previousPage || !hasMore) {
       infiniteLoadRequested.value = false;
     }
+    if (isLoadingMore) return;
     await nextTick();
     setupInfiniteScroll();
   }
@@ -181,7 +197,10 @@ const handleDrop = (event: DragEvent): void => {
   isDragOverList.value = false;
 
   const cardId = event.dataTransfer?.getData('text/plain') || props.activeDragCardId;
-  if (!cardId) {
+  if (!props.isValidDropTarget || cardId == null || cardId === ''
+    || String(cardId) !== String(props.activeDragCardId) || props.inFlightCardIds.has(String(cardId))) {
+    dropTargetCardId.value = null;
+    dropPosition.value = null;
     return;
   }
 
@@ -200,7 +219,9 @@ const handleDrop = (event: DragEvent): void => {
 
   if (isSameColumn) {
     // Reorder within column
-    if (props.canReorder && dropTargetCardId.value && String(dropTargetCardId.value) !== String(cardId)) {
+    const sourceCard = cards.value.find((card) => String(card.id) === String(cardId));
+    if (props.canReorder && sourceCard && sourceCard.allowed?.reorder !== false
+      && dropTargetCardId.value !== null && String(dropTargetCardId.value) !== String(cardId)) {
       const currentIds = cards.value.map((c) => c.id);
       const fromIndex = currentIds.findIndex((id) => String(id) === String(cardId));
       let toIndex = currentIds.findIndex((id) => String(id) === String(dropTargetCardId.value));
@@ -224,7 +245,7 @@ const handleDrop = (event: DragEvent): void => {
   } else {
     // Move from another column
     let targetIndex: number | undefined;
-    if (dropTargetCardId.value) {
+    if (dropTargetCardId.value !== null) {
       const idx = cards.value.findIndex((c) => String(c.id) === String(dropTargetCardId.value));
       if (idx !== -1) {
         targetIndex = dropPosition.value === 'bottom' ? idx + 1 : idx;
@@ -257,7 +278,7 @@ const handleMoveCardDown = (cardIndex: number): void => {
 };
 
 const handleCardDragStart = (event: DragEvent, card: KanbanCardPayload): void => {
-  if (props.inFlightCardIds.has(String(card.id))) {
+  if (!canDragCard(card)) {
     event.preventDefault();
     return;
   }
@@ -302,7 +323,7 @@ const handleCardDragEnd = (): void => {
           :column="column"
           :all-columns="allColumns"
           :table="table"
-          :draggable="(canMove || canReorder) && !inFlightCardIds.has(String(card.id))"
+          :draggable="canDragCard(card)"
           :is-dragging="String(activeDragCardId) === String(card.id)"
           :is-in-flight="inFlightCardIds.has(String(card.id))"
           :on-dragstart="(event: DragEvent) => handleCardDragStart(event, card)"
@@ -310,7 +331,7 @@ const handleCardDragEnd = (): void => {
           :on-dragover="(event: DragEvent) => handleCardDragOver(event, card)"
           :on-dragleave="(event: DragEvent) => handleCardDragLeave(event, card)"
           :drag-props="{
-            draggable: (canMove || canReorder) && !inFlightCardIds.has(String(card.id)),
+            draggable: canDragCard(card),
             onDragstart: (event: DragEvent) => handleCardDragStart(event, card),
             onDragend: handleCardDragEnd,
           }"
@@ -322,7 +343,8 @@ const handleCardDragEnd = (): void => {
             :all-columns="allColumns"
             :table="table"
             :auto-visit="autoVisit"
-            :draggable="canMove || canReorder"
+            :draggable="canDragCard(card)"
+            :has-click-listener="cardClickEnabled"
             :is-dragging="String(activeDragCardId) === String(card.id)"
             :is-drop-top="String(dropTargetCardId) === String(card.id) && dropPosition === 'top'"
             :is-drop-bottom="String(dropTargetCardId) === String(card.id) && dropPosition === 'bottom'"
@@ -373,7 +395,7 @@ const handleCardDragEnd = (): void => {
 
     <!-- Manual incremental loading -->
     <button
-      v-if="paginationMode === 'load-more' && column.pagination?.hasMore"
+      v-if="column.pagination?.hasMore && (paginationMode === 'load-more' || (infiniteLoadRequested && !isLoadingMore))"
       type="button"
       :class="tableConfig.classes.kanbanLoadMoreButton"
       :disabled="isLoadingMore"

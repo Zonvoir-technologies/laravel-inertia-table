@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, toRef } from 'vue';
+import { computed, getCurrentInstance, ref, toRef } from 'vue';
 import { useTableConfiguration } from '../../config/tableConfig';
 import { useKanban } from '../../composables/useKanban';
 import { normalizeTable } from '../../helpers/normalizeTable';
@@ -22,11 +22,13 @@ export interface KanbanBoardProps {
   kanban: KanbanPayload;
   table?: TableDefinition;
   autoVisit?: boolean;
+  hasCardClickListener?: boolean;
 }
 
 const props = withDefaults(defineProps<KanbanBoardProps>(), {
   table: undefined,
   autoVisit: true,
+  hasCardClickListener: undefined,
 });
 
 const emit = defineEmits<{
@@ -42,6 +44,8 @@ const emit = defineEmits<{
 }>();
 
 const tableConfig = useTableConfiguration();
+const instance = getCurrentInstance();
+const cardClickEnabled = computed(() => props.hasCardClickListener ?? Boolean(instance?.vnode.props?.onCardClick));
 const kanbanProp = toRef(props, 'kanban');
 let historySync: Promise<void> = Promise.resolve();
 
@@ -55,14 +59,15 @@ const resolvedTable = computed((): TableDefinition => {
   });
 });
 
-const kanbanDatasetKey = computed((): string => {
+const kanbanDatasetKey = (): string => {
   const url = new URL(currentUrl(), typeof window === 'undefined' ? 'http://localhost' : window.location.origin);
   const columnsQueryBase = props.kanban.queryString?.columns ?? 'kanban[columns]';
   for (const key of [...url.searchParams.keys()]) {
     if (key.startsWith(`${columnsQueryBase}[`)) url.searchParams.delete(key);
   }
-  return url.searchParams.toString();
-});
+  url.searchParams.sort();
+  return `${url.pathname}?${url.searchParams}`;
+};
 
 const queueHistorySync = (columns: KanbanColumnPayload[]): Promise<void> => {
   historySync = historySync
@@ -251,12 +256,12 @@ const visitNextColumnPage = (): void => {
 
   const column = columns.value.find((item) => item.key === payload.column);
   if (!column || !column.pagination.hasMore || column.pagination.page >= payload.page) {
+    loadingColumns.value.delete(payload.column);
     visitNextColumnPage();
     return;
   }
 
   activeColumnLoad = payload;
-  loadingColumns.value.add(payload.column);
 
   const url = new URL(currentUrl(), typeof window === 'undefined' ? 'http://localhost' : window.location.origin);
   const columnsQueryBase = props.kanban.queryString?.columns ?? 'kanban[columns]';
@@ -289,6 +294,7 @@ const handleLoadMore = (payload: { column: string; page: number }): void => {
   }
 
   pendingColumnLoads.push(payload);
+  loadingColumns.value.add(payload.column);
   visitNextColumnPage();
 };
 
@@ -364,6 +370,7 @@ defineExpose({
             :is-loading-more="loadingColumns.has(column.key)"
             :pagination-mode="kanban.paginationMode ?? 'infinite'"
             :auto-visit="autoVisit"
+            :has-card-click-listener="cardClickEnabled"
             @card-move="(cardId, destKey, targetIdx) => handleCardMove(cardId, destKey, targetIdx)"
             @card-reorder="(ids) => handleCardReorder(column.key, ids)"
             @card-dragstart="handleCardDragStart"

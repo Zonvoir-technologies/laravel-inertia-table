@@ -221,7 +221,7 @@ describe('EditableValue', () => {
         onError?: (errors: Record<string, string>) => void;
         onFinish?: () => void;
       };
-      callbacks.onError?.({ value: 'The Name field must not be greater than 1 character.' });
+      callbacks.onError?.({ first_name: 'The Name field must not be greater than 1 character.' });
       callbacks.onFinish?.();
     });
     const nameColumn: TableColumn = {
@@ -274,6 +274,7 @@ describe('EditableValue', () => {
       }),
     }));
     expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(input.classList.contains('ring-red-500')).toBe(true);
     expect(document.querySelector('[data-test="editable-error"]')).toBeNull();
     expect(document.querySelector('[data-test="editable-input-popover"]')).toBeNull();
     expect(document.querySelector('[data-test="editable-save"]')).toBeNull();
@@ -354,23 +355,37 @@ describe('EditableValue', () => {
     expect(wrapper.find('[data-test="editable-error"]').exists()).toBe(false);
   });
 
-  it('keeps unauthorized fields read-only', () => {
+  it('keeps unauthorized fields read-only and lets their events bubble', async () => {
+    const onClick = vi.fn();
+    const onPointerdown = vi.fn();
+    const onKeydown = vi.fn();
     const wrapper = mount(EditableValue, {
       props: {
         column: column({ enabled: true, authorized: false, type: 'select' }),
         row: { id: 10, status: 'draft' },
       },
       slots: { default: 'Draft' },
+      attachTo: document.body,
     });
 
     expect(wrapper.find('[data-test="editable-status"]').exists()).toBe(false);
     expect(wrapper.text()).toContain('Draft');
+    const parent = wrapper.element.parentElement!;
+    parent.addEventListener('click', onClick);
+    parent.addEventListener('pointerdown', onPointerdown);
+    parent.addEventListener('keydown', onKeydown);
+    await wrapper.trigger('click');
+    await wrapper.trigger('pointerdown');
+    await wrapper.trigger('keydown', { key: 'Enter' });
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(onPointerdown).toHaveBeenCalledOnce();
+    expect(onKeydown).toHaveBeenCalledOnce();
   });
 
   it.each([
-    ['date', '2026-11-19T00:00:00.000000Z', '2026-11-19'],
-    ['datetime-local', '2026-11-19T14:35:42.000000Z', '2026-11-19T14:35'],
-  ] as const)('normalizes Laravel date values for the %s editor', async (type, value, expected) => {
+    ['date', '2026-11-19T00:00:00.000000Z', '2026-11-19', '2026-11-19'],
+    ['datetime-local', '2026-11-19T14:35:42.000000Z', '2026-11-19T14:35', '2026-11-19 14:35:00'],
+  ] as const)('normalizes Laravel date values for the %s editor and skips unchanged saves', async (type, value, expected, unchanged) => {
     const dateColumn: TableColumn = {
       ...column(null),
       attribute: 'hired_at',
@@ -398,11 +413,14 @@ describe('EditableValue', () => {
       slots: { default: value },
     });
 
+    const picker = wrapper.getComponent(CommonDatepicker);
+    expect(picker.props('modelValue')).toBe(expected);
     await wrapper.get('[data-test="editable-hired_at"]').trigger('click');
 
     expect(wrapper.findAll('[data-test="editable-hired_at"]')).toHaveLength(1);
     expect(wrapper.findComponent({ name: 'CommonDropdown' }).exists()).toBe(false);
-    expect(wrapper.getComponent(CommonDatepicker).props('modelValue')).toBe(expected);
+    picker.vm.$emit('change', unchanged);
+    expect(router.visit).not.toHaveBeenCalled();
   });
 
   it('calculates a compact dropdown width for badge options and respects custom width', () => {

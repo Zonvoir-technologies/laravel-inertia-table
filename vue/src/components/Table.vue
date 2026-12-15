@@ -14,11 +14,8 @@ import { provideTableConfiguration, useTableDarkMode, type TableConfiguration } 
 import EmptyState from './EmptyState.vue';
 import LoadingState from './LoadingState.vue';
 import TableErrorState from './TableErrorState.vue';
-import CellValue from './CellValue.vue';
-import EditableValue from './EditableValue.vue';
 import TablePaginationComponent from './TablePagination.vue';
 import TableBody from './TableBody.vue';
-import TableCell from './TableCell.vue';
 import TableHeader from './TableHeader.vue';
 import ToggleColumnsDropdown from './ToggleColumnsDropdown.vue';
 import CommonCheckbox from "./Common/CommonCheckbox.vue";
@@ -225,6 +222,10 @@ const columnsWithForwardedHeaderSlots: ComputedRef<TableColumn[]> = computed(():
   visibleColumns.value.filter((column: TableColumn): boolean => Boolean(slots.header || slots[`header(${column.attribute})`]))
 );
 
+const columnsWithForwardedCellSlots = computed(() =>
+  visibleColumns.value.filter((column) => Boolean(slots[`cell(${column.attribute})`]))
+);
+
 const visibleColumnCount: ComputedRef<number> = computed((): number =>
   Math.max(visibleColumns.value.length + (selectable.value ? 1 : 0), 1)
 );
@@ -232,22 +233,6 @@ const visibleColumnCount: ComputedRef<number> = computed((): number =>
 const availableViews: ComputedRef<string[]> = computed((): string[] => {
   return tableDefinition.value.views?.available ?? ['table'];
 });
-
-const defaultView: ComputedRef<string> = computed((): string => {
-  return props.defaultView ?? tableDefinition.value.views?.default ?? 'table';
-});
-
-const activeView: Ref<string> = ref<string>(tableDefinition.value.views?.active ?? defaultView.value);
-
-watch(
-  (): string | undefined => tableDefinition.value.views?.active,
-  (newActive: string | undefined): void => {
-    if (newActive) {
-      activeView.value = newActive;
-    }
-  },
-  { immediate: true }
-);
 
 const hasMultipleViews: ComputedRef<boolean> = computed((): boolean => availableViews.value.length > 1);
 
@@ -442,10 +427,6 @@ const handleCellClick = (payload: CellClickPayload<T>): void => {
   emit('cell-click', payload);
 };
 
-const handleForwardedCellClick = (payload: CellClickPayload<TableRow>): void => {
-  handleCellClick(payload as CellClickPayload<T>);
-};
-
 const currentUrl = (): string =>
   typeof window === 'undefined' ? '/' : `${window.location.pathname}${window.location.search}`;
 
@@ -491,6 +472,20 @@ const queryKeyAliases = (key: QueryStateKey): string[] => {
 
   return [...new Set(keys)];
 };
+
+const resolvedView = computed((): string => {
+  const views = tableDefinition.value.views;
+  const search = new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search);
+  const requestedView = queryKeyAliases('view').map((key) => search.get(key))
+    .find((view) => view !== null && availableViews.value.includes(view));
+  if (requestedView) return requestedView;
+  if (views?.active && views.active !== views.default) return views.active;
+  if (props.defaultView && availableViews.value.includes(props.defaultView)) return props.defaultView;
+  return views?.active ?? views?.default ?? 'table';
+});
+
+const activeView = ref(resolvedView.value);
+watch(resolvedView, (view) => { activeView.value = view; });
 
 const visitWithQuery = (updates: Record<string, QueryValue>): void => {
   const url: URL = new URL(currentUrl(), typeof window === 'undefined' ? 'http://localhost' : window.location.origin);
@@ -717,8 +712,6 @@ const toggleAllVisibleRows = (): void => {
 
 const columnAttribute = (column: TableColumn | string): string =>
   typeof column === 'string' ? column : column.attribute || column.key || column.name || '';
-const hasEditor = (row: TableRow, column: TableColumn): boolean =>
-  Boolean(column.editor || row._column_editing?.[columnAttribute(column)]);
 
 const setSearch = (value: string): void => {
   updateSearch(value);
@@ -816,9 +809,6 @@ const toggleItem = (key: TableRowKey | '*'): void => {
 const performAction = (action: TableAction, keys: TableRowKey[] = selectedRowKeys.value): void => {
   actionsApi.performAction(action, keys, selectionMode.value);
 };
-const cellValueFor = (row: T, column: TableColumn, rowIndex: number): TableCellValue =>
-  (column.type === 'serial-number' ? rowNumberStart.value + rowIndex : row[column.attribute]) as TableCellValue;
-
 defineExpose({
   tableApi,
   actionsApi,
@@ -1006,6 +996,7 @@ defineExpose({
                 :kanban="tableDefinition.kanban"
                 :table="tableDefinition"
                 :auto-visit="props.autoVisit"
+                :has-card-click-listener="hasListener('onCardClick')"
                 @card-move="(payload) => emit('card-move', payload)"
                 @card-reorder="(payload) => emit('card-reorder', payload)"
                 @card-click="(payload) => emit('card-click', payload)"
@@ -1161,7 +1152,7 @@ defineExpose({
                     @cell-updated="(payload) => emit('cell-updated', payload)"
                     @edit-error="(message) => emit('edit-error', message)"
                   >
-                    <template #row="slotProps">
+                    <template v-if="$slots.row" #row="slotProps">
                       <slot
                         name="row"
                         :row="slotProps.row"
@@ -1169,73 +1160,32 @@ defineExpose({
                         :columns="slotProps.columns"
                         :table="tableDefinition"
                         :table-api="tableApi"
+                      />
+                    </template>
+                    <template #row-prefix="slotProps">
+                      <td
+                        v-if="selectable"
+                        :class="[
+                          tableConfig.classes.selectionCell,
+                          rowKey(slotProps.row) !== null && selectedRows.has(rowKey(slotProps.row)!)
+                            ? 'shadow-[inset_4px_0_0_0_rgb(209_213_219)]'
+                            : ''
+                        ]"
                       >
-                        <td
-                          v-if="selectable"
-                          :class="[
-                            tableConfig.classes.selectionCell,
-                            rowKey(slotProps.row) !== null && selectedRows.has(rowKey(slotProps.row)!)
-                              ? 'shadow-[inset_4px_0_0_0_rgb(209_213_219)]'
-                              : ''
-                          ]"
-                        >
-                          <CommonCheckbox
-                            :model-value="rowKey(slotProps.row) !== null && selectedRows.has(rowKey(slotProps.row)!)"
-                            :disabled="slotProps.row._selectable === false || rowKey(slotProps.row) === null"
-                            :ariaLabel="tableConfig.labels.selectRow"
-                            @click.stop
-                            @update:model-value="toggleRowSelection(slotProps.row)"
-                          />
-                        </td>
-                        <TableCell
-                          v-for="column in visibleColumns"
-                          :key="column.attribute"
-                          :column="column"
-                          :row="slotProps.row"
-                          :value="cellValueFor(slotProps.row as T, column, slotProps.rowIndex)"
-                          clickable
-                          :auto-visit="autoVisit"
-                          :has-click-listener="hasCellClickListener"
-                          :sticky-offset="stickyOffsets[column.attribute]"
-                          :sticky-side="stickySides[column.attribute]"
-                          @click="handleForwardedCellClick"
-                        >
-                          <slot
-                            :name="`cell(${column.attribute})`"
-                            :column="column"
-                            :row="slotProps.row"
-                            :row-index="slotProps.rowIndex"
-                            :value="cellValueFor(slotProps.row as T, column, slotProps.rowIndex)"
-                          >
-                            <EditableValue
-                              v-if="hasEditor(slotProps.row, column)"
-                              :column="column"
-                              :row="slotProps.row"
-                              :table-class="typeof tableDefinition.meta.table === 'string' ? tableDefinition.meta.table : null"
-                              :table-name="tableDefinition.name"
-                              :auto-visit="autoVisit"
-                              @interaction="(event) => handleForwardedCellClick({ name: slotProps.row._column_editing?.[columnAttribute(column)]?.emit ?? column.editor?.emit ?? 'cell-click', row: slotProps.row, column, value: cellValueFor(slotProps.row as T, column, slotProps.rowIndex), event: event as MouseEvent })"
-                              @updated="(payload) => emit('cell-updated', { row: slotProps.row as T, column, ...payload })"
-                              @error="(message) => emit('edit-error', message)"
-                              v-slot="{ row: editedRow }"
-                            >
-                              <CellValue
-                                :column="column"
-                                :row="editedRow"
-                                :row-index="slotProps.rowIndex"
-                                :row-number-start="rowNumberStart"
-                              />
-                            </EditableValue>
-                            <CellValue
-                              v-else
-                              :column="column"
-                              :row="slotProps.row"
-                              :row-index="slotProps.rowIndex"
-                              :row-number-start="rowNumberStart"
-                            />
-                          </slot>
-                        </TableCell>
-                      </slot>
+                        <CommonCheckbox
+                          :model-value="rowKey(slotProps.row) !== null && selectedRows.has(rowKey(slotProps.row)!)"
+                          :disabled="slotProps.row._selectable === false || rowKey(slotProps.row) === null"
+                          :ariaLabel="tableConfig.labels.selectRow"
+                          @click.stop
+                          @update:model-value="toggleRowSelection(slotProps.row)"
+                        />
+                      </td>
+                    </template>
+                    <template
+                      v-for="column in columnsWithForwardedCellSlots"
+                      #[`cell(${column.attribute})`]="slotProps"
+                    >
+                      <slot :name="`cell(${column.attribute})`" v-bind="slotProps" />
                     </template>
                   </TableBody>
                 </slot>

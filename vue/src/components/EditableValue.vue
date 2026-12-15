@@ -33,6 +33,7 @@ const emit = defineEmits<{
 
 const saving = ref(false);
 const draft = ref<string | number>('');
+const dateDraft = ref<string | number>();
 const search = ref('');
 const input = ref<HTMLInputElement | HTMLTextAreaElement | null>(null);
 const editingInline = ref(false);
@@ -125,7 +126,7 @@ const prepareDraft = async (): Promise<void> => {
 };
 
 const messageFromInertiaErrors = (errors: Record<string, string | string[]>): string => {
-  const validation = errors.value;
+  const validation = errors.value ?? Object.values(errors)[0];
 
   return Array.isArray(validation)
     ? String(validation[0] ?? 'Unable to update this value.')
@@ -314,8 +315,15 @@ const saveDate = async (nextValue: string | Event): Promise<void> => {
   const resolvedValue = nextValue instanceof Event
     ? (nextValue.target as HTMLInputElement | null)?.value ?? ''
     : nextValue;
-  draft.value = resolvedValue;
-  await save(resolvedValue);
+  dateDraft.value = resolvedValue;
+  if (!valuesMatch(draftValueFor(resolvedValue), draftValueFor(value.value))) {
+    if (!await save(resolvedValue)) return;
+  }
+  dateDraft.value = undefined;
+};
+
+const stopEditorEvent = (event: Event): void => {
+  if (interactive.value) event.stopPropagation();
 };
 
 const handleInputKeydown = (event: KeyboardEvent, close: () => void): void => {
@@ -339,7 +347,7 @@ const clearError = (): void => {
 </script>
 
 <template>
-  <span class="inline-flex min-w-0 items-center" @pointerdown.stop @click.stop @keydown.stop>
+  <span class="inline-flex min-w-0 items-center" @pointerdown="stopEditorEvent" @click="stopEditorEvent" @keydown="stopEditorEvent">
     <button
       v-if="interactive && (editor?.emit || !persists || editor?.type === 'boolean')"
       type="button"
@@ -356,12 +364,12 @@ const clearError = (): void => {
 
     <template v-else-if="interactive && (editor?.type === 'date' || editor?.type === 'datetime-local')">
       <CommonDatepicker
-        :model-value="String(draft ?? draftValueFor(value))"
+        :model-value="String(dateDraft ?? draftValueFor(value))"
         :enable-time="editor.type === 'datetime-local'"
         :disabled="saving"
         :clearable="false"
         :scroll-lock-selector="source === 'kanban' ? '.zt-kanban-card-list' : undefined"
-        @update:model-value="draft = $event"
+        @update:model-value="dateDraft = $event"
         @change="saveDate"
       >
         <template #trigger="{ toggle }">
@@ -397,6 +405,7 @@ const clearError = (): void => {
           v-model="draft"
           :type="editor?.type === 'number' ? 'number' : editor?.type === 'image-url' ? 'url' : 'text'"
           class="w-auto max-w-full min-w-[1ch] appearance-none border-0 bg-transparent p-0 text-current [field-sizing:content] [font:inherit] [letter-spacing:inherit] [line-height:inherit] [text-align:inherit] outline-none disabled:cursor-wait disabled:opacity-60"
+          :class="{ 'rounded-sm ring-1 ring-red-500': errorMessage }"
           :size="inlineInputSize"
           :disabled="saving"
           :aria-label="`Edit ${column.label}`"

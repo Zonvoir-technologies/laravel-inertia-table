@@ -536,6 +536,23 @@ describe('KanbanBoard.vue & Components', () => {
     expect(router.visit).not.toHaveBeenCalled();
   });
 
+  it('activates a card from read-only metadata and skips passive cards in the tab order', async () => {
+    const payload = createBoardPayload();
+    payload.columns[0].cards[0]._url = '/projects/101';
+    payload.cardColumns = [{
+      attribute: 'assignee', label: 'Assignee', type: 'text', sortable: false,
+      toggleable: false, visible: true, alignment: 'left', meta: {}, editor: null,
+    }];
+    const wrapper = mount(KanbanBoard, { props: { kanban: payload } });
+    const activeCard = wrapper.get('[data-test="kanban-card-101"]');
+    expect(activeCard.attributes('tabindex')).toBe('0');
+    expect(wrapper.get('[data-test="kanban-card-102"]').attributes('tabindex')).toBeUndefined();
+
+    await activeCard.get('[data-test="card-meta-assignee"] .inline-flex.min-w-0.items-center').trigger('click');
+    expect(wrapper.emitted('card-click')).toHaveLength(1);
+    expect(router.visit).toHaveBeenCalledWith('/projects/101', expect.anything());
+  });
+
   it('waits for a committed history update before navigating to a card URL', async () => {
     const payload = createBoardPayload();
     payload.displayAttributes = { title: 'title', description: null, avatar: null };
@@ -680,7 +697,7 @@ describe('KanbanBoard.vue & Components', () => {
     expect(wrapper.emitted('load-more')?.[0]?.[0]).toEqual({ column: 'todo', page: 2 });
   });
 
-  it('does not repeatedly request the same page when an infinite-scroll response does not advance pagination', async () => {
+  it('offers a manual retry without repeatedly requesting an unchanged infinite-scroll page', async () => {
     let observerCallback: IntersectionObserverCallback | undefined;
 
     vi.stubGlobal('IntersectionObserver', class IntersectionObserverMock {
@@ -714,6 +731,10 @@ describe('KanbanBoard.vue & Components', () => {
 
     expect(wrapper.emitted('load-more')).toHaveLength(1);
     expect(router.visit).toHaveBeenCalledTimes(1);
+
+    await wrapper.get('[data-test="kanban-column-todo"] [data-test="kanban-load-more"]').trigger('click');
+    expect(wrapper.emitted('load-more')).toHaveLength(2);
+    expect(router.visit).toHaveBeenCalledTimes(2);
   });
 
   it('keeps cards loaded in one column when another column advances its page', async () => {
@@ -759,6 +780,33 @@ describe('KanbanBoard.vue & Components', () => {
     expect(todoColumn.text()).toContain('Loaded To Do card');
     expect(inProgressColumn.text()).toContain('Backend Controller');
     expect(inProgressColumn.text()).toContain('Loaded In Progress card');
+  });
+
+  it('replaces incrementally loaded cards when the search URL and payload change', async () => {
+    const originalUrl = window.location.href;
+    try {
+      window.history.replaceState(null, '', '/projects');
+      const initial = createBoardPayload();
+      const wrapper = mount(KanbanBoard, { props: { kanban: initial, autoVisit: false } });
+      const nextPage = createBoardPayload();
+      nextPage.queryString = initial.queryString;
+      nextPage.columns[0].cards = [{ id: 104, title: 'Next page', group: 'todo' }];
+      nextPage.columns[0].pagination.page = 2;
+      await wrapper.setProps({ kanban: nextPage });
+      expect(wrapper.find('[data-test="kanban-card-101"]').exists()).toBe(true);
+      expect(wrapper.find('[data-test="kanban-card-104"]').exists()).toBe(true);
+
+      window.history.replaceState(null, '', '/projects?projects%5Bsearch%5D=filtered');
+      const filtered = createBoardPayload();
+      filtered.queryString = initial.queryString;
+      filtered.columns[0].cards = [{ id: 105, title: 'Filtered result', group: 'todo' }];
+      await wrapper.setProps({ kanban: filtered });
+      expect(wrapper.find('[data-test="kanban-card-101"]').exists()).toBe(false);
+      expect(wrapper.find('[data-test="kanban-card-104"]').exists()).toBe(false);
+      expect(wrapper.get('[data-test="kanban-card-105"]').text()).toContain('Filtered result');
+    } finally {
+      window.history.replaceState(null, '', originalUrl);
+    }
   });
 
   it('queues simultaneous pagination requests so Inertia does not cancel other columns', async () => {
@@ -854,6 +902,42 @@ describe('KanbanBoard.vue & Components', () => {
     await vi.waitFor(() => expect(wrapper.emitted('card-move')).toBeTruthy());
     expect(router.visit).not.toHaveBeenCalled();
     expect(globalThis.fetch).toHaveBeenCalled();
+  });
+
+  it('preserves loaded pages when editing and moving cards in an Inertia board', async () => {
+    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      json: async () => ({ ok: true }),
+    } as Response);
+    const payload = createBoardPayload();
+    payload.titleColumn = {
+      attribute: 'name', label: 'Title', type: 'text', sortable: false,
+      toggleable: false, visible: true, alignment: 'left', meta: {}, editor: null,
+    };
+    const wrapper = mount(KanbanBoard, { props: { kanban: payload }, attachTo: document.body });
+    const nextPage = structuredClone(payload);
+    nextPage.columns[0].pagination.page = 2;
+    nextPage.columns[0].cards = [{
+      id: 104, title: 'Loaded card', group: 'todo', values: { name: 'Loaded card' },
+      _column_editing: { name: { enabled: true, persisted: true, type: 'text', endpoint: '/edit' } },
+    }, { id: 105, title: 'Another loaded card', group: 'todo' }];
+    await wrapper.setProps({ kanban: nextPage });
+
+    const loadedCard = wrapper.get('[data-test="kanban-card-104"]');
+    await loadedCard.get('[data-test="editable-name"]').trigger('click');
+    const input = loadedCard.get('input');
+    await input.setValue('Edited card');
+    await input.trigger('keydown', { key: 'Enter' });
+    await vi.waitFor(() => expect(loadedCard.text()).toContain('Edited card'));
+
+    await wrapper.vm.moveCard(104, 'in_progress');
+    expect(wrapper.get('[data-test="kanban-column-in_progress"] [data-test="kanban-card-104"]').text()).toContain('Edited card');
+    expect(wrapper.find('[data-test="kanban-column-todo"] [data-test="kanban-card-104"]').exists()).toBe(false);
+    expect(wrapper.find('[data-test="kanban-card-101"]').exists()).toBe(true);
+    expect(wrapper.find('[data-test="kanban-card-105"]').exists()).toBe(true);
+    expect(fetch).toHaveBeenCalledWith('/edit', expect.objectContaining({ method: 'POST' }));
+    expect(fetch).toHaveBeenCalledWith('/zonvoir-table/kanban/move', expect.objectContaining({ method: 'POST' }));
+    expect(router.visit).not.toHaveBeenCalled();
   });
 
   it('reorders cards via accessible keyboard move buttons', async () => {
@@ -1072,6 +1156,24 @@ describe('KanbanBoard.vue & Components', () => {
         destination: 'in_progress',
       },
     }));
+  });
+
+  it('does not offer drag for immovable cards or accept a drop on a disallowed column', async () => {
+    const payload = createBoardPayload();
+    payload.columns[0].cards[0].allowed = { destinations: [], reorder: false };
+    const wrapper = mount(KanbanBoard, { props: { kanban: payload } });
+    expect(wrapper.get('[data-test="kanban-card-101"]').attributes('draggable')).toBe('false');
+
+    const values = new Map<string, string>();
+    const dataTransfer = {
+      setData: (format: string, value: string) => values.set(format, value),
+      getData: (format: string) => values.get(format) ?? '',
+    };
+    await wrapper.get('[data-test="kanban-card-102"]').trigger('dragstart', { dataTransfer });
+    const target = wrapper.get('[data-test="kanban-column-done"] [data-test="kanban-card-list"]');
+    await target.trigger('drop', { dataTransfer });
+    expect(target.find('[data-test="kanban-card-102"]').exists()).toBe(false);
+    expect(router.visit).not.toHaveBeenCalled();
   });
 
   it('makes the card drop zone fill the remaining column height', () => {

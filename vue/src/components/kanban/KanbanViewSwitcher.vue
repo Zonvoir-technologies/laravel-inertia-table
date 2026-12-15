@@ -57,6 +57,8 @@ const handleKeyDown = (event: KeyboardEvent, currentIndex: number): void => {
 
   const nextView = views[nextIndex];
   if (nextView) {
+    const tab = (event.currentTarget as HTMLElement | null)?.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[nextIndex];
+    tab?.focus();
     selectView(nextView);
   }
 };
