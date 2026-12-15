@@ -39,6 +39,75 @@ jobs:
       - name: Run PHP tests
         run: composer test
 
+  database:
+    name: Database (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: MariaDB 10.11
+            image: mariadb:10.11
+            driver: mariadb
+            extension: pdo_mysql
+            port: '3306'
+            health-check: healthcheck.sh --connect --innodb_initialized
+          - name: MySQL 8.4
+            image: mysql:8.4
+            driver: mysql
+            extension: pdo_mysql
+            port: '3306'
+            health-check: mysqladmin ping -h 127.0.0.1 --silent
+          - name: PostgreSQL 16
+            image: postgres:16
+            driver: pgsql
+            extension: pdo_pgsql
+            port: '5432'
+            health-check: pg_isready -h 127.0.0.1 -U zonvoir -d zonvoir_test
+
+    services:
+      database:
+        image: ${{ matrix.image }}
+        ports:
+          - ${{ matrix.port }}/tcp
+        env:
+          MYSQL_ROOT_PASSWORD: zonvoir-root
+          MYSQL_DATABASE: zonvoir_test
+          MYSQL_USER: zonvoir
+          MYSQL_PASSWORD: zonvoir-test
+          POSTGRES_DB: zonvoir_test
+          POSTGRES_USER: zonvoir
+          POSTGRES_PASSWORD: zonvoir-test
+        options: >-
+          --health-cmd "${{ matrix.health-check }}"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, xml, ctype, iconv, ${{ matrix.extension }}
+          coverage: none
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Run PHP tests
+        env:
+          DB_CONNECTION: ${{ matrix.driver }}
+          DB_HOST: 127.0.0.1
+          DB_PORT: ${{ job.services.database.ports[format('{0}', matrix.port)] }}
+          DB_DATABASE: zonvoir_test
+          DB_USERNAME: zonvoir
+          DB_PASSWORD: zonvoir-test
+        run: composer test
+
   vue:
     name: Vue Adapter
     runs-on: ubuntu-latest
@@ -121,7 +190,7 @@ jobs:
 
   release-readiness:
     name: Release Readiness
-    needs: [php, vue, docs]
+    needs: [php, database, vue, docs]
     runs-on: ubuntu-latest
 
     steps:

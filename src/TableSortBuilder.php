@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOneOrMany;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use ReflectionFunction;
+use Zonvoir\InertiaTable\Enums\Direction;
 
 final class TableSortBuilder
 {
@@ -71,7 +72,31 @@ final class TableSortBuilder
             );
         }
 
-        $query->orderBy($joinPlan['targetAlias'] . '.' . $column, $direction);
+        $qualifiedColumn = $joinPlan['targetAlias'] . '.' . $column;
+        $baseQuery = $query->getQuery();
+
+        if ($query->getConnection()->getDriverName() === 'pgsql') {
+            // Match SQLite and MySQL by treating missing values as lower than other values.
+            $wrappedColumn = $baseQuery->getGrammar()->wrap($qualifiedColumn);
+            $nullDirection = Direction::tryFrom(strtolower($direction)) ?? Direction::ASCENDING;
+            $query->orderByRaw("({$wrappedColumn} is not null) {$nullDirection->value}");
+        }
+
+        $query->orderBy($qualifiedColumn, $direction);
+
+        $model = $query->getModel();
+        $keyName = $model->getKeyName();
+        $qualifiedKeyName = $model->getQualifiedKeyName();
+
+        foreach ($baseQuery->orders as $order) {
+            $orderedColumn = $order['column'] ?? null;
+
+            if ($orderedColumn === $keyName || $orderedColumn === $qualifiedKeyName) {
+                return;
+            }
+        }
+
+        $query->orderBy($qualifiedKeyName);
     }
 
     /**
