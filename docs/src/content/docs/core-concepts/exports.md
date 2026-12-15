@@ -3,7 +3,7 @@ title: Excel, CSV & PDF Data Exports
 description: Configure Excel, CSV and PDF exports in Zonvoir Table with filtered rows, selected rows, custom filenames, queued exports, and PDF renderer setup.
 ---
 
-Zonvoir Table includes export definitions through `Zonvoir\InertiaTable\Export`. Exports are returned from a table class and serialized into the table metadata so the Vue adapter can render export controls and submit to the package export endpoint.
+Zonvoir Table includes export definitions through `Zonvoir\InertiaTable\Export`. Exports are returned from a table class and serialized into the table metadata so the frontend adapter can render export controls and submit to the package export endpoint.
 
 ## Add An Export
 

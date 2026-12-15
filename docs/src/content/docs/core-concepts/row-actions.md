@@ -144,8 +144,10 @@ Action::make('Activate', key: 'activate_user')
 Action::make('Delete')->key('delete_user');
 ```
 
+<div class="zv-lang-panel" data-zv-lang="vue">
+
 ```vue
-<script setup>
+<script setup lang="ts">
 import { Table } from '@zonvoir/inertia-table-vue';
 
 async function handleCustomAction(action, keys, onFinish, context) {
@@ -165,6 +167,58 @@ async function handleCustomAction(action, keys, onFinish, context) {
     <Table :table="users" @custom-action="handleCustomAction" />
 </template>
 ```
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="react">
+
+```tsx
+import { Table, type CustomActionHandler } from '@zonvoir/inertia-table-react';
+
+const handleCustomAction: CustomActionHandler = async (action, keys, onFinish, context) => {
+    try {
+        if (action.key === 'activate_user') {
+            // Perform your frontend operation using keys.
+            // Additional metadata is available as action.meta?.using.
+            // For bulk actions, context?.selectionMode is "page" or "all".
+        }
+    } finally {
+        onFinish();
+    }
+};
+
+export default function UsersIndex({ users }) {
+    return <Table table={users} onCustomAction={handleCustomAction} />;
+}
+```
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="svelte">
+
+```svelte
+<script lang="ts">
+    import { Table, type CustomActionHandler } from '@zonvoir/inertia-table-svelte';
+
+    let { users } = $props();
+
+    const handleCustomAction: CustomActionHandler = async (action, keys, onFinish, context) => {
+        try {
+            if (action.key === 'activate_user') {
+                // Perform your frontend operation using keys.
+                // Additional metadata is available as action.meta?.using.
+                // For bulk actions, context?.selectionMode is "page" or "all".
+            }
+        } finally {
+            onFinish();
+        }
+    };
+</script>
+
+<Table table={users} onCustomAction={handleCustomAction} />
+```
+
+</div>
 
 This event works for row and bulk actions. When `rowSelectionKey` is configured and resolves to a string or number, row actions receive an array containing that single key (for example, `['user-1']`); otherwise, they receive an empty array. Bulk actions receive the selected keys. The context's `selectionMode` indicates whether the current page or all matching records were selected. Selecting all matching records does not fetch off-page keys for a custom action. Actions with confirmation dialogs dispatch only after confirmation. With no listener, the action finishes immediately.
 

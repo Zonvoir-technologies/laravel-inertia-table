@@ -1,11 +1,13 @@
 ---
 title: Table Icon Configuration & Overrides
-description: Customize built-in Vue table icons.
+description: Customize built-in Vue, React, and Svelte table icons.
 ---
 
-Use icons to replace icons used by search, sorting, pagination, column controls, and error states. This differs from [Icons](/core-concepts/icons/), which documents icons defined in PHP table actions and empty states.
+Use `icons` to replace icons used by search, sorting, pagination, column controls, and error states. This differs from [Icons](/core-concepts/icons/), which documents icons defined in PHP table actions and empty states.
 
 ## Global defaults
+
+<div class="zv-lang-panel" data-zv-lang="vue">
 
 ~~~ts
 import { configureTable } from '@zonvoir/inertia-table-vue';
@@ -15,16 +17,52 @@ configureTable({ icons: { search: 'lucide:search', nextPage: 'lucide:chevron-rig
 ## Per-table icons
 
 ~~~vue
-<ZonvoirTable :table='orders' :config='{ icons: { export: &quot;lucide:download&quot; } }' />
+<ZonvoirTable :table='orders' :config='{ icons: { export: "lucide:download" } }' />
 ~~~
 
 Values can be Iconify identifiers or Vue components. Supplied keys merge with the defaults.
 
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="react">
+
+~~~ts
+import { configureTable } from '@zonvoir/inertia-table-react';
+configureTable({ icons: { search: 'lucide:search', nextPage: 'lucide:chevron-right' } });
+~~~
+
+## Per-table icons
+
+~~~tsx
+<ZonvoirTable table={orders} config={{ icons: { export: 'lucide:download' } }} />
+~~~
+
+Values can be Iconify identifiers or React components. Supplied keys merge with the defaults.
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="svelte">
+
+~~~ts
+import { configureTable } from '@zonvoir/inertia-table-svelte';
+configureTable({ icons: { search: 'lucide:search', nextPage: 'lucide:chevron-right' } });
+~~~
+
+## Per-table icons
+
+~~~svelte
+<ZonvoirTable table={orders} config={{ icons: { export: 'lucide:download' } }} />
+~~~
+
+Values can be Iconify identifiers or Svelte components. Supplied keys merge with the defaults.
+
+</div>
+
 ## Complete icon reference
 
-These are every built-in icon key and its current default from tableConfig.ts.
+These are every built-in icon key and its current default from `tableConfig`.
 
-Keys marked **Pro** are used when their paid filter, column-reordering, or Kanban feature is active. They remain configurable through the shared Vue adapter.
+Keys marked **Pro** are used when their paid filter, column-reordering, or Kanban feature is active. They remain configurable through the shared frontend adapters.
 
 | Key | Default icon | Used by |
 | --- | --- | --- |
@@ -61,6 +99,6 @@ Keys marked **Pro** are used when their paid filter, column-reordering, or Kanba
 | cardActionMenu | heroicons:ellipsis-vertical | **Pro:** Kanban card action menu |
 | loadMore | heroicons:arrow-down | **Pro:** Manual Kanban card pagination |
 
-Set loading to null when you only want the built-in spinner. The other keys accept an Iconify collection:name string or a Vue component.
+Set `loading` to `null` when you only want the built-in spinner. The other keys accept an Iconify `collection:name` string or a framework component.
 
 Use [Translations](/advanced/translations/) to customize the text that accompanies these controls.

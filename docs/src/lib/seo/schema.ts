@@ -25,13 +25,13 @@ export function generateSoftwareSourceCodeSchema() {
     '@type': 'SoftwareSourceCode',
     '@id': `${siteConfig.siteUrl}/#software`,
     name: siteConfig.name,
-    programmingLanguage: ['PHP', 'Vue', 'TypeScript'],
+    programmingLanguage: ['PHP', 'Vue', 'React', 'Svelte', 'TypeScript'],
     codeRepository: siteConfig.repository,
     license: siteConfig.license,
     isAccessibleForFree: true,
     description: siteConfig.defaultDescription,
     keywords: siteConfig.defaultKeywords.join(', '),
-    runtimePlatform: 'PHP 8.3+, Laravel 11/12/13, Inertia.js 2.x/3.x, Vue 3.4+, Tailwind CSS 3.4+/4.0+',
+    runtimePlatform: 'PHP 8.3+, Laravel 11/12/13, Inertia.js 2.x/3.x, Vue 3.4+, React 18/19, Svelte 5+, Tailwind CSS 3.4+/4.0+',
     author: {
       '@id': `${siteConfig.siteUrl}/#organization`,
     },
@@ -71,7 +71,7 @@ export function generateHomeFaqSchema() {
         name: 'What stack versions does Zonvoir Table support?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Zonvoir Table is tested against modern releases: PHP 8.3+, Laravel 11, 12, and 13, Inertia.js 2.x and 3.x, Vue 3.4+, and Tailwind CSS 3.4+ or 4.0+. Full TypeScript type declarations are packaged with the Vue adapter. See the Requirements guide for details.',
+          text: 'Zonvoir Table supports PHP 8.3+, Laravel 11, 12, and 13, Inertia.js 2.x and 3.x, Vue 3.4+, React 18/19, Svelte 5+, and Tailwind CSS 3.4+ or 4.0+. Full TypeScript declarations are packaged with every frontend adapter.',
         },
       },
       {
@@ -79,7 +79,7 @@ export function generateHomeFaqSchema() {
         name: 'How does server-side data fetching work without separate API routes?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'You define tables using PHP classes, such as UsersTable extending Table. In your Inertia controller, return UsersTable::make(). The table orchestrates the Eloquent query, applies current search, sort, and pagination filters from the request, and passes a normalized payload to your Vue template. The Inertia adapter updates the page via standard Inertia partial reloads.',
+          text: 'You define tables using PHP classes, such as UsersTable extending Table. In your Inertia controller, return UsersTable::make(). The table orchestrates the Eloquent query, applies current search, sort, and pagination filters from the request, and passes a normalized payload to your Vue, React, or Svelte page. The adapter updates the page via standard Inertia partial reloads.',
         },
       },
       {
@@ -87,7 +87,7 @@ export function generateHomeFaqSchema() {
         name: 'Can I customize the design, colors, and cell components?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Yes. Zonvoir Table is styled with Tailwind CSS utility classes and includes built-in dark mode support. You can customize theme colors, apply column-level classes, or use Vue slots to render custom interactive components, avatars, status badges, and action dropdowns in any cell. Explore the Slots and Styling guides for details.',
+          text: 'Yes. Zonvoir Table is styled with Tailwind CSS utility classes and includes built-in dark mode support. You can customize theme colors, apply column-level classes, or use Vue slots, React render props/slots, or Svelte 5 snippets to render custom interactive components, avatars, status badges, and action dropdowns in any cell.',
         },
       },
     ],

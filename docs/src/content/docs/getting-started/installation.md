@@ -1,9 +1,9 @@
 ---
 title: Installation & Setup
-description: Install the free or paid Zonvoir Table packages in Laravel, add the Vue 3 adapter, and configure Tailwind CSS.
+description: Install the free or paid Zonvoir Table packages in Laravel, add the Vue, React, or Svelte adapter, and configure Tailwind CSS.
 ---
 
-Install the Laravel package and Vue adapter to start using Zonvoir Table in your application. If you are new to the package, review the [Introduction to Zonvoir Table](/getting-started/introduction/) and verify your environment meets the [system requirements](/getting-started/requirements/) (PHP 8.3+, Laravel 11/12/13, Vue 3.4+).
+Install the Laravel backend package and your preferred frontend adapter (`Vue`, `React`, or `Svelte`) to start using Zonvoir Table. If you are new to the package, review the [Introduction to Zonvoir Table](/getting-started/introduction/) and verify your environment meets the [system requirements](/getting-started/requirements/).
 
 ## Install the Laravel package
 
@@ -15,29 +15,65 @@ composer require zonvoir/laravel-inertia-table
 
 The package auto-discovers its service provider in Laravel.
 
-## Install the Vue adapter
+## Install the frontend adapter
 
-Install the Vue adapter using your preferred JavaScript package manager:
+<div class="zv-lang-panel" data-zv-lang="vue">
+
+Install the **Vue** adapter using your preferred JavaScript package manager:
 
 ```bash
 npm install @zonvoir/inertia-table-vue
 ```
 
-Or with pnpm:
+Or with pnpm / Yarn:
 
 ```bash
 pnpm add @zonvoir/inertia-table-vue
-```
-
-Or Yarn:
-
-```bash
+# or
 yarn add @zonvoir/inertia-table-vue
 ```
 
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="react">
+
+Install the **React** adapter using your preferred JavaScript package manager:
+
+```bash
+npm install @zonvoir/inertia-table-react
+```
+
+Or with pnpm / Yarn:
+
+```bash
+pnpm add @zonvoir/inertia-table-react
+# or
+yarn add @zonvoir/inertia-table-react
+```
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="svelte">
+
+Install the **Svelte** adapter using your preferred JavaScript package manager:
+
+```bash
+npm install @zonvoir/inertia-table-svelte
+```
+
+Or with pnpm / Yarn:
+
+```bash
+pnpm add @zonvoir/inertia-table-svelte
+# or
+yarn add @zonvoir/inertia-table-svelte
+```
+
+</div>
+
 ## Install Zonvoir Table Pro (paid)
 
-Zonvoir Table Pro is an optional Composer package that adds advanced filters, persisted column reordering, Kanban boards, and inline editing. It uses the same `@zonvoir/inertia-table-vue` adapter installed above, so no separate Pro frontend package is required.
+Zonvoir Table Pro is an optional Composer package that adds advanced filters, persisted column reordering, Kanban boards, and inline editing. It uses the same frontend adapter (`@zonvoir/inertia-table-vue`, `@zonvoir/inertia-table-react`, or `@zonvoir/inertia-table-svelte`) installed above, so no separate Pro frontend package is required.
 
 First, [purchase a Pro license](https://app.zonvoir-table.com) or sign in to the customer portal. Copy the private Composer repository username and license key shown for your license.
 
@@ -76,23 +112,51 @@ After installation, use `Zonvoir\InertiaTablePro\Concerns\HasProFeatures` for al
 
 Import `ZonvoirTable` wherever you need to render a table:
 
+<div class="zv-lang-panel" data-zv-lang="vue">
+
 ```vue
 <script setup lang="ts">
 import { ZonvoirTable } from '@zonvoir/inertia-table-vue';
 </script>
-```
 
-You can then render a table payload returned by your Laravel application:
-
-```vue
 <template>
   <ZonvoirTable :table="users" />
 </template>
 ```
 
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="react">
+
+```tsx
+import { ZonvoirTable, type TableResource } from '@zonvoir/inertia-table-react';
+
+export default function UsersIndex({ users }: { users: TableResource }) {
+  return <ZonvoirTable table={users} />;
+}
+```
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="svelte">
+
+```svelte
+<script lang="ts">
+  import { ZonvoirTable, type TableResource } from '@zonvoir/inertia-table-svelte';
+
+  let { users }: { users: TableResource } = $props();
+</script>
+
+<ZonvoirTable table={users} />
+```
+
+</div>
+
 ## Configure Tailwind CSS
 
-If your application uses Tailwind CSS 4, add the Zonvoir Table package to your source scanning configuration:
+<div class="zv-lang-panel" data-zv-lang="vue">
+
+If your application uses Tailwind CSS 4, add the Vue package to your source scanning configuration:
 
 ```css
 @import "tailwindcss";
@@ -115,6 +179,58 @@ module.exports = {
 
 This ensures Tailwind detects classes used by the Vue adapter when building your application's CSS.
 
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="react">
+
+If your application uses Tailwind CSS 4, add the React package to your source scanning configuration (e.g. `resources/css/app.css`):
+
+```css
+@import "tailwindcss";
+
+@source "../../node_modules/@zonvoir/inertia-table-react/**/*.{js,jsx,ts,tsx}";
+```
+
+If you are using Tailwind CSS 3, add the package path to your `tailwind.config.js` `content` array:
+
+```js
+module.exports = {
+  content: [
+    './resources/**/*.{blade.php,js,jsx,ts,tsx}',
+    './node_modules/@zonvoir/inertia-table-react/**/*.{js,jsx,ts,tsx}',
+  ],
+};
+```
+
+This ensures Tailwind detects classes used by the React adapter when building your application's CSS.
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="svelte">
+
+If your application uses Tailwind CSS 4, add the Svelte package to your source scanning configuration (e.g. `resources/css/app.css`):
+
+```css
+@import "tailwindcss";
+
+@source "../../node_modules/@zonvoir/inertia-table-svelte";
+```
+
+If you are using Tailwind CSS 3, add the package path to your `tailwind.config.js` `content` array:
+
+```js
+module.exports = {
+  content: [
+    './resources/**/*.{blade.php,js,ts,svelte}',
+    './node_modules/@zonvoir/inertia-table-svelte/**/*.{js,mjs,svelte}',
+  ],
+};
+```
+
+This ensures Tailwind detects classes used by the Svelte adapter when building your application's CSS.
+
+</div>
+
 ## You're ready
 
 Zonvoir Table is now installed.
@@ -133,7 +249,9 @@ return inertia('Users', [
 ]);
 ```
 
-And render it with the Vue adapter:
+And render it with your adapter:
+
+<div class="zv-lang-panel" data-zv-lang="vue">
 
 ```vue
 <script setup lang="ts">
@@ -148,5 +266,33 @@ defineProps<{
   <ZonvoirTable :table="users" />
 </template>
 ```
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="react">
+
+```tsx
+import { ZonvoirTable, type TableResource } from '@zonvoir/inertia-table-react';
+
+export default function Users({ users }: { users: TableResource }) {
+  return <ZonvoirTable table={users} />;
+}
+```
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="svelte">
+
+```svelte
+<script lang="ts">
+  import { ZonvoirTable, type TableResource } from '@zonvoir/inertia-table-svelte';
+
+  let { users }: { users: TableResource } = $props();
+</script>
+
+<ZonvoirTable table={users} />
+```
+
+</div>
 
 Continue to [Basic Usage](/core-concepts/basic-usage/) to learn how to configure your first table, or see [Generating Tables](/core-concepts/generate-tables/) for Artisan scaffolding options.

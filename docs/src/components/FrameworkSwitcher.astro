@@ -1,0 +1,229 @@
+---
+interface Props {
+  variant?: 'sidebar' | 'drawer';
+}
+
+const { variant = 'sidebar' } = Astro.props;
+
+const frontendOptions = [
+  { id: 'vue', label: 'Vue' },
+  { id: 'react', label: 'React' },
+  { id: 'svelte', label: 'Svelte' },
+] as const;
+---
+
+<div class:list={['zv-switcher-stack', `zv-switcher-stack--${variant}`]} data-zv-switcher-root>
+  <zv-stack-dropdown
+    class="zv-stack-dropdown"
+    data-default="vue"
+  >
+    <span class="zv-switcher-caption">Framework</span>
+    <button
+      type="button"
+      class="zv-switcher-trigger"
+      aria-haspopup="listbox"
+      aria-expanded="false"
+      aria-label="Select frontend framework"
+    >
+      <span class="zv-switcher-value">
+        <span class="zv-switcher-icon" data-zv-active-icon>
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path fill="#41B883" d="M2 3h4.1L12 13.2 17.9 3H22L12 20.5 2 3Z" />
+            <path fill="#35495E" d="M6.1 3H9.7L12 7l2.3-4h3.6L12 13.2 6.1 3Z" />
+          </svg>
+        </span>
+        <span class="zv-switcher-label" data-zv-active-label>Vue</span>
+      </span>
+      <svg class="zv-switcher-chevrons" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m7 15 5 5 5-5" />
+        <path d="m7 9 5-5 5 5" />
+      </svg>
+    </button>
+
+    <div class="zv-switcher-menu" role="listbox" aria-label="Frontend frameworks" hidden>
+      {frontendOptions.map((opt) => (
+        <button
+          type="button"
+          class="zv-switcher-option"
+          role="option"
+          data-value={opt.id}
+          aria-selected={opt.id === 'vue' ? 'true' : 'false'}
+        >
+          <span class="zv-switcher-option-left">
+            <span class="zv-switcher-icon">
+              {opt.id === 'vue' && (
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                  <path fill="#41B883" d="M2 3h4.1L12 13.2 17.9 3H22L12 20.5 2 3Z" />
+                  <path fill="#35495E" d="M6.1 3H9.7L12 7l2.3-4h3.6L12 13.2 6.1 3Z" />
+                </svg>
+              )}
+              {opt.id === 'react' && (
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="2.1" fill="#087EA4" />
+                  <ellipse cx="12" cy="12" rx="9.5" ry="3.8" stroke="#087EA4" stroke-width="1.5" />
+                  <ellipse cx="12" cy="12" rx="9.5" ry="3.8" stroke="#087EA4" stroke-width="1.5" transform="rotate(60 12 12)" />
+                  <ellipse cx="12" cy="12" rx="9.5" ry="3.8" stroke="#087EA4" stroke-width="1.5" transform="rotate(120 12 12)" />
+                </svg>
+              )}
+              {opt.id === 'svelte' && (
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                  <path fill="#FF3E00" d="M18.6 5.4A5.1 5.1 0 0 0 11.4 4L7.1 6.7a4.6 4.6 0 0 0-2 4.7 4.7 4.7 0 0 0 .7 1.9 4.7 4.7 0 0 0-.7 3.5 5 5 0 0 0 7.1 3.7l4.3-2.7a4.6 4.6 0 0 0 2-4.7 4.7 4.7 0 0 0-.7-1.9 4.7 4.7 0 0 0 .8-5.8Zm-3.1 9.8-4.3 2.7a2.3 2.3 0 0 1-3.3-1.7 2.2 2.2 0 0 1 .4-1.7l.3-.4.4.3a5.8 5.8 0 0 0 1.8.8l.2.1v.2a.7.7 0 0 0 .1.5.7.7 0 0 0 1 .2l4.3-2.7a.7.7 0 0 0 .3-.8.7.7 0 0 0-.5-.5l-1.9-.6a3.4 3.4 0 0 1-2.2-2.2 3.4 3.4 0 0 1 1.3-3.7l4.3-2.7a2.3 2.3 0 0 1 3.3 1.7 2.2 2.2 0 0 1-.4 1.7l-.3.4-.4-.3a5.8 5.8 0 0 0-1.8-.8l-.2-.1V8a.7.7 0 0 0-.1-.5.7.7 0 0 0-1-.2l-4.3 2.7a.7.7 0 0 0-.3.8.7.7 0 0 0 .5.5l1.9.6a3.4 3.4 0 0 1 2.2 2.2 3.4 3.4 0 0 1-1.3 3.7Z" />
+                </svg>
+              )}
+            </span>
+            <span class="zv-switcher-option-label">{opt.label}</span>
+          </span>
+          <svg class="zv-switcher-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+        </button>
+      ))}
+    </div>
+  </zv-stack-dropdown>
+</div>
+
+<script>
+  const STORAGE_KEY = 'zv-docs-frontend';
+  const VALID_VALUES = ['vue', 'react', 'svelte'] as const;
+
+  const readFramework = (): string => {
+    try {
+      const param = new URLSearchParams(window.location.search).get('framework');
+      if (param && (VALID_VALUES as readonly string[]).includes(param)) return param;
+      const stored = window.localStorage.getItem(STORAGE_KEY);
+      if (stored && (VALID_VALUES as readonly string[]).includes(stored)) return stored;
+    } catch {
+      // Ignore storage restrictions
+    }
+    return 'vue';
+  };
+
+  const applyFrameworkToDocument = (value: string, persist = true) => {
+    document.documentElement.dataset.zvFrontend = value;
+
+    if (persist) {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, value);
+      } catch {
+        // Ignore storage restrictions
+      }
+    }
+
+    document.querySelectorAll<HTMLElement>('zv-stack-dropdown').forEach((el) => {
+      const sync = (el as HTMLElement & { syncValue?: (v: string) => void }).syncValue;
+      if (typeof sync === 'function') sync(value);
+    });
+
+    window.dispatchEvent(new CustomEvent('zv:framework-change', { detail: { value } }));
+  };
+
+  class ZvStackDropdown extends HTMLElement {
+    private trigger!: HTMLButtonElement;
+    private menu!: HTMLDivElement;
+    private activeIcon!: HTMLElement;
+    private activeLabel!: HTMLElement;
+    private options: HTMLButtonElement[] = [];
+
+    connectedCallback() {
+      this.trigger = this.querySelector<HTMLButtonElement>('.zv-switcher-trigger')!;
+      this.menu = this.querySelector<HTMLDivElement>('.zv-switcher-menu')!;
+      this.activeIcon = this.querySelector<HTMLElement>('[data-zv-active-icon]')!;
+      this.activeLabel = this.querySelector<HTMLElement>('[data-zv-active-label]')!;
+      this.options = Array.from(this.querySelectorAll<HTMLButtonElement>('.zv-switcher-option'));
+
+      this.trigger.addEventListener('click', this.onTriggerClick);
+      this.trigger.addEventListener('keydown', this.onKeyDown);
+      this.menu.addEventListener('keydown', this.onKeyDown);
+      this.options.forEach((opt) => opt.addEventListener('click', () => this.select(opt.dataset.value!)));
+      document.addEventListener('click', this.onDocumentClick);
+
+      this.syncValue(readFramework());
+    }
+
+    disconnectedCallback() {
+      this.trigger?.removeEventListener('click', this.onTriggerClick);
+      this.trigger?.removeEventListener('keydown', this.onKeyDown);
+      this.menu?.removeEventListener('keydown', this.onKeyDown);
+      document.removeEventListener('click', this.onDocumentClick);
+    }
+
+    syncValue = (value: string) => {
+      const selected = this.options.find((opt) => opt.dataset.value === value) || this.options[0];
+      if (!selected) return;
+
+      this.options.forEach((opt) => {
+        opt.setAttribute('aria-selected', opt === selected ? 'true' : 'false');
+      });
+
+      const optIcon = selected.querySelector('.zv-switcher-icon');
+      const optLabel = selected.querySelector('.zv-switcher-option-label');
+
+      if (optIcon && this.activeIcon) {
+        this.activeIcon.innerHTML = optIcon.innerHTML;
+      }
+      if (optLabel && this.activeLabel) {
+        this.activeLabel.textContent = optLabel.textContent || '';
+      }
+    };
+
+    private onTriggerClick = (event: MouseEvent) => {
+      event.stopPropagation();
+      const isOpen = this.trigger.getAttribute('aria-expanded') === 'true';
+      if (isOpen) {
+        this.close();
+      } else {
+        this.open();
+      }
+    };
+
+    private onDocumentClick = (event: MouseEvent) => {
+      if (!this.contains(event.target as Node)) {
+        this.close();
+      }
+    };
+
+    private onKeyDown = (event: KeyboardEvent) => {
+      const isOpen = this.trigger.getAttribute('aria-expanded') === 'true';
+      if (event.key === 'Escape' && isOpen) {
+        event.preventDefault();
+        this.close();
+        this.trigger.focus();
+      } else if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && isOpen) {
+        event.preventDefault();
+        const focusedIndex = this.options.indexOf(document.activeElement as HTMLButtonElement);
+        const delta = event.key === 'ArrowDown' ? 1 : -1;
+        const nextIndex = (focusedIndex + delta + this.options.length) % this.options.length;
+        this.options[nextIndex]?.focus();
+      }
+    };
+
+    private open() {
+      document.querySelectorAll<ZvStackDropdown>('zv-stack-dropdown').forEach((other) => {
+        if (other !== this) other.close();
+      });
+      this.menu.hidden = false;
+      this.trigger.setAttribute('aria-expanded', 'true');
+      this.classList.add('is-open');
+    }
+
+    close() {
+      this.menu.hidden = true;
+      this.trigger.setAttribute('aria-expanded', 'false');
+      this.classList.remove('is-open');
+    }
+
+    private select(value: string) {
+      applyFrameworkToDocument(value, true);
+      this.close();
+      this.trigger.focus();
+    }
+  }
+
+  if (!customElements.get('zv-stack-dropdown')) {
+    customElements.define('zv-stack-dropdown', ZvStackDropdown);
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    applyFrameworkToDocument(readFramework(), false);
+  });
+</script>

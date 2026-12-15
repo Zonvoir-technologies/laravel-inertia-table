@@ -142,7 +142,7 @@ All built-in filters extend the base `Filter` class and share the same core conf
 | `applyUsing()` | Replace the built-in Eloquent query behavior. |
 | `applyUnwrapped()` | Apply custom conditions without a nested `where()` group. |
 | `meta()` | Attach custom frontend metadata. |
-| `component()` | Render the filter with a custom Vue component. |
+| `component()` | Render the filter with a custom frontend component. |
 
 </div>
 
@@ -238,7 +238,7 @@ BooleanFilter::make('is_active', 'Active');
 
 Its default clauses are `Equals` and `NotEquals`.
 
-The Vue editor presents these semantics as a single value selector rather than a separate clause selector. Users choose `Yes` or `No`; nullable filters also offer `Is null` and `Is not null`.
+The adapter presents these semantics as a single value selector rather than a separate clause selector. Users choose `Yes` or `No`; nullable filters also offer `Is null` and `Is not null`.
 
 For a nullable database column, enable explicit null filtering:
 
@@ -552,7 +552,7 @@ TextFilter::make('search')
 
 ## Custom Metadata & Components
 
-You can attach arbitrary metadata or specify a custom Vue component:
+You can attach arbitrary metadata or specify a custom frontend component:
 
 ```php
 TextFilter::make('sku')
@@ -562,11 +562,13 @@ TextFilter::make('sku')
 
 ---
 
-## Frontend Customization (Vue)
+## Frontend Customization
 
 ### Custom Clause Symbols
 
 By default, the header displays clauses by name (e.g., `Contains`, `Equals`). You can configure compact custom symbols using `setClauseSymbols()`:
+
+<div class="zv-lang-panel" data-zv-lang="vue">
 
 ```ts
 import { setClauseSymbols } from '@zonvoir/inertia-table-vue';
@@ -585,14 +587,60 @@ setClauseSymbols({
 });
 ```
 
-### Custom Filter Slot `#filter(attribute)`
+</div>
 
-In your Vue template, you can customize the editor UI for any filter using the `#filter(name)` slot:
+<div class="zv-lang-panel" data-zv-lang="react">
+
+```ts
+import { setClauseSymbols } from '@zonvoir/inertia-table-react';
+
+setClauseSymbols({
+  contains: '~',
+  equals: '=',
+  not_equals: '!=',
+  starts_with: '^',
+  ends_with: '$',
+  greater_than: '>',
+  less_than: '<',
+  between: '..',
+  is_set: '∃',
+  is_not_set: '∄',
+});
+```
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="svelte">
+
+```ts
+import { setClauseSymbols } from '@zonvoir/inertia-table-svelte';
+
+setClauseSymbols({
+  contains: '~',
+  equals: '=',
+  not_equals: '!=',
+  starts_with: '^',
+  ends_with: '$',
+  greater_than: '>',
+  less_than: '<',
+  between: '..',
+  is_set: '∃',
+  is_not_set: '∄',
+});
+```
+
+</div>
+
+### Custom Filter UI (`filter(attribute)`)
+
+Customize the editor UI for any filter attribute:
+
+<div class="zv-lang-panel" data-zv-lang="vue">
 
 ```vue
 <template>
   <Table :table="users">
-    <template #filter(status)="{ filter, value, update, setDisplayValue, table }">
+    <template #filter(status)="{ filter, value, update, table }">
       <div class="p-3 flex flex-col gap-2">
         <label class="text-xs font-semibold">{{ filter.label }}</label>
         <select
@@ -617,6 +665,76 @@ In your Vue template, you can customize the editor UI for any filter using the `
 </template>
 ```
 
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="react">
+
+```tsx
+<Table
+  table={users}
+  renderFilter={{
+    status: ({ filter, value, update, resetAllFilters }) => (
+      <div className="p-3 flex flex-col gap-2">
+        <label className="text-xs font-semibold">{filter.label}</label>
+        <select
+          value={String(value ?? '')}
+          onChange={(e) => update(e.target.value)}
+          className="rounded border px-2 py-1 text-xs"
+        >
+          <option value="">All statuses</option>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+        <button
+          type="button"
+          onClick={() => resetAllFilters?.()}
+          className="text-xs text-slate-500 hover:text-red-600"
+        >
+          Reset Filters
+        </button>
+      </div>
+    ),
+  }}
+/>
+```
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="svelte">
+
+```svelte
+<Table
+  table={users}
+  slots={{
+    'filter(status)': statusFilter,
+  }}
+>
+  {#snippet statusFilter({ filter, value, update, resetAllFilters })}
+    <div class="p-3 flex flex-col gap-2">
+      <label class="text-xs font-semibold">{filter.label}</label>
+      <select
+        value={String(value ?? '')}
+        onchange={(e) => update((e.target as HTMLSelectElement).value)}
+        class="rounded border px-2 py-1 text-xs"
+      >
+        <option value="">All statuses</option>
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+      </select>
+      <button
+        type="button"
+        onclick={() => resetAllFilters?.()}
+        class="text-xs text-slate-500 hover:text-red-600"
+      >
+        Reset Filters
+      </button>
+    </div>
+  {/snippet}
+</Table>
+```
+
+</div>
+
 #### Slot Props
 
 | Prop | Type | Description |
@@ -625,34 +743,34 @@ In your Vue template, you can customize the editor UI for any filter using the `
 | `value` | `any` | The current value of the filter draft. |
 | `update` | `(value: any) => void` | Updates the filter value. |
 | `setDisplayValue` | `(text: string) => void` | Overrides the display text shown in the header pill. |
-| `table` | `object` | The table instance, including `table.resetAllFilters()`. |
+| `table` / `resetAllFilters` | `object` / `() => void` | Access to reset all active filters. |
 
 ### Resetting All Filters
 
-Call `resetAllFilters()` on the table instance, header component, or `useTableFilters` composable:
+Call `resetAllFilters()` on the `TableFilterHeader` ref or `useTableFilters` helper:
 
 ```ts
-// In script
 const onClearAll = () => {
-  table.resetAllFilters();
+  filtersApi.resetAllFilters();
 };
 ```
 
 ---
 
-### Replacing Filter Containers (`#filter-panel`, `#filter-button`, `#filter-header`)
+### Replacing Filter Containers (`filter-panel`, `filter-button`, `filter-header`)
 
 If you want to replace entire filter UI containers rather than individual filter inputs:
 
-- **`#filter-panel`** (or **`#filters`**): Replaces the entire slide-out filter panel / sidebar container. Receives `{ table, open, close, tableApi }`.
-- **`#filter-button`**: Replaces the toolbar filter toggle button. Receives `{ table, open, toggle, tableApi }`.
-- **`#filter-header`**: Replaces the horizontal filter bar in header layout. Receives `{ table, open, close, tableApi }`.
+- **`filter-panel`** (or **`filters`**): Replaces the entire slide-out filter panel / sidebar container. Receives `{ table, open, close, tableApi }`.
+- **`filter-button`**: Replaces the toolbar filter toggle button. Receives `{ table, open, toggle, tableApi }`.
+- **`filter-header`**: Replaces the horizontal filter bar in header layout. Receives `{ table, open, close, tableApi }`.
+
+<div class="zv-lang-panel" data-zv-lang="vue">
 
 ```vue
 <template>
   <Table :table="users">
-    <!-- Replace the entire filter panel / sidebar section -->
-    <template #filter-panel="{ open, close, table }">
+    <template #filter-panel="{ open, close }">
       <aside v-if="open" class="w-80 rounded-lg border border-slate-200 bg-white p-4 shadow-sm shrink-0 ml-2">
         <div class="flex items-center justify-between pb-3 border-b border-slate-200">
           <h3 class="font-semibold text-sm text-slate-800">Custom Filter Panel</h3>
@@ -666,6 +784,51 @@ If you want to replace entire filter UI containers rather than individual filter
   </Table>
 </template>
 ```
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="react">
+
+```tsx
+<Table
+  table={users}
+  renderFilterPanel={({ open, close }) =>
+    open ? (
+      <aside className="w-80 rounded-lg border border-slate-200 bg-white p-4 shadow-sm shrink-0 ml-2">
+        <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+          <h3 className="font-semibold text-sm text-slate-800">Custom Filter Panel</h3>
+          <button type="button" onClick={close} className="text-slate-400 hover:text-slate-600">✕</button>
+        </div>
+        <div className="py-4 space-y-4">{/* Custom filter controls */}</div>
+      </aside>
+    ) : null
+  }
+/>
+```
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="svelte">
+
+```svelte
+<Table table={users}>
+  {#snippet renderFilterPanel({ open, close })}
+    {#if open}
+      <aside class="w-80 rounded-lg border border-slate-200 bg-white p-4 shadow-sm shrink-0 ml-2">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+          <h3 class="font-semibold text-sm text-slate-800">Custom Filter Panel</h3>
+          <button type="button" onclick={close} class="text-slate-400 hover:text-slate-600">✕</button>
+        </div>
+        <div class="py-4 space-y-4">
+          <!-- Custom filter controls -->
+        </div>
+      </aside>
+    {/if}
+  {/snippet}
+</Table>
+```
+
+</div>
 
 For more details on slot properties, see the [Slots Guide](/advanced/slots/#filter-slots).
 

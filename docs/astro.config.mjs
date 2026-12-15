@@ -21,8 +21,25 @@ export default defineConfig({
         alt: 'Zonvoir Table Logo',
       },
       favicon: '/favicon.ico',
-      description: 'Build Laravel Inertia tables for Vue with a free open-source core and optional Pro filters, column reordering, Kanban boards, and inline editing.',
+      description: 'Build Laravel Inertia tables for Vue, React, and Svelte with a free open-source core and optional Pro filters, column reordering, Kanban boards, and inline editing.',
       head: [
+        {
+          tag: 'script',
+          content: `
+            (() => {
+              var feValid = ['vue', 'react', 'svelte'];
+              var fe = 'vue';
+              try {
+                var params = new URLSearchParams(window.location.search);
+                var qFe = params.get('framework');
+                var sFe = window.localStorage.getItem('zv-docs-frontend');
+                if (qFe && feValid.indexOf(qFe) !== -1) fe = qFe;
+                else if (sFe && feValid.indexOf(sFe) !== -1) fe = sFe;
+              } catch (e) {}
+              document.documentElement.dataset.zvFrontend = fe;
+            })();
+          `,
+        },
         {
           tag: 'script',
           attrs: { type: 'module' },
@@ -54,7 +71,7 @@ export default defineConfig({
           attrs: {
             name: 'keywords',
             content:
-              'laravel data table, laravel table, laravel table component, laravel data table package, laravel table package, inertia table, inertia.js table, laravel inertia table, laravel inertia table pro, laravel inertia components, vue data table, vue 3 data table, vue table component, laravel vue data table, server side data table, eloquent data table, inertia vue table, laravel datatables alternative, vue 3 data table component, laravel eloquent datatable, server side pagination laravel, tailwind data table, laravel dynamic table, inertia data grid, vue data grid, laravel kanban board, inertia kanban board, laravel inertia kanban, laravel kanban package, vue kanban board, vue kanban component, drag and drop kanban board, laravel inline editing, inertia inline editing, vue inline editing, editable vue data table, laravel editable table, inline editable data table, laravel advanced filters, laravel pdf export, laravel table pdf export',
+              'laravel data table, laravel table, laravel table component, laravel data table package, laravel table package, inertia table, inertia.js table, laravel inertia table, laravel inertia table pro, laravel inertia components, vue data table, vue 3 data table, react data table, svelte data table, svelte 5 data table, laravel vue data table, laravel react data table, laravel svelte data table, server side data table, eloquent data table, inertia vue table, inertia react table, inertia svelte table, laravel datatables alternative, vue 3 data table component, laravel eloquent datatable, server side pagination laravel, tailwind data table, laravel dynamic table, inertia data grid, laravel kanban board, inertia kanban board, laravel inertia kanban, laravel kanban package, vue kanban board, react kanban board, svelte kanban board, drag and drop kanban board, laravel inline editing, inertia inline editing, vue inline editing, react inline editing, svelte inline editing, editable data table, laravel editable table, inline editable data table, laravel advanced filters, laravel pdf export, laravel table pdf export',
           },
         },
         {
@@ -114,6 +131,7 @@ export default defineConfig({
       components: {
         Head: './src/components/seo/Head.astro',
         SiteTitle: './src/components/SiteTitle.astro',
+        Sidebar: './src/components/Sidebar.astro',
         Hero: './src/components/HomeHero.astro',
         Footer: './src/components/Footer.astro',
         PageFrame: './src/components/PageFrame.astro',

@@ -10,12 +10,27 @@ const PAGE_TITLE_ID = '_top';
       </div>
       
       <h1 id={PAGE_TITLE_ID} class="hero-title">
-        Laravel Inertia <br/> Tables for <span class="text-highlight">Vue.</span>
+        Laravel Inertia <br/> Tables for <span class="text-highlight">Vue, React &amp; Svelte.</span>
       </h1>
       
       <p class="hero-subtitle">
         Transform your Eloquent models into powerful, interactive data tables with minimal effort. Start free with essential table features and upgrade to Pro for advanced filtering, persistent column ordering, Kanban boards, and inline editing.
       </p>
+
+      <div class="hero-stack-pills" aria-label="Supported frontend adapters">
+        <a href="/getting-started/installation/" data-zv-select-fe="vue" class="hero-stack-pill">
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="#41B883" d="M2 3h4.1L12 13.2 17.9 3H22L12 20.5 2 3Z"/><path fill="#35495E" d="M6.1 3H9.7L12 7l2.3-4h3.6L12 13.2 6.1 3Z"/></svg>
+          Vue 3
+        </a>
+        <a href="/getting-started/installation/" data-zv-select-fe="react" class="hero-stack-pill">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="2.1" fill="#087EA4"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" stroke="#087EA4" stroke-width="1.5"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" stroke="#087EA4" stroke-width="1.5" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" stroke="#087EA4" stroke-width="1.5" transform="rotate(120 12 12)"/></svg>
+          React 18/19
+        </a>
+        <a href="/getting-started/installation/" data-zv-select-fe="svelte" class="hero-stack-pill">
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="#FF3E00" d="M18.6 5.4A5.1 5.1 0 0 0 11.4 4L7.1 6.7a4.6 4.6 0 0 0-2 4.7 4.7 4.7 0 0 0 .7 1.9 4.7 4.7 0 0 0-.7 3.5 5 5 0 0 0 7.1 3.7l4.3-2.7a4.6 4.6 0 0 0 2-4.7 4.7 4.7 0 0 0-.7-1.9 4.7 4.7 0 0 0 .8-5.8Z"/></svg>
+          Svelte 5
+        </a>
+      </div>
 
       <p class="hero-brand-note">
         Tables that speak Laravel.
@@ -43,7 +58,7 @@ const PAGE_TITLE_ID = '_top';
         <source srcset="/hero-section.webp" type="image/webp" />
         <img
           src="/hero-section.png"
-          alt="Zonvoir Table dashboard preview showing searchable columns, status badges, and action buttons in Inertia Vue"
+          alt="Zonvoir Table dashboard preview showing searchable columns, status badges, and action buttons in Laravel Inertia"
           class="hero-preview-img"
           width="1400"
           height="1035"
@@ -291,9 +306,43 @@ display: block;
     font-size: 15px !important;
     font-style: italic;
     color: var(--sl-color-accent) !important;
-    margin: -24px 0 36px 0 !important;
+    margin: -12px 0 28px 0 !important;
     font-weight: 500;
     letter-spacing: 0.02em;
+  }
+
+  .hero-stack-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .hero-stack-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 9999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none !important;
+    color: var(--sl-color-gray-2) !important;
+    background: color-mix(in srgb, var(--zv-surface) 88%, transparent);
+    border: 1px solid var(--sl-color-gray-5);
+    transition: border-color 140ms ease, transform 140ms ease;
+  }
+
+  .hero-stack-pill:hover {
+    border-color: #f05a45;
+    transform: translateY(-1px);
+  }
+
+  .hero-stack-divider {
+    color: var(--sl-color-gray-4);
+    font-weight: 700;
+    margin-inline: 2px;
   }
 
   .hero-actions {
@@ -521,3 +570,20 @@ display: block;
 
   }
 </style>
+
+<script>
+  const bindHeroStackPills = () => {
+    document.querySelectorAll<HTMLAnchorElement>('[data-zv-select-fe]').forEach((link) => {
+      link.addEventListener('click', () => {
+        const value = link.dataset.zvSelectFe;
+        if (value) {
+          try { window.localStorage.setItem('zv-docs-frontend', value); } catch {}
+          document.documentElement.dataset.zvFrontend = value;
+        }
+      });
+    });
+  };
+
+  document.addEventListener('DOMContentLoaded', bindHeroStackPills);
+  document.addEventListener('astro:page-load', bindHeroStackPills);
+</script>

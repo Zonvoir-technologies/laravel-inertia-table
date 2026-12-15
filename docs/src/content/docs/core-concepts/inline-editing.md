@@ -7,7 +7,7 @@ Inline Editing is a premium capability included with **Zonvoir Table Pro**. It l
 
 The same column configuration powers both views. Validation and authorization remain on the server, while successful updates refresh the table through Inertia so the displayed value stays consistent with your backend data.
 
-For method signatures, serialized payloads, endpoint fields, and Vue events, see the [Inline Editing API Reference](/api/inline-editing/).
+For method signatures, serialized payloads, endpoint fields, and frontend events, see the [Inline Editing API Reference](/api/inline-editing/).
 
 ## Make a column editable
 
@@ -131,17 +131,45 @@ Set `autoVisit` to `false` when the parent application should own refreshing. In
 
 ## Validation errors
 
-Update failures are emitted by the `Table` component through `edit-error`. The editor remains open where applicable, and your application can show the server message with its preferred notification library:
+Update failures are emitted by the `Table` component through `edit-error` (Vue) or `onEditError` (React / Svelte). The editor remains open where applicable, and your application can show the server message with its preferred notification library:
+
+<div class="zv-lang-panel" data-zv-lang="vue">
 
 ```vue
-<script setup>
-import { toast } from 'vue-sonner'
+<script setup lang="ts">
+import { toast } from 'vue-sonner';
 </script>
 
 <template>
   <Table :table="table" @edit-error="toast.error" />
 </template>
 ```
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="react">
+
+```tsx
+import { Table } from '@zonvoir/inertia-table-react';
+
+<Table table={table} onEditError={(message) => toast.error(message)} />
+```
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="svelte">
+
+```svelte
+<script lang="ts">
+  import { Table } from '@zonvoir/inertia-table-svelte';
+
+  let { table } = $props();
+</script>
+
+<Table table={table} onEditError={(message) => toast.error(message)} />
+```
+
+</div>
 
 Because errors are emitted rather than rendered inside the cell or card, notifications remain consistent across table and Kanban layouts.
 

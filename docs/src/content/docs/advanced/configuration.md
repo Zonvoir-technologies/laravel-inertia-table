@@ -18,6 +18,8 @@ return [
     'package_name' => 'zonvoir-table',
     'adapters' => [
         'vue' => true,
+        // 'react' => true,
+        // 'svelte' => true,
     ],
     'pagination' => [
         'default_per_page' => 15,

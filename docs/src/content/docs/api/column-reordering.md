@@ -1,6 +1,6 @@
 ---
 title: Column Persistence API Reference
-description: Complete PHP and Vue API reference for Zonvoir Table column persistence, including HasColumnPersistence, TablePreferenceService, and useColumnPersistence composable.
+description: Complete PHP and frontend API reference for Zonvoir Table column persistence, including HasColumnPersistence, TablePreferenceService, and useColumnPersistence.
 ---
 
 :::tip[Zonvoir Table Pro Feature]
@@ -180,15 +180,15 @@ Store validation limits the table name to 255 characters, the order to 100 colum
 
 ---
 
-## Vue Composable: useColumnPersistence
+## Frontend Hook: useColumnPersistence
 
-`useColumnPersistence` is exported by `@zonvoir/inertia-table-vue` for interacting with the column persistence API.
+`useColumnPersistence` is exported by `@zonvoir/inertia-table-vue`, `@zonvoir/inertia-table-react`, and `@zonvoir/inertia-table-svelte` for interacting with the column persistence API.
 
 ### Options: `UseColumnPersistenceOptions`
 
 ```ts
 export interface UseColumnPersistenceOptions {
-  table?: TableDefinition | TableResource;
+  table?: TableDefinition | TableResource | (() => TableDefinition | TableResource);
   tableName?: string;
   endpoint?: string;
   resetEndpoint?: string;
@@ -198,7 +198,7 @@ export interface UseColumnPersistenceOptions {
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
-| `table` | `TableDefinition \| TableResource` | `undefined` | Table payload containing its name and optional metadata endpoints |
+| `table` | `TableDefinition \| TableResource` (or getter in Svelte/Vue) | `undefined` | Table payload containing its name and optional metadata endpoints |
 | `tableName` | `string` | `''` | Explicit table name override |
 | `endpoint` | `string` | `'/zonvoir-table/preferences'` | Endpoint for storing column preferences |
 | `resetEndpoint` | `string` | `'/zonvoir-table/preferences'` | Endpoint for deleting stored preferences |
@@ -208,7 +208,7 @@ export interface UseColumnPersistenceOptions {
 
 ```ts
 export interface UseColumnPersistenceReturn {
-  isSaving: Ref<boolean>;
+  isSaving: boolean | Ref<boolean>;
   persistColumnOrder: (columns: Array<string | TableColumn>) => Promise<boolean>;
   resetColumnOrder: () => Promise<boolean>;
 }
@@ -216,28 +216,28 @@ export interface UseColumnPersistenceReturn {
 
 | Property | Type | Description |
 | --- | --- | --- |
-| `isSaving` | `Ref<boolean>` | Reactive ref indicating whether an HTTP save or reset request is currently executing. Built-in components do not render this state. |
+| `isSaving` | `Ref<boolean>` (Vue) / `boolean` (React, Svelte) | Indicates whether an HTTP save or reset request is currently executing. |
 | `persistColumnOrder` | `(columns) => Promise<boolean>` | Debounced function to persist a new column ordering array to the server |
 | `resetColumnOrder` | `() => Promise<boolean>` | Deletes the stored preference for this table and resolves `true` on success |
 
-The composable sends JSON with same-origin credentials. When Laravel's `XSRF-TOKEN` cookie is available, it is decoded and forwarded through the `X-XSRF-TOKEN` header. Both methods return `false` for a missing table identifier, a network error, or a non-successful response.
+The helper sends JSON with same-origin credentials. When Laravel's `XSRF-TOKEN` cookie is available, it is decoded and forwarded through the `X-XSRF-TOKEN` header. Both methods return `false` for a missing table identifier, a network error, or a non-successful response.
 
 ---
 
-## Vue Components
+## Frontend Components
 
-Column reordering and persistence components are included directly in `@zonvoir/inertia-table-vue`. When a table definition has reordering enabled (`reorderable: true` from `HasColumnPersistence` or `HasProFeatures`), standard table components automatically activate drag-and-drop and persistence:
+Column reordering and persistence components are included directly in `@zonvoir/inertia-table-vue`, `@zonvoir/inertia-table-react`, and `@zonvoir/inertia-table-svelte`. When a table definition has reordering enabled (`reorderable: true` from `HasColumnPersistence` or `HasProFeatures`), standard table components automatically activate drag-and-drop and persistence:
 
 ### `TableHeader`
 
 Supports interactive HTML5 drag-and-drop column reordering across header cells:
 
 - **Props**: `columns`, `allColumns`, `sorting`, `sticky`, `stickyOffsets`, `stickySides`, `isColumnSticky`, `reorderable`, `tableApi`, `table`
-- **Emits**: `sort`, `stick`, `hide`, `reorder`
+- **Events / Callbacks**: `sort` / `onSort`, `stick` / `onStick`, `hide` / `onHide`, `reorder` / `onReorder`
 
 ### `ToggleColumnsDropdown`
 
 Supports vertical 6-dot reordering handles and one-click reset to default order:
 
 - **Props**: `columns`, `allColumns`, `isColumnVisible`, `reorderable`, `tableApi`, `table`
-- **Emits**: `toggle`, `reorder`
+- **Events / Callbacks**: `toggle` / `onToggle`, `reorder` / `onReorder`

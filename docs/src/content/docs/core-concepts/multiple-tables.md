@@ -29,6 +29,8 @@ return inertia('Dashboard', [
 
 Pass each table payload to its own `ZonvoirTable` component:
 
+<div class="zv-lang-panel" data-zv-lang="vue">
+
 ```vue
 <script setup lang="ts">
 import { ZonvoirTable, type TableResource } from '@zonvoir/inertia-table-vue';
@@ -45,6 +47,45 @@ defineProps<{
   <ZonvoirTable :table="jobs" />
 </template>
 ```
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="react">
+
+```tsx
+import { ZonvoirTable, type TableResource } from '@zonvoir/inertia-table-react';
+
+interface DashboardProps {
+  users: TableResource;
+  jobs: TableResource;
+}
+
+export default function Dashboard({ users, jobs }: DashboardProps) {
+  return (
+    <>
+      <ZonvoirTable table={users} />
+      <ZonvoirTable table={jobs} />
+    </>
+  );
+}
+```
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="svelte">
+
+```svelte
+<script lang="ts">
+  import { ZonvoirTable, type TableResource } from '@zonvoir/inertia-table-svelte';
+
+  let { users, jobs }: { users: TableResource; jobs: TableResource } = $props();
+</script>
+
+<ZonvoirTable table={users} />
+<ZonvoirTable table={jobs} />
+```
+
+</div>
 
 ## Isolated state
 

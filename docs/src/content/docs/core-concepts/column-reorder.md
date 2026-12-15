@@ -223,11 +223,11 @@ The endpoint metadata is included when the corresponding named routes are regist
 
 ### Frontend Interactivity
 
-Column reordering and persistence interactivity are built directly into `@zonvoir/inertia-table-vue`:
+Column reordering and persistence interactivity are built directly into `@zonvoir/inertia-table-vue`, `@zonvoir/inertia-table-react`, and `@zonvoir/inertia-table-svelte`:
 1. **Header Drag-and-Drop**: `TableHeader` activates HTML5 drag-and-drop events on header cells. As a user drags a header, drop indicators appear on the left or right of target columns (`border-l-4` / `border-r-4`).
 2. **Dropdown Reorder Handles**: `ToggleColumnsDropdown` activates vertical drag-and-drop on column rows with visual insertion lines (`border-t-2` / `border-b-2`).
 3. **Instant Optimistic Updates**: Reordering triggers `tableApi.reorderColumns(updatedKeys)` to immediately refresh the table UI without waiting for network latency.
-4. **Automatic Persistence**: Simultaneously, the `useColumnPersistence` composable sends an asynchronous `POST` request to the configured preference endpoint (debounced by 300ms) with the updated order array.
+4. **Automatic Persistence**: Simultaneously, the `useColumnPersistence` hook/composable sends an asynchronous `POST` request to the configured preference endpoint (debounced by 300ms) with the updated order array.
 
 ---
 
@@ -244,12 +244,13 @@ This sends an authenticated `DELETE` request to `/zonvoir-table/preferences` wit
 
 ## Custom Frontend Integration
 
-If you are building custom table header or column toggle components, you can leverage the `useColumnPersistence` composable directly:
+If you are building custom table header or column toggle components, you can leverage the `useColumnPersistence` helper directly:
+
+<div class="zv-lang-panel" data-zv-lang="vue">
 
 ```vue
 <script setup lang="ts">
-import { useColumnPersistence } from '@zonvoir/inertia-table-vue';
-import type { TableDefinition } from '@zonvoir/inertia-table-vue';
+import { useColumnPersistence, type TableDefinition } from '@zonvoir/inertia-table-vue';
 
 const props = defineProps<{
   table: TableDefinition;
@@ -278,6 +279,74 @@ const onResetClicked = async () => {
 </script>
 ```
 
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="react">
+
+```tsx
+import { useColumnPersistence, type TableDefinition } from '@zonvoir/inertia-table-react';
+
+export function CustomColumnControls({ table }: { table: TableDefinition }) {
+  const { persistColumnOrder, resetColumnOrder, isSaving } = useColumnPersistence({
+    table,
+    debounceMs: 500,
+  });
+
+  const onColumnsReordered = async (newOrder: string[]) => {
+    const success = await persistColumnOrder(newOrder);
+    if (!success) {
+      // Show an error or retry from your custom UI.
+    }
+  };
+
+  const onResetClicked = async () => {
+    const success = await resetColumnOrder();
+    if (success) {
+      // Reload or revisit the table to receive its PHP-defined order.
+    }
+  };
+
+  return (
+    <button type="button" disabled={isSaving} onClick={onResetClicked}>
+      Reset order
+    </button>
+  );
+}
+```
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="svelte">
+
+```svelte
+<script lang="ts">
+  import { useColumnPersistence, type TableDefinition } from '@zonvoir/inertia-table-svelte';
+
+  let { table }: { table: TableDefinition } = $props();
+
+  const { persistColumnOrder, resetColumnOrder, isSaving } = useColumnPersistence({
+    table: () => table,
+    debounceMs: 500,
+  });
+
+  const onColumnsReordered = async (newOrder: string[]) => {
+    const success = await persistColumnOrder(newOrder);
+    if (!success) {
+      // Show an error or retry from your custom UI.
+    }
+  };
+
+  const onResetClicked = async () => {
+    const success = await resetColumnOrder();
+    if (success) {
+      // Reload or revisit the table to receive its PHP-defined order.
+    }
+  };
+</script>
+```
+
+</div>
+
 ---
 
 ## API Endpoints & Security
@@ -296,7 +365,7 @@ The Pro package automatically registers two secure endpoints under the `/zonvoir
 - The store payload requires a `table` string (maximum 255 characters) and a `columns` array (maximum 100 string keys, each no longer than 255 characters). Optional `settings` accepts up to 50 entries.
 - Reset requests require the same `table` identifier in the JSON body.
 - Queries are strictly scoped to the authenticated user's morph identifier (`auth()->user()`). Users cannot view or modify preferences belonging to other accounts.
-- The Vue composable sends same-origin credentials and forwards Laravel's `XSRF-TOKEN` cookie as the `X-XSRF-TOKEN` header when present.
+- The adapter sends same-origin credentials and forwards Laravel's `XSRF-TOKEN` cookie as the `X-XSRF-TOKEN` header when present.
 
 :::note
 An authenticated user is required for database persistence. Without one, the preference endpoints return `401`, even if client-side drag-and-drop is visible.

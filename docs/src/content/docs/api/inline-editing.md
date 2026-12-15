@@ -1,6 +1,6 @@
 ---
 title: Inline Editing API Reference
-description: PHP and Vue API reference for editable Zonvoir Table columns, editor payloads, update requests, validation errors, and table and Kanban integration.
+description: PHP and frontend API reference for editable Zonvoir Table columns, editor payloads, update requests, validation errors, and table and Kanban integration.
 ---
 
 :::tip[Zonvoir Table Pro Feature]
@@ -153,17 +153,19 @@ Return validation failures in the Inertia error bag under `value`:
 
 Both a string and an array of strings are accepted by the adapter. The first available message is emitted through `edit-error`. If no `value` message is present, the adapter emits `Unable to update this value.`
 
-## Vue events
+## Frontend events & callbacks
 
 ### `Table` / `ZonvoirTable`
 
-| Event | Payload | Description |
-| --- | --- | --- |
-| `edit-error` | `string` | Validation or update failure message from either table or Kanban editing. |
-| `cell-click` | `CellClickPayload` | Interaction forwarded by a non-persisted or event-based table editor. |
-| `card-column-click` | `KanbanCardColumnClickPayload` | Interaction forwarded by a non-persisted or event-based Kanban field. |
-| `cell-updated` | `CellUpdatedPayload` | Successful JSON table edit when `autoVisit` is disabled. |
-| `card-column-updated` | `CardColumnUpdatedPayload` | Successful JSON Kanban edit when `autoVisit` is disabled. |
+| Vue Event | React / Svelte Prop | Payload | Description |
+| --- | --- | --- | --- |
+| `edit-error` | `onEditError` | `string` | Validation or update failure message from either table or Kanban editing. |
+| `cell-click` | `onCellClick` | `CellClickPayload` | Interaction forwarded by a non-persisted or event-based table editor. |
+| `card-column-click` | `onCardColumnClick` | `KanbanCardColumnClickPayload` | Interaction forwarded by a non-persisted or event-based Kanban field. |
+| `cell-updated` | `onCellUpdated` | `CellUpdatedPayload` | Successful JSON table edit when `autoVisit` is disabled. |
+| `card-column-updated` | `onCardColumnUpdated` | `CardColumnUpdatedPayload` | Successful JSON Kanban edit when `autoVisit` is disabled. |
+
+<div class="zv-lang-panel" data-zv-lang="vue">
 
 ```vue
 <ZonvoirTable
@@ -171,6 +173,30 @@ Both a string and an array of strings are accepted by the adapter. The first ava
   @edit-error="message => toast.error(message)"
 />
 ```
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="react">
+
+```tsx
+<ZonvoirTable
+  table={table}
+  onEditError={(message) => toast.error(message)}
+/>
+```
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="svelte">
+
+```svelte
+<ZonvoirTable
+  table={table}
+  onEditError={(message) => toast.error(message)}
+/>
+```
+
+</div>
 
 Persisted successful edits use refreshed Inertia props by default. With `autoVisit="false"`, applications should handle the update event and reconcile any server-computed fields returned by their own refresh flow.
 

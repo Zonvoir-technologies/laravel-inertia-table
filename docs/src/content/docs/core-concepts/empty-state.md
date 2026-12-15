@@ -207,5 +207,5 @@ All options can be passed to `TableEmptyState::make()` or configured using their
 
 - [Icons](/core-concepts/icons/) — Supported icon syntax, Heroicons, and Lucide collections.
 - [Row Actions](/core-concepts/row-actions/) — Action buttons, URLs, and confirmation dialogs.
-- [Vue Slots](/advanced/slots/) — Overriding empty state markup using the `#empty` slot.
+- [Slots & Custom Markup](/advanced/slots/) — Overriding empty state markup (`emptyState` slot / `renderEmptyState`).
 - [Configuration API](/api/configuration/#tableemptystate) — `TableEmptyState` class signature.

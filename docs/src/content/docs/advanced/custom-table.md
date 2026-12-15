@@ -1,15 +1,17 @@
 ---
 title: Build a Custom Table Component
-description: Build a bespoke Vue table from a Zonvoir Table resource with useTable and useActions.
+description: Build a bespoke Vue, React, or Svelte table from a Zonvoir Table resource with useTable and useActions.
 ---
 
-Build a custom table component when you need complete control of the markup and interaction design. Instead of rendering ZonvoirTable, pass the Laravel table resource to your own component and use the exported composables to read its normalized rows, columns, pagination, sorting, and actions.
+Build a custom table component when you need complete control of the markup and interaction design. Instead of rendering `ZonvoirTable`, pass the Laravel table resource to your own component and use the exported hooks/composables to read its normalized rows, columns, pagination, sorting, and actions.
 
 The Laravel payload remains the source of truth. The custom component is responsible for rendering it and for performing navigation when the user changes search, sort, pagination, or column settings.
 
 ## Create the component
 
-The component accepts the same resource that you would otherwise pass to ZonvoirTable.
+The component accepts the same resource that you would otherwise pass to `ZonvoirTable`.
+
+<div class="zv-lang-panel" data-zv-lang="vue">
 
 ~~~ts
 import { useActions, useTable, type TableResource, type TableRow } from '@zonvoir/inertia-table-vue';
@@ -19,11 +21,11 @@ const tableApi = useTable(() => props.table);
 const actionsApi = useActions(() => props.table);
 ~~~
 
-useTable normalizes the Laravel resource and keeps local table state.
+`useTable` normalizes the Laravel resource and keeps local table state.
 
 ### Render the resource
 
-Render visibleColumns and rows in your component template.
+Render `visibleColumns` and `rows` in your component template.
 
 ~~~vue
 <table>
@@ -35,6 +37,75 @@ Render visibleColumns and rows in your component template.
   </tbody>
 </table>
 ~~~
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="react">
+
+~~~tsx
+import { useActions, useTable, type TableResource, type TableRow } from '@zonvoir/inertia-table-react';
+
+export function CustomUsersTable({ table }: { table: TableResource<TableRow> }) {
+  const tableApi = useTable(table);
+  const actionsApi = useActions(table);
+
+  return (
+    <table>
+      <thead>
+        <tr>
+          {tableApi.visibleColumns.map((column) => (
+            <th key={column.attribute}>{column.label}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {tableApi.rows.map((row) => (
+          <tr key={String(row._primary_key ?? row.id)}>
+            {tableApi.visibleColumns.map((column) => (
+              <td key={column.attribute}>{String(row[column.attribute] ?? '')}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+~~~
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="svelte">
+
+~~~svelte
+<script lang="ts">
+  import { useActions, useTable, type TableResource, type TableRow } from '@zonvoir/inertia-table-svelte';
+
+  let { table }: { table: TableResource<TableRow> } = $props();
+  const tableApi = useTable(() => table);
+  const actionsApi = useActions(() => table);
+</script>
+
+<table>
+  <thead>
+    <tr>
+      {#each tableApi.visibleColumns as column (column.attribute)}
+        <th>{column.label}</th>
+      {/each}
+    </tr>
+  </thead>
+  <tbody>
+    {#each tableApi.rows as row (row._primary_key ?? row.id)}
+      <tr>
+        {#each tableApi.visibleColumns as column (column.attribute)}
+          <td>{row[column.attribute]}</td>
+        {/each}
+      </tr>
+    {/each}
+  </tbody>
+</table>
+~~~
+
+</div>
 
 Use tableApi.columns when all columns are needed, visibleColumns for the rendered table, and hideableColumns for a column selector.
 
@@ -63,6 +134,8 @@ Call tableApi.setSearch, setSort, setPerPage, toggleColumnVisibility, and toggle
 
 useActions handles action execution and optional row selection. Render actions from the resource and call performAction when a user chooses one.
 
+<div class="zv-lang-panel" data-zv-lang="vue">
+
 ~~~vue
 <button
   v-for='action in props.table.actions'
@@ -74,6 +147,41 @@ useActions handles action execution and optional row selection. Render actions f
   {{ action.label }}
 </button>
 ~~~
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="react">
+
+~~~tsx
+{table.actions?.map((action) => (
+  <button
+    key={action.key}
+    type="button"
+    disabled={action.disabled || actionsApi.isPerformingAction}
+    onClick={() => actionsApi.performAction(action)}
+  >
+    {action.label}
+  </button>
+))}
+~~~
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="svelte">
+
+~~~svelte
+{#each table.actions ?? [] as action (action.key)}
+  <button
+    type="button"
+    disabled={action.disabled || actionsApi.isPerformingAction}
+    onclick={() => actionsApi.performAction(action)}
+  >
+    {action.label}
+  </button>
+{/each}
+~~~
+
+</div>
 
 For selectable rows, call actionsApi.toggleItem(row._primary_key) and actionsApi.toggleItem('*') for all selectable rows on the current page. useActions handles URL actions, action endpoints, loading state, and custom action callbacks.
 

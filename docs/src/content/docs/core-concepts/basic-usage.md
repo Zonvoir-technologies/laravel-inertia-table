@@ -1,6 +1,6 @@
 ---
 title: Basic Usage & Table Rendering
-description: Define a backend table class in Laravel, pass it from an Inertia controller, and render it with the Vue 3 adapter.
+description: Define a backend table class in Laravel, pass it from an Inertia controller, and render it with the Vue, React, or Svelte adapter.
 ---
 
 A Zonvoir Table starts with a PHP table class that defines your resource, columns, and table behavior. You can either write this class manually or scaffold it using the [Artisan table generator](/core-concepts/generate-tables/).
@@ -73,7 +73,9 @@ Zonvoir Table automatically builds the normalized [table payload](/api/payload/)
 
 ## Render the table
 
-On your Vue page, import the `ZonvoirTable` component and pass the table payload using the `table` prop:
+Import the `ZonvoirTable` component and pass the table payload using the `table` prop:
+
+<div class="zv-lang-panel" data-zv-lang="vue">
 
 ```vue
 <script setup lang="ts">
@@ -88,6 +90,34 @@ defineProps<{
   <ZonvoirTable :table="users" />
 </template>
 ```
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="react">
+
+```tsx
+import { ZonvoirTable, type TableResource } from '@zonvoir/inertia-table-react';
+
+export default function UsersIndex({ users }: { users: TableResource }) {
+  return <ZonvoirTable table={users} />;
+}
+```
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="svelte">
+
+```svelte
+<script lang="ts">
+  import { ZonvoirTable, type TableResource } from '@zonvoir/inertia-table-svelte';
+
+  let { users }: { users: TableResource } = $props();
+</script>
+
+<ZonvoirTable table={users} />
+```
+
+</div>
 
 That is enough to render a fully interactive data table with query synchronization.
 
@@ -130,4 +160,4 @@ With your basic table running, explore these focused guides to add more capabili
 - **[Excel Exports](/core-concepts/exports/)**: Add filtered and selected-row spreadsheet downloads.
 - **[Empty States](/core-concepts/empty-state/)**: Display friendly messages when zero records match.
 - **[Multiple Tables](/core-concepts/multiple-tables/)**: Render multiple isolated tables on a single page.
-- **[Vue Slots](/advanced/slots/) & [Styling](/advanced/styling/)**: Customize the visual appearance and layout.
+- **[Slots & Render Customization](/advanced/slots/) & [Styling](/advanced/styling/)**: Customize the visual appearance and layout.

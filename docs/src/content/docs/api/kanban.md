@@ -1,6 +1,6 @@
 ---
 title: Kanban API Reference
-description: Complete PHP and Vue API reference for Zonvoir Table Kanban board, including Kanban builder, KanbanColumn, HasKanban trait, and Vue components.
+description: Complete PHP and frontend API reference for Zonvoir Table Kanban board, including Kanban builder, KanbanColumn, HasKanban trait, and adapter components.
 ---
 
 :::tip[Zonvoir Table Pro Feature]
@@ -129,7 +129,7 @@ This API reference covers the commercial **Zonvoir Table Pro** package.
     <div class="api-method-body">
       <p><strong>Signature</strong></p>
       <pre><code>public function columnMetric(string $attribute, string $aggregate = 'sum'): static</code></pre>
-      <p>Replace the default per-lane card count with a backend aggregate. Supported aggregates are <code>sum</code>, <code>average</code>, <code>min</code>, and <code>max</code>. The resulting value is exposed to Vue as <code>column.metric</code>.</p>
+      <p>Replace the default per-lane card count with a backend aggregate. Supported aggregates are <code>sum</code>, <code>average</code>, <code>min</code>, and <code>max</code>. The resulting value is exposed to the frontend adapter as <code>column.metric</code>.</p>
     </div>
   </details>
 
@@ -187,9 +187,11 @@ This API reference covers the commercial **Zonvoir Table Pro** package.
 
 ---
 
-## Vue Components & Props
+## Frontend Components & Props
 
-### `KanbanBoard.vue`
+Exported by `@zonvoir/inertia-table-vue`, `@zonvoir/inertia-table-react`, and `@zonvoir/inertia-table-svelte` (`KanbanBoard`, `KanbanCard`, `KanbanColumn`, `KanbanViewSwitcher`, `KanbanCardList`, `KanbanEmptyState`, and `useKanban`).
+
+### `KanbanBoard`
 
 The top-level container for all swimlane columns and card drag-and-drop operations.
 
@@ -199,7 +201,7 @@ The top-level container for all swimlane columns and card drag-and-drop operatio
 | `table` | `TableDefinition` | `undefined` | The parent table definition containing column types and actions. |
 | `autoVisit` | `boolean` | `true` | Whether card movements trigger automated Inertia state reload. |
 
-### `KanbanCard.vue`
+### `KanbanCard`
 
 Individual card component with rich column rendering and unified actions.
 
