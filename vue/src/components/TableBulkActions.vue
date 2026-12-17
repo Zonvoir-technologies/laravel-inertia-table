@@ -9,6 +9,7 @@ import CommonButton from './Common/CommonButton.vue';
 import TableActionConfirmDialog from './TableActionConfirmDialog.vue';
 import CommonDropdown from './Common/CommonDropdown.vue';
 import { useTableConfiguration } from '../config/tableConfig';
+import { openExternalUrl, safeNavigationUrl, sameOriginUrl } from '../helpers/safeUrl';
 
 type ActionExecutionPayload = { action: TableAction; response?: TableMetaValue };
 type SelectionMode = 'page' | 'all';
@@ -47,6 +48,7 @@ const tableConfig = useTableConfiguration();
 const visibleActions: ComputedRef<TableAction[]> = computed((): TableAction[] => props.actions.filter((action: TableAction): boolean => !action.hidden));
 
 const actionText = (action: TableAction): string => action.label || action.tooltip || action.key;
+const actionUrl = (action: TableAction): string | null => safeNavigationUrl(action.url?.url);
 const isDisabled = (action: TableAction): boolean => Boolean(action.disabled) || props.selectedKeys.length === 0 || loadingAction.value === action.key;
 
 const keyForRow = (): TableRowKey | null => {
@@ -63,13 +65,15 @@ const keyForRow = (): TableRowKey | null => {
 
 const performAction = (action: TableAction): void => {
   if (action.url?.url) {
+    const url = actionUrl(action);
+    if (!url) return;
     if (action.url.target) {
-      window.open(action.url.url, action.url.target);
+      openExternalUrl(url, action.url.target);
       emit('executed', { action });
       return;
     }
 
-    visitUrl(action.url.url, {
+    visitUrl(url, {
       method: action.url.method ?? 'get',
       preserveScroll: action.url.preserveScroll ?? false,
       preserveState: action.url.preserveState ?? false
@@ -98,8 +102,11 @@ const performAction = (action: TableAction): void => {
 
   const keys: TableRowKey[] = props.row ? [keyForRow()].filter((key): key is TableRowKey => key !== null) : props.selectedKeys;
 
+  const endpoint = sameOriginUrl(action.endpoint);
+  if (!endpoint) return;
+
   loadingAction.value = action.key;
-  router.visit(action.endpoint, {
+  router.visit(endpoint, {
     method: 'post',
     data: {
       table: props.table.meta.table,
@@ -156,7 +163,7 @@ const execute = (action: TableAction, event: MouseEvent): void => {
         :type="action.url?.url ? undefined : 'button'"
         size="sm"
         role="menuitem"
-        :href="action.url?.url ?? undefined"
+        :href="actionUrl(action) ?? undefined"
         :target="action.url?.target ?? undefined"
         :rel="action.url?.target === '_blank' ? 'noopener noreferrer' : undefined"
         :download="action.url?.download ? '' : undefined"

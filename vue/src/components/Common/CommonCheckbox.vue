@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, type ComputedRef } from 'vue';
-import { useTableConfiguration } from '../../config/tableConfig';
+import { useTableConfiguration, useTableDarkMode } from '../../config/tableConfig';
 interface CheckboxProps {
   modelValue: boolean;
   disabled?: boolean;
@@ -9,6 +9,7 @@ interface CheckboxProps {
 
 const props = defineProps<CheckboxProps>();
 const tableConfig = useTableConfiguration();
+const { isDark } = useTableDarkMode(tableConfig);
 
 const emit = defineEmits<{
   'update:modelValue': [value: boolean];
@@ -21,7 +22,7 @@ const emitChecked = (event: Event): void => {
 const checkboxClasses: ComputedRef<string> = computed((): string => {
   const light = props.modelValue ? 'border-[var(--zt-primary,#0f172a)] bg-[var(--zt-primary,#0f172a)]' : 'border-slate-300 bg-white';
   const dark = props.modelValue ? 'dark:border-[var(--zt-primary,#f8fafc)] dark:bg-[var(--zt-primary,#f8fafc)]' : 'dark:border-slate-600 dark:bg-slate-950';
-  return tableConfig.value.darkMode.enabled ? `${light} ${dark}` : light;
+  return isDark.value ? `${light} ${dark}` : light;
 });
 </script>
 
@@ -45,7 +46,7 @@ const checkboxClasses: ComputedRef<string> = computed((): string => {
     >
       <svg
         v-if="props.modelValue"
-        :class="['absolute h-3 w-3 text-[var(--zt-primary-foreground,#ffffff)]', tableConfig.darkMode.enabled ? 'dark:text-[var(--zt-primary-foreground,#020617)]' : '']"
+        :class="['absolute h-3 w-3 text-[var(--zt-primary-foreground,#ffffff)]', isDark ? 'dark:text-[var(--zt-primary-foreground,#020617)]' : '']"
         viewBox="0 0 12 12"
         fill="none"
         aria-hidden="true"

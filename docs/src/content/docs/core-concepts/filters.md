@@ -69,20 +69,16 @@ Use the filter type that matches the underlying value. Each type supplies an app
 
 ## Enabling Filters in Table Classes
 
-:::tip[Single Vue Package]
-All filter components (`TableFilterButton`, `TableFilterDrawer`, `TableFilterHeader`, `TableFilterPanel`, and typed filter inputs) are built directly into `@zonvoir/inertia-table-vue`. You do not need to install any separate Pro package on the frontend!
-:::
-
 To activate filters on your table, use one of the two Pro traits:
 
 | Trait | Best For | What it Includes |
 | --- | --- | --- |
 | `HasFilters` | Tables needing **only filters** | Standalone filter engine, URL query persistence, filter drawer/header layouts |
-| `HasProFeatures` | Tables needing **all Pro capabilities** | Includes `HasFilters` + `HasColumnPersistence` (filters + column reordering & database persistence) |
+| `HasProFeatures` | Tables needing **all Pro capabilities** | Includes `HasFilters` + `HasColumnPersistence` + `HasKanban` |
 
 :::tip[Trait Flexibility]
 - If you only want filters on a table, use `use HasFilters;`.
-- If you want all Pro features (filters, column drag-and-drop, and preference persistence), use `use HasProFeatures;`.
+- If you want all Pro features (filters, column drag-and-drop, preference persistence, and Kanban), use `use HasProFeatures;`.
 - You can also combine `use HasFilters;` and `use HasColumnPersistence;` directly on the same table without any trait collisions.
 :::
 

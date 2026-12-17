@@ -1,6 +1,7 @@
 <script setup lang="ts" generic="T extends TableRow">
-import type { TableCellValue, TableColumn, TableDefinition, TableRow, TableRowKey } from '../types/table';
+import type { CellUpdatedPayload, TableCellValue, TableColumn, TableDefinition, TableRow, TableRowKey } from '../types/table';
 import CellValue from './CellValue.vue';
+import EditableValue from './EditableValue.vue';
 import TableCell from './TableCell.vue';
 import TableRowComponent from './TableRow.vue';
 import { useTableConfiguration } from '../config/tableConfig';
@@ -17,6 +18,7 @@ export type TableBodyProps<T extends TableRow> = {
 }
 
 export type CellClickPayload<T extends TableRow> = {
+  name?: string;
   row: T;
   column: TableColumn;
   value: TableCellValue;
@@ -36,6 +38,8 @@ const tableConfig = useTableConfiguration();
 const emit = defineEmits<{
   rowClick: [row: T, column: TableColumn | null, event: MouseEvent];
   cellClick: [payload: CellClickPayload<T>];
+  cellUpdated: [payload: CellUpdatedPayload<T>];
+  editError: [message: string];
 }>();
 
 const columnFromEvent = (event: MouseEvent): TableColumn | null => {
@@ -64,7 +68,11 @@ const emitRowClick = (payload: { row: T; event: MouseEvent }): void => {
   emit('rowClick', payload.row, columnFromEvent(payload.event), payload.event);
 };
 const cellValueFor = (row: T, column: TableColumn, rowIndex: number): TableCellValue =>
-  (column.type === 'serial-number' ? props.rowNumberStart + rowIndex : row[column.attribute]) as TableCellValue;
+  (column.type === 'serial-number' ? props.rowNumberStart + rowIndex : row[column.attribute || column.key || column.name || '']) as TableCellValue;
+
+const columnAttr = (column: TableColumn): string => column.attribute || column.key || column.name || '';
+const hasEditor = (row: T, column: TableColumn): boolean =>
+  Boolean(column.editor || row._column_editing?.[columnAttr(column)]);
 </script>
 
 <template>
@@ -103,7 +111,27 @@ const cellValueFor = (row: T, column: TableColumn, rowIndex: number): TableCellV
             :row-index="rowIndex"
             :value="cellValueFor(row, column, rowIndex)"
           >
+            <EditableValue
+              v-if="hasEditor(row, column)"
+              :column="column"
+              :row="row"
+              :table-class="typeof table?.meta?.table === 'string' ? table.meta.table : null"
+              :table-name="table?.name"
+              :auto-visit="autoVisit"
+              @interaction="(event) => emitCellClick({ name: row._column_editing?.[columnAttr(column)]?.emit ?? column.editor?.emit ?? 'cell-click', row, column, value: cellValueFor(row, column, rowIndex), event: event as MouseEvent })"
+              @updated="(payload) => emit('cellUpdated', { row, column, ...payload })"
+              @error="(message) => emit('editError', message)"
+              v-slot="{ row: editedRow }"
+            >
+              <CellValue
+                :column="column"
+                :row="editedRow"
+                :row-index="rowIndex"
+                :row-number-start="rowNumberStart"
+              />
+            </EditableValue>
             <CellValue
+              v-else
               :column="column"
               :row="row"
               :row-index="rowIndex"

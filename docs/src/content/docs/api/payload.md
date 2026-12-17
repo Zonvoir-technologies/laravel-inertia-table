@@ -109,3 +109,22 @@ When actions exist, `meta.table` and `meta.actionEndpoint` are included so the a
 Every serialized row includes `_primary_key`, `_column_urls`, `_column_images`, `_selectable`, and `_actions`. A row URL, when configured, is exposed as `_url`.
 
 Normalized columns use `attribute` as their key and `header` as their label.
+
+## Pro payload extensions
+
+:::tip[Zonvoir Table Pro Feature]
+The fields below are added or activated by the optional paid backend package. The same Vue adapter normalizes both core and Pro payloads.
+:::
+
+| Field | Purpose |
+| --- | --- |
+| `hasFilters`, `filters`, `filterLayout` | Enables typed filters and chooses the drawer or header presentation. |
+| `state.filters` | Contains the active filter clauses and values. |
+| `reorderable` | Enables persisted column reordering controls. |
+| `views` | Declares available, active, and default table/Kanban views. |
+| `kanban` | Contains Kanban capabilities, endpoints, independently paginated columns, and cards. |
+| `columns[].editor` | Describes an inline editor for a supported column. |
+| `results.data[]._edit_key` | Identifies the record submitted by inline editing. |
+| `results.data[]._column_editing` | Contains row-specific editor state and authorization metadata. |
+
+Kanban cards can likewise include `_edit_key` and `_column_editing` when card fields are editable. See [Filters API](/api/filters/), [Inline Editing API](/api/inline-editing/), and [Kanban API](/api/kanban/) for their nested payload shapes.

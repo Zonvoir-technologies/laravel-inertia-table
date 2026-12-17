@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch, type ComputedRef } from 'vue';
+import { ref, computed, watch, useSlots, type ComponentPublicInstance, type ComputedRef } from 'vue';
 import { useFloatingPopover } from '../../composables/useFloatingPopover';
 import { useTableConfiguration, useTableDarkMode } from '../../config/tableConfig';
 
@@ -30,6 +30,7 @@ export type CommonDatepickerProps = {
   name?: string;
   id?: string;
   teleport?: boolean;
+  scrollLockSelector?: string;
 };
 
 const props = withDefaults(
@@ -52,6 +53,7 @@ const props = withDefaults(
     name: undefined,
     id: undefined,
     teleport: true,
+    scrollLockSelector: undefined,
   },
 );
 
@@ -65,7 +67,13 @@ const isOpen = ref(false);
 const containerRef = ref<HTMLElement | null>(null);
 const triggerRef = ref<HTMLElement | null>(null);
 const popoverRef = ref<HTMLElement | null>(null);
-const nativeInputRef = ref<HTMLInputElement | null>(null);
+const slots = useSlots();
+
+const setCustomTriggerRef = (element: Element | ComponentPublicInstance | null): void => {
+  if (slots.trigger && element instanceof HTMLElement) {
+    triggerRef.value = element;
+  }
+};
 
 const tableConfig = useTableConfiguration();
 const { isDark: tableIsDark, darkClass } = useTableDarkMode(tableConfig);
@@ -73,7 +81,6 @@ const { isDark: tableIsDark, darkClass } = useTableDarkMode(tableConfig);
 const {
   windowWidth,
   floatingStyle,
-  isDark,
 } = useFloatingPopover({
   triggerRef,
   popoverRef,
@@ -81,13 +88,16 @@ const {
   isOpen,
   defaultWidth: 280,
   defaultHeight: 330,
+  scrollLockSelector: props.scrollLockSelector,
   onClose: () => {
     isOpen.value = false;
   },
 });
 
-const isEffectiveDark: ComputedRef<boolean> = computed((): boolean => Boolean(tableIsDark.value || isDark.value));
+const isEffectiveDark: ComputedRef<boolean> = computed((): boolean => tableIsDark.value);
 const effectiveDarkClass: ComputedRef<string> = computed((): string => darkClass.value || 'dark');
+const themeClasses = (classes: string): string =>
+  isEffectiveDark.value ? classes : classes.replace(/(?:^|\s)dark:[^\s]+/g, ' ').replace(/\s+/g, ' ').trim();
 
 // Active viewing date for calendar navigation
 const now = new Date();
@@ -118,8 +128,8 @@ const orderedWeekdayLetters = computed(() => {
 
 // Year options for dropdown: from minDate/1970 to maxDate/2100
 const yearOptions = computed(() => {
-  let startYear = 1970;
-  let endYear = 2050;
+  let startYear = 1900;
+  let endYear = 2100;
   if (props.minDate) {
     const minY = parseInt(props.minDate.substring(0, 4), 10);
     if (!isNaN(minY)) startYear = Math.min(startYear, minY);
@@ -200,6 +210,8 @@ const displayLabel = computed(() => {
   return `${datePart} ${h12}:${mm} ${period}`;
 });
 
+const nativeInputRef = ref<HTMLInputElement | null>(null);
+
 // Value for hidden native input
 const nativeInputValue = computed(() => {
   if (!props.modelValue) return '';
@@ -217,6 +229,13 @@ const nativeInputValue = computed(() => {
   }
   return props.modelValue;
 });
+
+const onNativeInputChange = (event: Event) => {
+  const target = event.target as HTMLInputElement;
+  const val = target.value;
+  emit('update:modelValue', val);
+  emit('change', event);
+};
 
 // Normalized presets
 const normalizedPresets = computed<PresetItem[]>(() => {
@@ -535,14 +554,6 @@ const onTriggerKeydown = (event: KeyboardEvent) => {
   }
 };
 
-// Native input synchronization
-const onNativeInputChange = (event: Event) => {
-  const target = event.target as HTMLInputElement;
-  const val = target.value;
-  emit('update:modelValue', val);
-  emit('change', event);
-};
-
 defineExpose({
   open,
   close,
@@ -552,10 +563,12 @@ defineExpose({
 
 <template>
   <div ref="containerRef" class="zonvoir-common-datepicker relative w-full select-none">
+    <div :ref="setCustomTriggerRef" class="w-full min-w-0">
+      <slot name="trigger" :open="open" :close="close" :toggle="toggleOpen" :is-open="isOpen" :display-label="displayLabel">
     <!-- Trigger Button (styled consistently with CommonSelect) -->
     <div
       :id="id"
-      ref="triggerRef"
+          ref="triggerRef"
       role="combobox"
       tabindex="0"
       :aria-expanded="isOpen"
@@ -565,8 +578,8 @@ defineExpose({
         'w-full min-w-0 flex items-center justify-between rounded-lg border text-xs shadow-xs transition-colors cursor-pointer select-none text-left focus:outline-none',
         compact ? 'px-2.5 py-1.5' : 'px-3 py-2',
         isOpen
-          ? 'border-[var(--zt-primary,#64748b)] ring-2 ring-[var(--zt-primary,#64748b)]/20 dark:border-[var(--zt-primary,#94a3b8)] dark:ring-[var(--zt-primary,#94a3b8)]/20'
-          : 'border-slate-200 bg-white hover:border-slate-300 focus:border-[var(--zt-primary,#64748b)] focus:ring-2 focus:ring-[var(--zt-primary,#64748b)]/20 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-slate-600 dark:focus:border-[var(--zt-primary,#94a3b8)] dark:focus:ring-2 dark:focus:ring-[var(--zt-primary,#94a3b8)]/20',
+          ? themeClasses('border-[var(--zt-primary,#64748b)] ring-2 ring-[var(--zt-primary,#64748b)]/20 dark:border-[var(--zt-primary,#94a3b8)] dark:ring-[var(--zt-primary,#94a3b8)]/20')
+          : themeClasses('border-slate-200 bg-white hover:border-slate-300 focus:border-[var(--zt-primary,#64748b)] focus:ring-2 focus:ring-[var(--zt-primary,#64748b)]/20 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-slate-600 dark:focus:border-[var(--zt-primary,#94a3b8)] dark:focus:ring-2 dark:focus:ring-[var(--zt-primary,#94a3b8)]/20'),
         disabled ? 'cursor-not-allowed opacity-50 pointer-events-none' : '',
       ]"
       @click="toggleOpen"
@@ -575,7 +588,7 @@ defineExpose({
       <div class="flex items-center gap-2 truncate">
         <!-- Calendar icon -->
         <svg
-          class="h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500"
+          :class="themeClasses('h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500')"
           viewBox="0 0 20 20"
           fill="currentColor"
         >
@@ -590,8 +603,8 @@ defineExpose({
           :class="[
             'truncate font-medium',
             modelValue
-              ? 'text-slate-900 dark:text-slate-100'
-              : 'text-slate-400 dark:text-slate-500',
+              ? themeClasses('text-slate-900 dark:text-slate-100')
+              : themeClasses('text-slate-400 dark:text-slate-500'),
           ]"
         >
           {{ displayLabel }}
@@ -603,7 +616,7 @@ defineExpose({
         <button
           v-if="clearable && modelValue && !disabled"
           type="button"
-          class="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 p-0.5 rounded transition-colors"
+          :class="themeClasses('text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 p-0.5 rounded transition-colors')"
           aria-label="Clear date"
           @click.stop="clearValue"
         >
@@ -629,6 +642,8 @@ defineExpose({
         </span>
       </div>
     </div>
+      </slot>
+    </div>
 
     <!-- Calendar Popover (Matches Reference Image) -->
     <Teleport to="body" :disabled="!teleport">
@@ -644,8 +659,8 @@ defineExpose({
           v-if="isOpen"
           ref="popoverRef"
           data-floating-popover="true"
-          :data-dark-mode="isEffectiveDark ? 'enabled' : undefined"
-          :style="teleport ? floatingStyle : undefined"
+          :data-dark-mode="isEffectiveDark ? 'enabled' : 'disabled'"
+          :style="[teleport ? floatingStyle : undefined, { colorScheme: isEffectiveDark ? 'dark' : 'light' }]"
           :class="[
             'zonvoir-datepicker-popover rounded-xl border p-3 shadow-2xl focus:outline-none select-none',
             isEffectiveDark
@@ -658,16 +673,16 @@ defineExpose({
           <!-- Presets Sidebar (if presets exist) -->
           <div
             v-if="normalizedPresets.length > 0"
-            class="flex flex-row md:flex-col gap-1 pb-2 md:pb-0 md:pr-3 border-b md:border-b-0 md:border-r border-slate-100 dark:border-slate-800 shrink-0 overflow-x-auto"
+            :class="themeClasses('flex flex-row md:flex-col gap-1 pb-2 md:pb-0 md:pr-3 border-b md:border-b-0 md:border-r border-slate-100 dark:border-slate-800 shrink-0 overflow-x-auto')"
           >
-            <div class="hidden md:block px-2 py-1 text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+            <div :class="themeClasses('hidden md:block px-2 py-1 text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider')">
               Presets
             </div>
             <button
               v-for="preset in normalizedPresets"
               :key="preset.label"
               type="button"
-              class="rounded-md px-2.5 py-1.5 text-left text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white transition-colors whitespace-nowrap"
+              :class="themeClasses('rounded-md px-2.5 py-1.5 text-left text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white transition-colors whitespace-nowrap')"
               @click="selectPreset(preset)"
             >
               {{ preset.label }}
@@ -687,7 +702,7 @@ defineExpose({
                 <button
                   type="button"
                   :class="[
-                    'h-7 w-7 flex items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 transition-colors shrink-0',
+                    themeClasses('h-7 w-7 flex items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 transition-colors shrink-0'),
                     mIdx > 0 ? 'invisible pointer-events-none' : '',
                   ]"
                   aria-label="Previous month"
@@ -708,7 +723,7 @@ defineExpose({
                   <div class="relative inline-flex items-center">
                     <select
                       :value="cal.month"
-                      class="h-7 appearance-none rounded-md border border-slate-200 bg-white pl-2.5 pr-6 text-xs font-semibold text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-1 focus:ring-[var(--zt-primary,#64748b)] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700/60 dark:focus:ring-[var(--zt-primary,#94a3b8)] cursor-pointer"
+                      :class="themeClasses('h-7 appearance-none rounded-md border border-slate-200 bg-white pl-2.5 pr-6 text-xs font-semibold text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-1 focus:ring-[var(--zt-primary,#64748b)] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700/60 dark:focus:ring-[var(--zt-primary,#94a3b8)] cursor-pointer')"
                       @change="viewMonth = parseInt(($event.target as HTMLSelectElement).value, 10)"
                     >
                       <option v-for="(name, idx) in monthNames" :key="idx" :value="idx">
@@ -716,7 +731,7 @@ defineExpose({
                       </option>
                     </select>
                     <svg
-                      class="pointer-events-none absolute right-1.5 z-10 h-3.5 w-3.5 text-slate-400 dark:text-slate-500"
+                      :class="themeClasses('pointer-events-none absolute right-1.5 z-10 h-3.5 w-3.5 text-slate-400 dark:text-slate-500')"
                       viewBox="0 0 20 20"
                       fill="currentColor"
                     >
@@ -732,7 +747,7 @@ defineExpose({
                   <div class="relative inline-flex items-center">
                     <select
                       :value="cal.year"
-                      class="h-7 appearance-none rounded-md border border-slate-200 bg-white pl-2.5 pr-6 text-xs font-semibold text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-1 focus:ring-[var(--zt-primary,#64748b)] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700/60 dark:focus:ring-[var(--zt-primary,#94a3b8)] cursor-pointer"
+                      :class="themeClasses('h-7 appearance-none rounded-md border border-slate-200 bg-white pl-2.5 pr-6 text-xs font-semibold text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-1 focus:ring-[var(--zt-primary,#64748b)] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700/60 dark:focus:ring-[var(--zt-primary,#94a3b8)] cursor-pointer')"
                       @change="viewYear = parseInt(($event.target as HTMLSelectElement).value, 10)"
                     >
                       <option v-for="yr in yearOptions" :key="yr" :value="yr">
@@ -740,7 +755,7 @@ defineExpose({
                       </option>
                     </select>
                     <svg
-                      class="pointer-events-none absolute right-1.5 z-10 h-3.5 w-3.5 text-slate-400 dark:text-slate-500"
+                      :class="themeClasses('pointer-events-none absolute right-1.5 z-10 h-3.5 w-3.5 text-slate-400 dark:text-slate-500')"
                       viewBox="0 0 20 20"
                       fill="currentColor"
                     >
@@ -757,7 +772,7 @@ defineExpose({
                 <button
                   type="button"
                   :class="[
-                    'h-7 w-7 flex items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 transition-colors shrink-0',
+                    themeClasses('h-7 w-7 flex items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 transition-colors shrink-0'),
                     mIdx < displayedMonths.length - 1 ? 'invisible pointer-events-none' : '',
                   ]"
                   aria-label="Next month"
@@ -775,8 +790,7 @@ defineExpose({
 
               <!-- Weekday Headers (S M T W T F S) -->
               <div
-                class="grid text-center font-medium text-[11px] text-slate-400 dark:text-slate-500 mb-1"
-                :class="showWeekNumbers ? 'grid-cols-8' : 'grid-cols-7'"
+                :class="[themeClasses('grid text-center font-medium text-[11px] text-slate-400 dark:text-slate-500 mb-1'), showWeekNumbers ? 'grid-cols-8' : 'grid-cols-7']"
               >
                 <div v-if="showWeekNumbers" class="py-0.5">#</div>
                 <div v-for="(dayLetter, wIdx) in orderedWeekdayLetters" :key="wIdx" class="py-0.5">
@@ -795,7 +809,7 @@ defineExpose({
                   <!-- Optional Week Number Column -->
                   <div
                     v-if="showWeekNumbers"
-                    class="h-7 flex items-center justify-center text-[10px] font-mono text-slate-400 dark:text-slate-500"
+                    :class="themeClasses('h-7 flex items-center justify-center text-[10px] font-mono text-slate-400 dark:text-slate-500')"
                   >
                     {{ week.weekNumber }}
                   </div>
@@ -810,12 +824,12 @@ defineExpose({
                       'h-7 w-7 mx-auto flex items-center justify-center rounded-md text-xs font-medium transition-colors select-none',
                       cell.isDisabled ? 'opacity-30 cursor-not-allowed pointer-events-none' : 'cursor-pointer',
                       cell.isSelected
-                        ? 'bg-slate-100 text-slate-900 font-semibold ring-1 ring-slate-300 dark:bg-slate-800 dark:text-white dark:ring-slate-600'
+                        ? themeClasses('bg-slate-100 text-slate-900 font-semibold ring-1 ring-slate-300 dark:bg-slate-800 dark:text-white dark:ring-slate-600')
                         : cell.isCurrentMonth
-                          ? 'text-slate-800 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800/70'
-                          : 'text-slate-400 hover:bg-slate-50 dark:text-slate-600 dark:hover:bg-slate-800/40',
+                          ? themeClasses('text-slate-800 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800/70')
+                          : themeClasses('text-slate-400 hover:bg-slate-50 dark:text-slate-600 dark:hover:bg-slate-800/40'),
                       !cell.isSelected && cell.isToday
-                        ? 'underline decoration-[var(--zt-primary,#64748b)] decoration-2 underline-offset-4 dark:decoration-[var(--zt-primary,#94a3b8)]'
+                        ? themeClasses('underline decoration-[var(--zt-primary,#64748b)] decoration-2 underline-offset-4 dark:decoration-[var(--zt-primary,#94a3b8)]')
                         : '',
                     ]"
                     @click="selectDay(cell)"
@@ -831,9 +845,9 @@ defineExpose({
         <!-- Time Picker Section (when enableTime is true) -->
         <div
           v-if="enableTime"
-          class="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 text-xs"
+          :class="themeClasses('mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 text-xs')"
         >
-          <div class="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
+          <div :class="themeClasses('flex items-center gap-1.5 text-slate-500 dark:text-slate-400')">
             <!-- Clock icon -->
             <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
               <path
@@ -854,7 +868,7 @@ defineExpose({
               type="number"
               min="0"
               max="23"
-              class="w-10 h-7 rounded-md border border-slate-200 bg-white text-center font-mono text-xs font-semibold text-slate-800 focus:border-[var(--zt-primary,#64748b)] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:focus:border-[var(--zt-primary,#94a3b8)]"
+              :class="themeClasses('w-10 h-7 rounded-md border border-slate-200 bg-white text-center font-mono text-xs font-semibold text-slate-800 focus:border-[var(--zt-primary,#64748b)] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:focus:border-[var(--zt-primary,#94a3b8)]')"
             />
             <input
               v-else
@@ -862,7 +876,7 @@ defineExpose({
               type="number"
               min="1"
               max="12"
-              class="w-10 h-7 rounded-md border border-slate-200 bg-white text-center font-mono text-xs font-semibold text-slate-800 focus:border-[var(--zt-primary,#64748b)] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:focus:border-[var(--zt-primary,#94a3b8)]"
+              :class="themeClasses('w-10 h-7 rounded-md border border-slate-200 bg-white text-center font-mono text-xs font-semibold text-slate-800 focus:border-[var(--zt-primary,#64748b)] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:focus:border-[var(--zt-primary,#94a3b8)]')"
             />
 
             <span class="font-bold text-slate-400">:</span>
@@ -873,14 +887,14 @@ defineExpose({
               type="number"
               min="0"
               max="59"
-              class="w-10 h-7 rounded-md border border-slate-200 bg-white text-center font-mono text-xs font-semibold text-slate-800 focus:border-[var(--zt-primary,#64748b)] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:focus:border-[var(--zt-primary,#94a3b8)]"
+              :class="themeClasses('w-10 h-7 rounded-md border border-slate-200 bg-white text-center font-mono text-xs font-semibold text-slate-800 focus:border-[var(--zt-primary,#64748b)] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:focus:border-[var(--zt-primary,#94a3b8)]')"
             />
 
             <!-- AM / PM Toggle (if 12h) -->
             <button
               v-if="!time24h"
               type="button"
-              class="ml-1 h-7 px-2 flex items-center justify-center rounded-md border border-slate-200 bg-slate-50 font-semibold text-[11px] text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 transition-colors"
+              :class="themeClasses('ml-1 h-7 px-2 flex items-center justify-center rounded-md border border-slate-200 bg-slate-50 font-semibold text-[11px] text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 transition-colors')"
               @click="toggleAmPm"
             >
               {{ isAm ? 'AM' : 'PM' }}
@@ -889,10 +903,10 @@ defineExpose({
         </div>
 
         <!-- Footer Actions -->
-        <div class="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+        <div :class="themeClasses('mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs')">
           <button
             type="button"
-            class="text-xs font-medium text-slate-500 hover:text-[var(--zt-primary,#0f172a)] dark:text-slate-400 dark:hover:text-[var(--zt-primary,#f8fafc)] transition-colors cursor-pointer"
+            :class="themeClasses('text-xs font-medium text-slate-500 hover:text-[var(--zt-primary,#0f172a)] dark:text-slate-400 dark:hover:text-[var(--zt-primary,#f8fafc)] transition-colors cursor-pointer')"
             @click="selectNow"
           >
             {{ enableTime ? 'Now' : 'Today' }}
@@ -902,14 +916,14 @@ defineExpose({
             <button
               v-if="clearable && modelValue"
               type="button"
-              class="text-xs font-medium text-slate-400 hover:text-rose-600 dark:text-slate-500 dark:hover:text-rose-400 transition-colors cursor-pointer"
+              :class="themeClasses('text-xs font-medium text-slate-400 hover:text-rose-600 dark:text-slate-500 dark:hover:text-rose-400 transition-colors cursor-pointer')"
               @click="clearValue"
             >
               Clear
             </button>
             <button
               type="button"
-              class="rounded-md bg-[var(--zt-primary,#0f172a)] px-3 py-1 text-xs font-medium text-[var(--zt-primary-foreground,#ffffff)] shadow-xs hover:opacity-90 focus:outline-none transition-colors cursor-pointer dark:bg-[var(--zt-primary,#f8fafc)] dark:text-[var(--zt-primary-foreground,#020617)]"
+              :class="themeClasses('rounded-md bg-[var(--zt-primary,#0f172a)] px-3 py-1 text-xs font-medium text-[var(--zt-primary-foreground,#ffffff)] shadow-xs hover:opacity-90 focus:outline-none transition-colors cursor-pointer dark:bg-[var(--zt-primary,#f8fafc)] dark:text-[var(--zt-primary-foreground,#020617)]')"
               @click="close"
             >
               Done

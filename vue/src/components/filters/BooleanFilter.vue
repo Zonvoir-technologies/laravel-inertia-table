@@ -28,6 +28,7 @@ const emit = defineEmits<{
 }>();
 
 const {
+  isDark,
   canClear,
   isFieldActive,
   displayLabel,
@@ -109,28 +110,24 @@ const changeValue = (
 
 <template>
   <div
-    :class="
-      compact
-        ? 'zonvoir-filter-item p-3 flex flex-col gap-2.5'
-        : 'zonvoir-filter-item py-3.5 border-b border-slate-100 dark:border-slate-800/80 last:border-b-0 transition-colors'
-    "
+    :class="compact ? 'zonvoir-filter-item p-3 flex flex-col gap-2.5' : isDark ? 'zonvoir-filter-item py-3.5 border-b border-slate-800/80 last:border-b-0 transition-colors' : 'zonvoir-filter-item py-3.5 border-b border-slate-100 last:border-b-0 transition-colors'"
     :data-filter-key="definition.key"
   >
     <div v-if="!compact" class="flex items-center justify-between mb-2">
       <div class="flex items-center gap-1.5">
         <span
           v-if="isFieldActive"
-          class="h-1.5 w-1.5 rounded-full bg-[var(--zt-primary,#0f172a)] ring-2 ring-[var(--zt-primary,#0f172a)]/20 dark:bg-[var(--zt-primary,#f8fafc)] dark:ring-[var(--zt-primary,#f8fafc)]/20"
+          :class="isDark ? 'h-1.5 w-1.5 rounded-full bg-[var(--zt-primary,#f8fafc)] ring-2 ring-[var(--zt-primary,#f8fafc)]/20' : 'h-1.5 w-1.5 rounded-full bg-[var(--zt-primary,#0f172a)] ring-2 ring-[var(--zt-primary,#0f172a)]/20'"
           aria-hidden="true"
         />
         <label
-          class="text-xs font-semibold text-slate-700 dark:text-slate-200 tracking-tight"
+          :class="isDark ? 'text-xs font-semibold text-slate-200 tracking-tight' : 'text-xs font-semibold text-slate-700 tracking-tight'"
         >{{ displayLabel }}</label>
       </div>
       <button
         v-if="canClear"
         type="button"
-        class="text-[11px] font-medium text-slate-400 hover:text-[var(--zt-primary,#0f172a)] dark:text-slate-500 dark:hover:text-[var(--zt-primary,#f8fafc)] transition-colors"
+        :class="isDark ? 'text-[11px] font-medium text-slate-500 hover:text-[var(--zt-primary,#f8fafc)] transition-colors' : 'text-[11px] font-medium text-slate-400 hover:text-[var(--zt-primary,#0f172a)] transition-colors'"
         @click="emit('update:modelValue', null)"
       >
         Clear
@@ -138,6 +135,7 @@ const changeValue = (
     </div>
     <div class="flex flex-col gap-2">
       <CommonSelect
+        follow-table-theme
         :model-value="selectedChoice"
         :options="valueOptions"
         aria-label="Filter value"

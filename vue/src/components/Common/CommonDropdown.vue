@@ -5,7 +5,8 @@ import {
   type Ref,
 } from 'vue'
 import { useFloatingPosition, type FloatingPositionContext } from '../../composables/useFloatingPosition'
-import { useTableConfiguration } from '../../config/tableConfig'
+import { useScrollContainerLock } from '../../composables/useScrollContainerLock'
+import { useTableConfiguration, useTableDarkMode } from '../../config/tableConfig'
 
 interface PopoverElement extends HTMLElement {
   __parentMenu?: HTMLElement;
@@ -17,6 +18,7 @@ interface DropdownProps {
   width?: number
   offset?: number
   ariaLabel?: string
+  scrollLockSelector?: string
 }
 
 const props = withDefaults(
@@ -26,6 +28,7 @@ const props = withDefaults(
     width: 176,
     offset: 6,
     ariaLabel: 'Open menu',
+    scrollLockSelector: undefined,
   }
 )
 
@@ -34,7 +37,12 @@ const menuRef: Ref<HTMLElement | null> = ref(null)
 const open: Ref<boolean> = ref(false)
 
 const tableConfig = useTableConfiguration()
+const { isDark } = useTableDarkMode(tableConfig)
 const viewportPadding: number = 8
+const { lock: lockScrollContainer, unlock: unlockScrollContainer } = useScrollContainerLock(
+  triggerRef,
+  (): string | undefined => props.scrollLockSelector,
+)
 
 function getMenuStyle({ triggerRect, floatingRect, viewportWidth, viewportHeight }: FloatingPositionContext): Record<string, string> {
   const spaceLeft: number = triggerRect.left - viewportPadding
@@ -109,6 +117,7 @@ const {
 function close(): void {
   open.value = false
   removeListeners()
+  unlockScrollContainer()
 }
 
 async function toggle(): Promise<void> {
@@ -118,6 +127,7 @@ async function toggle(): Promise<void> {
   }
 
   open.value = true
+  lockScrollContainer()
   await updatePosition()
   addListeners()
 }
@@ -179,6 +189,7 @@ function removeListeners(): void {
 
 onBeforeUnmount((): void => {
   removeListeners()
+  unlockScrollContainer()
 })
 </script>
 
@@ -220,11 +231,11 @@ onBeforeUnmount((): void => {
         role="menu"
         class="zt-dropdown z-[9999] overflow-hidden rounded-lg border py-1 text-left shadow-lg"
         :class="[
-          tableConfig.darkMode.enabled
+          isDark
             ? ['dark border-slate-700 bg-slate-900 text-slate-100', tableConfig.darkMode.class]
-            : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100',
+            : 'border-slate-200 bg-white text-slate-700',
         ]"
-        :data-dark-mode="tableConfig.darkMode.enabled ? 'enabled' : undefined"
+        :data-dark-mode="isDark ? 'enabled' : 'disabled'"
         :data-dark-class="tableConfig.darkMode.class"
         :data-dark-attribute="tableConfig.darkMode.attribute"
         :style="menuStyle"

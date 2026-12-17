@@ -8,6 +8,14 @@ use Zonvoir\InertiaTable\Url;
 
 uses(TestCase::class);
 
+it('rejects executable URL schemes', function (string $url): void {
+    expect(fn () => (new Url())->to($url))->toThrow(InvalidArgumentException::class);
+})->with([
+    'javascript' => 'javascript:alert(1)',
+    'vbscript' => 'vbscript:msgbox(1)',
+    'html data URL' => 'data:text/html,<script>alert(1)</script>',
+]);
+
 it('serializes default url configuration', function (): void {
     expect((new Url())->toArray())->toBe([
         'url' => null,

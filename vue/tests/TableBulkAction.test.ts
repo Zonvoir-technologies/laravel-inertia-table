@@ -46,7 +46,7 @@ describe('TableBulkActions', () => {
     await open(wrapper); await menuItem(0).trigger('click');
     expect(wrapper.emitted('executed')).toBeTruthy();
     await open(wrapper); await menuItem(1).trigger('click');
-    expect(opened).toHaveBeenCalledWith('https://example.test', '_blank');
+    expect(opened).toHaveBeenCalledWith('https://example.test', '_blank', 'noopener,noreferrer');
     await open(wrapper); await menuItem(2).trigger('click');
     expect(router.visit).toHaveBeenCalledWith('/bulk', expect.objectContaining({ data: expect.objectContaining({ keys: [1], selectionMode: 'all' }) }));
   });

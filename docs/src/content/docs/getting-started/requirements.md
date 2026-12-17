@@ -39,6 +39,16 @@ You will need standard PHP and JavaScript package managers installed:
 - **PHP**: Composer 2.x
 - **Node.js**: Node 18+ with `npm`, `pnpm`, or `yarn`
 
+## Pro Requirements
+
+The optional paid `zonvoir/laravel-inertia-table-pro` package uses the same PHP, Laravel, Vue, Inertia, and Tailwind versions listed above. Installing it additionally requires:
+
+- A [Zonvoir Table Pro license](https://app.zonvoir-table.com) with access to an entitled release.
+- Private Composer repository credentials from the customer portal.
+- A database connection and permission to run migrations when using persisted column ordering.
+
+No separate Pro npm package is required. Pro filters, Kanban boards, column persistence, and inline editing are rendered by the same `@zonvoir/inertia-table-vue` adapter.
+
 ## Next Steps
 
 Once your environment meets these requirements:

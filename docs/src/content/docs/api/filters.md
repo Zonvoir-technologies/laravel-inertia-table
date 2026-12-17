@@ -14,7 +14,7 @@ This API reference covers the commercial **Zonvoir Table Pro** package.
 | Trait | Best For | What it Includes |
 | --- | --- | --- |
 | Zonvoir\InertiaTablePro\Concerns\HasFilters | Tables needing **only filters** | Standalone filter builder, URL query state serialization, query clause execution |
-| Zonvoir\InertiaTablePro\Concerns\HasProFeatures | Tables needing **all Pro features** | Includes HasFilters + HasColumnPersistence (filters + column reordering & database persistence) |
+| Zonvoir\InertiaTablePro\Concerns\HasProFeatures | Tables needing **all Pro features** | Includes HasFilters + HasColumnPersistence + HasKanban |
 
 ---
 

@@ -10,7 +10,7 @@ interface BadgeColumnProps {
 }
 
 const props = defineProps<BadgeColumnProps>();
-const displayValue: ComputedRef<string> = useDisplayValue(props.column, props.row);
+const displayValue: ComputedRef<string> = useDisplayValue(() => props.column, () => props.row);
 
 const badgeColor: ComputedRef<string> = computed((): string => {
   const value: string = displayValue.value;

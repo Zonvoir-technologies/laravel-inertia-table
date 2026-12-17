@@ -9,7 +9,7 @@ type TextColumnProps = {
 }
 
 const props = defineProps<TextColumnProps>();
-const displayValue: ComputedRef<string> = useDisplayValue(props.column, props.row);
+const displayValue: ComputedRef<string> = useDisplayValue(() => props.column, () => props.row);
 </script>
 
 <template>

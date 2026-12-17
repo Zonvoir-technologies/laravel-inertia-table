@@ -1,4 +1,5 @@
 import type {
+  KanbanPayload,
   PaginatedResults,
   TableAction,
   TableDefinition,
@@ -10,7 +11,8 @@ import type {
   TablePagination,
   TableResource,
   TableRow,
-  TableSorting
+  TableSorting,
+  TableViewsConfig
 } from '../types/table';
 
 const DEFAULT_PER_PAGE: number = 15;
@@ -28,6 +30,21 @@ function normalizeEmptyState<T extends TableRow>(resource: TableResource<T>): fa
     return { message: emptyState };
   }
 
+  if (isPlainRecord(emptyState)) {
+    const action = isPlainRecord(emptyState.action) ? (emptyState.action as TableAction) : null;
+
+    return {
+      title: typeof emptyState.title === 'string' ? emptyState.title : null,
+      message: typeof emptyState.message === 'string' ? emptyState.message : null,
+      icon: typeof emptyState.icon === 'string' ? emptyState.icon : null,
+      action
+    };
+  }
+
+  return false;
+}
+
+function normalizeKanbanEmptyState(emptyState: KanbanPayload['emptyState']): false | TableEmptyState {
   if (isPlainRecord(emptyState)) {
     const action = isPlainRecord(emptyState.action) ? (emptyState.action as TableAction) : null;
 
@@ -129,6 +146,72 @@ function normalizeSorting(resource: TableResource): TableSorting {
   };
 }
 
+function normalizeViews(resource: TableResource): TableViewsConfig {
+  if (resource.views && typeof resource.views === 'object') {
+    const available = Array.isArray(resource.views.available) && resource.views.available.length > 0
+      ? [...resource.views.available]
+      : ['table'];
+    const defaultView = typeof resource.views.default === 'string' ? resource.views.default : (available[0] ?? 'table');
+    const active = typeof resource.views.active === 'string' ? resource.views.active : defaultView;
+    return { available, active, default: defaultView };
+  }
+
+  if (resource.kanban) {
+    return { available: ['kanban'], active: 'kanban', default: 'kanban' };
+  }
+
+  return { available: ['table'], active: 'table', default: 'table' };
+}
+
+function normalizeKanban(resource: TableResource): KanbanPayload | undefined {
+  if (!resource.kanban || typeof resource.kanban !== 'object') {
+    return undefined;
+  }
+
+  const k = resource.kanban;
+  return {
+    ...k,
+    table: String(k.table ?? ''),
+    name: k.name !== undefined ? (k.name === null ? null : String(k.name)) : null,
+    groupBy: String(k.groupBy ?? ''),
+    capabilities: {
+      move: Boolean(k.capabilities?.move),
+      reorderCards: Boolean(k.capabilities?.reorderCards),
+      reorderColumns: Boolean(k.capabilities?.reorderColumns),
+    },
+    state: {
+      columns: { ...(k.state?.columns ?? {}) },
+    },
+    queryString: {
+      view: String(k.queryString?.view ?? (resource.name ? `${resource.name}[view]` : 'view')),
+      columns: String(k.queryString?.columns ?? (resource.name ? `${resource.name}[kanban][columns]` : 'kanban[columns]')),
+    },
+    endpoints: {
+      move: String(k.endpoints?.move ?? '/zonvoir-table/kanban/move'),
+      reorder: String(k.endpoints?.reorder ?? '/zonvoir-table/kanban/reorder'),
+    },
+    emptyState: normalizeKanbanEmptyState(k.emptyState),
+    paginationMode: k.paginationMode === 'load-more' ? 'load-more' : 'infinite',
+    columns: Array.isArray(k.columns)
+      ? k.columns.map((col) => ({
+          ...col,
+          key: String(col.key ?? ''),
+          value: col.value ?? null,
+          label: String(col.label ?? col.key ?? ''),
+          meta: { ...(col.meta ?? {}) },
+          cards: Array.isArray(col.cards) ? [...col.cards] : [],
+          metric: Number(col.metric ?? col.count ?? col.cards?.length ?? 0),
+          pagination: {
+            page: Number(col.pagination?.page ?? 1),
+            perPage: Number(col.pagination?.perPage ?? 25),
+            lastPage: Number(col.pagination?.lastPage ?? 1),
+            hasMore: Boolean(col.pagination?.hasMore),
+          },
+        }))
+      : [],
+  };
+}
+
 export function normalizeTable<T extends TableRow = TableRow>(
   resource: TableResource<T> = {}
 ): TableDefinition<T> {
@@ -176,6 +259,8 @@ export function normalizeTable<T extends TableRow = TableRow>(
     hasFilters,
     filterLayout,
     filters,
-    reorderable
+    reorderable,
+    views: normalizeViews(resource),
+    kanban: normalizeKanban(resource)
   };
 }

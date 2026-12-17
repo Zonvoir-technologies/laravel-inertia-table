@@ -1,6 +1,6 @@
 ---
 title: Introduction & Overview
-description: 'A practical overview of Zonvoir Table for Laravel and Inertia Vue: expressive PHP classes, typed columns, live search, sorting, and UI adapters.'
+description: 'A practical overview of the free Zonvoir Table core and optional Pro filters, column persistence, Kanban boards, and inline editing for Laravel and Inertia Vue.'
 ---
 
 <div class="not-content my-8 relative overflow-hidden rounded-2xl border border-[#f05a45]/20 bg-gradient-to-br from-[#fff5f2] via-slate-50/70 to-[#fff0ed] p-6 sm:p-8 md:p-10 shadow-lg shadow-[#f05a45]/5 dark:border-[#f05a45]/25 dark:from-slate-900 dark:via-slate-900/90 dark:to-[#1a0f0d] dark:shadow-black/40" aria-label="Zonvoir Table Overview">
@@ -105,7 +105,7 @@ You define the table once in PHP: its query, columns, search behavior, sorting, 
 
 ## What You Get
 
-Zonvoir Table is designed for application tables that need to do more than display rows.
+The free, open-source package is designed for application tables that need to do more than display rows. It includes:
 
 - **[Backend table classes](/core-concepts/generate-tables/)** keep query behavior, columns, state, actions, and exports in one place.
 - **[Typed columns](/core-concepts/columns/)** describe text, numeric, boolean, badge, image, date, date-time, and action cells.
@@ -115,6 +115,17 @@ Zonvoir Table is designed for application tables that need to do more than displ
 - **[Row actions](/core-concepts/row-actions/) and [bulk actions](/core-concepts/bulk-actions/)** provide interactive workflows from the table surface.
 - **[Excel exports](/core-concepts/exports/)** can be limited to filtered rows or selected rows.
 - **[Vue 3 adapter support](/api/frontend-api/)** renders the normalized table payload in Inertia-powered pages.
+
+### What Pro Adds
+
+[Zonvoir Table Pro](https://app.zonvoir-table.com) is the optional paid package for more advanced data workflows. It builds on the open-source core and adds:
+
+- **[Advanced filters](/core-concepts/filters/)** with typed text, numeric, set, boolean, date, and date-time conditions in drawer or header layouts.
+- **[Column reordering and database persistence](/core-concepts/column-reorder/)** so users can drag columns into their preferred order and keep that layout across sessions.
+- **[Kanban boards](/core-concepts/kanban/)** with table/Kanban view switching, independently paginated lanes, and authorized card movement and reordering.
+- **[Inline editing](/core-concepts/inline-editing/)** for supported table cells and Kanban card fields with server-side authorization and Laravel validation.
+
+Pro uses the same table definitions and Vue adapter as the core package. See [Installation & Setup](/getting-started/installation/#install-zonvoir-table-pro-paid) for the private Composer installation steps.
 
 ## Why It Exists
 

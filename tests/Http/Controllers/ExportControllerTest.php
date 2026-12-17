@@ -120,9 +120,10 @@ it('falls back to downloading when a custom exporter returns null', function ():
     Excel::assertDownloaded('export.xlsx');
 });
 
-it('gives custom exporters only selected rows including an empty selection', function (array $keys, ?string $selectionKey, array $expected): void {
+it('gives custom exporters only selected rows including an empty selection', function (bool $selectRow, ?string $selectionKey, array $expected): void {
     TestPost::query()->create(['title' => 'First']);
-    TestPost::query()->create(['title' => 'Second']);
+    $second = TestPost::query()->create(['title' => 'Second']);
+    $keys = $selectRow ? [$second->getAttribute($selectionKey ?? $second->getKeyName())] : [];
     Excel::swap(Mockery::mock(\Maatwebsite\Excel\Excel::class));
     Excel::shouldReceive('download')->never();
     $export = Export::make('Selected')->limitToSelectedRows()->using(
@@ -133,16 +134,19 @@ it('gives custom exporters only selected rows including an empty selection', fun
         'table' => bindControllerExport($export, selectionKey: $selectionKey), 'export' => 'selected', 'keys' => $keys,
     ])->assertOk()->assertExactJson($expected);
 })->with([
-    'selected primary key' => [[2], 'id', ['Second']],
-    'model key fallback' => [[2], null, ['Second']],
-    'custom selection key' => [['Second'], 'title', ['Second']],
-    'empty selection' => [[], 'id', []],
+    'selected primary key' => [true, 'id', ['Second']],
+    'model key fallback' => [true, null, ['Second']],
+    'custom selection key' => [true, 'title', ['Second']],
+    'empty selection' => [false, 'id', []],
 ]);
 
-it('provides deterministic export ordering without duplicating primary key orders', function (?string $order, array $expectedOrders, array $expectedIds): void {
-    TestPost::query()->create(['title' => 'Same']);
-    TestPost::query()->create(['title' => 'Same']);
-    TestPost::query()->create(['title' => 'Last']);
+it('provides deterministic export ordering without duplicating primary key orders', function (?string $order, array $expectedOrders, array $expectedPositions): void {
+    $ids = [
+        TestPost::query()->create(['title' => 'Same'])->getKey(),
+        TestPost::query()->create(['title' => 'Same'])->getKey(),
+        TestPost::query()->create(['title' => 'Last'])->getKey(),
+    ];
+    $expectedIds = array_map(static fn (int $position): int => $ids[$position], $expectedPositions);
     $export = Export::make('Ordered')->using(
         static function ($table, $export, $request, $query) use ($expectedOrders) {
             expect($query->getQuery()->orders)->toBe($expectedOrders);
@@ -155,10 +159,10 @@ it('provides deterministic export ordering without duplicating primary key order
         'table' => bindControllerExport($export, $order), 'export' => 'ordered',
     ])->assertOk()->assertExactJson($expectedIds);
 })->with([
-    'default' => [null, [['column' => 'zonvoir_test_posts.id', 'direction' => 'asc']], [1, 2, 3]],
-    'primary key' => ['id', [['column' => 'id', 'direction' => 'desc']], [3, 2, 1]],
-    'qualified key' => ['zonvoir_test_posts.id', [['column' => 'zonvoir_test_posts.id', 'direction' => 'desc']], [3, 2, 1]],
-    'tie breaker' => ['title', [['column' => 'title', 'direction' => 'desc'], ['column' => 'zonvoir_test_posts.id', 'direction' => 'asc']], [1, 2, 3]],
+    'default' => [null, [['column' => 'zonvoir_test_posts.id', 'direction' => 'asc']], [0, 1, 2]],
+    'primary key' => ['id', [['column' => 'id', 'direction' => 'desc']], [2, 1, 0]],
+    'qualified key' => ['zonvoir_test_posts.id', [['column' => 'zonvoir_test_posts.id', 'direction' => 'desc']], [2, 1, 0]],
+    'tie breaker' => ['title', [['column' => 'title', 'direction' => 'desc'], ['column' => 'zonvoir_test_posts.id', 'direction' => 'asc']], [0, 1, 2]],
 ]);
 
 it('applies requested filters to the custom exporter query', function (): void {

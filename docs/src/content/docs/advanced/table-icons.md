@@ -24,6 +24,8 @@ Values can be Iconify identifiers or Vue components. Supplied keys merge with th
 
 These are every built-in icon key and its current default from tableConfig.ts.
 
+Keys marked **Pro** are used when their paid filter, column-reordering, or Kanban feature is active. They remain configurable through the shared Vue adapter.
+
 | Key | Default icon | Used by |
 | --- | --- | --- |
 | actions | heroicons:ellipsis-vertical | Actions menu trigger |
@@ -43,15 +45,21 @@ These are every built-in icon key and its current default from tableConfig.ts.
 | sortDescending | heroicons:arrow-down | Descending column header |
 | stick | heroicons:lock-closed | Make-column-sticky action |
 | unstick | heroicons:lock-open | Unstick-column action |
-| dragHandle | akar-icons:drag-vertical | Column reordering grip handle in toggle columns menu |
-| filter | heroicons:funnel | Filter toggle button |
-| filterChevron | heroicons:chevron-down | Filter dropdown chevron |
-| filterClose | heroicons:x-mark | Close filter drawer or panel |
-| filterRemove | heroicons:x-mark | Remove active filter tag |
-| filterAdd | heroicons:plus | Add condition button |
-| calendar | heroicons:calendar | Datepicker input |
-| clock | heroicons:clock | Time selection in datepicker |
-| check | heroicons:check | Active selection checkmark |
+| dragHandle | akar-icons:drag-vertical | **Pro:** Column reordering grip handle in toggle columns menu |
+| filter | heroicons:funnel | **Pro:** Filter toggle button |
+| filterChevron | heroicons:chevron-down | **Pro:** Filter dropdown chevron |
+| filterClose | heroicons:x-mark | **Pro:** Close filter drawer or panel |
+| filterRemove | heroicons:x-mark | **Pro:** Remove active filter tag |
+| filterAdd | heroicons:plus | **Pro:** Add condition button |
+| calendar | heroicons:calendar | **Pro:** Date filter or editor input |
+| clock | heroicons:clock | **Pro:** Time selection in a date filter or editor |
+| check | heroicons:check | **Pro:** Active filter or editor selection |
+| viewTable | heroicons:table-cells | **Pro:** Switch from Kanban to table view |
+| viewKanban | heroicons:view-columns | **Pro:** Switch from table to Kanban view |
+| cardDragHandle | null | **Pro:** Optional Kanban card drag handle |
+| columnDragHandle | null | **Pro:** Optional Kanban lane drag handle |
+| cardActionMenu | heroicons:ellipsis-vertical | **Pro:** Kanban card action menu |
+| loadMore | heroicons:arrow-down | **Pro:** Manual Kanban card pagination |
 
 Set loading to null when you only want the built-in spinner. The other keys accept an Iconify collection:name string or a Vue component.
 

@@ -63,11 +63,13 @@ const {
 
 const tableConfig = useTableConfiguration();
 const { isDark, darkClass } = useTableDarkMode(tableConfig);
+const themeClasses = (classes: string): string =>
+  isDark.value ? classes : classes.replace(/(?:^|\s)dark:[^\s]+/g, ' ').replace(/\s+/g, ' ').trim();
 
 const headerClasses = computed(() => {
   const customFilter = tableConfig.value?.classes?.filter;
   const customHeader = tableConfig.value?.classes?.filterHeader;
-  const baseClasses = 'zonvoir-table-filter-header border-b border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900';
+  const baseClasses = 'zonvoir-table-filter-header border-b border-slate-200 bg-white px-4 py-3';
   const darkClasses = isDark.value ? 'bg-slate-900 border-slate-800 text-slate-100' : '';
   return twMerge(baseClasses, darkClasses, customFilter, customHeader);
 });
@@ -393,7 +395,6 @@ onBeforeUnmount(() => {
   }
 });
 
-console.log('TableFilter', props.filters)
 </script>
 
 <template>
@@ -401,7 +402,7 @@ console.log('TableFilter', props.filters)
     v-if="open"
     aria-label="Table filters"
     :class="[headerClasses, { [darkClass]: isDark }]"
-    :data-dark-mode="isDark ? 'enabled' : undefined"
+    :data-dark-mode="isDark ? 'enabled' : 'disabled'"
   >
     <!-- Single scrollable row of pills -->
     <div
@@ -420,9 +421,9 @@ console.log('TableFilter', props.filters)
               :class="[
                 'rounded-lg inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border px-3 py-1.5 text-xs transition-colors select-none',
                 isFilterActive(filter.key)
-                  ? 'border-slate-300 bg-slate-50 dark:border-slate-600 dark:bg-slate-800 ring-0'
-                  : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800',
-                isOpen ? 'border-[var(--zt-primary,#64748b)] ring-0 dark:border-[var(--zt-primary,#94a3b8)]' : '',
+                  ? themeClasses('border-slate-300 bg-slate-50 dark:border-slate-600 dark:bg-slate-800 ring-0')
+                  : themeClasses('border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800'),
+                isOpen ? themeClasses('border-[var(--zt-primary,#64748b)] ring-0 dark:border-[var(--zt-primary,#94a3b8)]') : '',
               ]"
             >
               <button
@@ -432,12 +433,12 @@ console.log('TableFilter', props.filters)
                 @click="toggle"
               >
                 <!-- Column label: muted -->
-                <span class="text-slate-500 dark:text-slate-400 font-semibold">{{ filter.label }}</span>
+                <span :class="themeClasses('text-slate-500 dark:text-slate-400 font-semibold')">{{ filter.label }}</span>
 
                 <!-- Comparator: visible unless withoutClause, bold -->
                 <span
                   v-if="!filter.withoutClause && getComparatorLabel(filter)"
-                  class="font-semibold text-slate-800 dark:text-slate-100"
+                  :class="themeClasses('font-semibold text-slate-800 dark:text-slate-100')"
                 >
                   {{ getComparatorLabel(filter) }}
                 </span>
@@ -445,7 +446,7 @@ console.log('TableFilter', props.filters)
                 <!-- Value, only when set -->
                 <span
                   v-if="isFilterActive(filter.key) && getFilterDisplayValue(filter.key)"
-                  class="max-w-[140px] truncate text-slate-600 dark:text-slate-300"
+                  :class="themeClasses('max-w-[140px] truncate text-slate-600 dark:text-slate-300')"
                 >
                   {{ getFilterDisplayValue(filter.key) }}
                 </span>
@@ -453,7 +454,7 @@ console.log('TableFilter', props.filters)
                 <CommonIcon
                   v-if="!isFilterActive(filter.key) || !getFilterDisplayValue(filter.key)"
                   :icon="filterChevronIcon"
-                  class="h-3 w-3 text-slate-400 dark:text-slate-500"
+                  :class="themeClasses('h-3 w-3 text-slate-400 dark:text-slate-500')"
                 />
               </button>
 
@@ -463,7 +464,7 @@ console.log('TableFilter', props.filters)
                 role="button"
                 tabindex="0"
                 :aria-label="clearFilterLabel"
-                class="-mr-1 ml-0.5 rounded-full p-0.5 text-slate-400 transition-colors hover:bg-slate-200 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-700 dark:hover:text-slate-200 cursor-pointer inline-flex items-center justify-center"
+                :class="themeClasses('-mr-1 ml-0.5 rounded-full p-0.5 text-slate-400 transition-colors hover:bg-slate-200 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-700 dark:hover:text-slate-200 cursor-pointer inline-flex items-center justify-center')"
                 @click.stop="clearSingleFilter(filter.key)"
                 @keydown.enter.stop.prevent="clearSingleFilter(filter.key)"
                 @keydown.space.stop.prevent="clearSingleFilter(filter.key)"
@@ -482,7 +483,7 @@ console.log('TableFilter', props.filters)
               :ref="setupDropdownOverflow"
               class="zonvoir-filter-popover"
               :class="[{ [darkClass]: isDark }]"
-              :data-dark-mode="isDark ? 'enabled' : undefined"
+              :data-dark-mode="isDark ? 'enabled' : 'disabled'"
             >
               <component
                 :is="getFilterSlot(filter.key)"
@@ -506,7 +507,7 @@ console.log('TableFilter', props.filters)
         </CommonButton>
       </template>
 
-      <div v-else class="py-1 text-xs text-slate-400 dark:text-slate-500">
+      <div v-else :class="themeClasses('py-1 text-xs text-slate-400 dark:text-slate-500')">
         {{ noFiltersLabel }}
       </div>
     </div>

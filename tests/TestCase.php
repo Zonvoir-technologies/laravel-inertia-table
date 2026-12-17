@@ -26,11 +26,9 @@ abstract class TestCase extends OrchestraTestCase
         parent::setUp();
 
         config(['app.key' => 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=']);
-
-        $this->setUpDatabase();
     }
 
-    private function setUpDatabase(): void
+    protected function defineDatabaseMigrations(): void
     {
         if (! Schema::hasTable('zonvoir_test_authors')) {
             Schema::create('zonvoir_test_authors', static function (Blueprint $table): void {

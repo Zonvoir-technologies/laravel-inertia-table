@@ -12,6 +12,7 @@ import CommonDropdown from './Common/CommonDropdown.vue';
 import CommonTooltip from './Common/CommonTooltip.vue';
 import CommonIcon from './Common/CommonIcon.vue';
 import { useTableConfiguration } from '../config/tableConfig';
+import { openExternalUrl, safeNavigationUrl, sameOriginUrl } from '../helpers/safeUrl';
 
 type ActionExecutionPayload = { action: TableAction; response?: TableMetaValue };
 type SelectionMode = 'page' | 'all';
@@ -23,6 +24,8 @@ type TableActionsProps = {
   selectedKeys?: TableRowKey[];
   selectionMode?: SelectionMode;
   dropdown?: boolean;
+  triggerDataTest?: string;
+  scrollLockSelector?: string;
 }
 
 const props = withDefaults(
@@ -31,7 +34,9 @@ const props = withDefaults(
     row: undefined,
     selectedKeys: (): TableRowKey[] => [],
     selectionMode: 'page',
-    dropdown: false
+    dropdown: false,
+    triggerDataTest: undefined,
+    scrollLockSelector: undefined,
   }
 );
 
@@ -53,6 +58,7 @@ const visibleActions: ComputedRef<TableAction[]> = computed((): TableAction[] =>
 
 const actionText = (action: TableAction): string => action.label || action.tooltip || action.key;
 const showsButtonLabel = (action: TableAction): boolean => action.showLabel !== false && Boolean(action.label);
+const actionUrl = (action: TableAction): string | null => safeNavigationUrl(action.url?.url);
 const isDisabled = (action: TableAction): boolean =>
   Boolean(action.disabled) ||
   loadingAction.value === action.key ||
@@ -80,13 +86,15 @@ const keyForRow = (): TableRowKey | null => {
 
 const performAction = (action: TableAction): void => {
   if (action.url?.url) {
+    const url = actionUrl(action);
+    if (!url) return;
     if (action.url.target) {
-      window.open(action.url.url, action.url.target);
+      openExternalUrl(url, action.url.target);
       emit('executed', { action });
       return;
     }
 
-    visitUrl(action.url.url, {
+    visitUrl(url, {
       method: action.url.method ?? 'get',
       preserveScroll: action.url.preserveScroll ?? false,
       preserveState: action.url.preserveState ?? false
@@ -121,8 +129,11 @@ const performAction = (action: TableAction): void => {
 
   const keys: TableRowKey[] = props.row ? [keyForRow()].filter((key): key is TableRowKey => key !== null) : props.selectedKeys;
 
+  const endpoint = sameOriginUrl(action.endpoint);
+  if (!endpoint) return;
+
   loadingAction.value = action.key;
-  router.visit(action.endpoint, {
+  router.visit(endpoint, {
     method: 'post',
     data: {
       table: table.meta.table,
@@ -159,7 +170,13 @@ const execute = (action: TableAction, event: MouseEvent): void => {
 </script>
 
 <template>
-  <CommonDropdown v-if="dropdown" align="end" :width="176" :aria-label="tableConfig.labels.rowActions">
+  <CommonDropdown
+    v-if="dropdown"
+    align="end"
+    :width="176"
+    :aria-label="tableConfig.labels.rowActions"
+    :scroll-lock-selector="scrollLockSelector"
+  >
     <template #trigger="{ open, toggle }">
       <CommonButton
         type="button"
@@ -170,6 +187,7 @@ const execute = (action: TableAction, event: MouseEvent): void => {
         :aria-label="tableConfig.labels.rowActions"
         @click.stop="toggle"
         leading-icon="actions"
+        :data-test="triggerDataTest"
       >
       </CommonButton>
     </template>
@@ -181,7 +199,7 @@ const execute = (action: TableAction, event: MouseEvent): void => {
         :key="action.key"
         :type="action.url?.url ? undefined : 'button'"
         role="menuitem"
-        :href="action.url?.url ?? undefined"
+        :href="actionUrl(action) ?? undefined"
         :target="action.url?.target ?? undefined"
         :rel="action.url?.target === '_blank' ? 'noopener noreferrer' : undefined"
         :download="action.url?.download ? '' : undefined"
@@ -197,6 +215,8 @@ const execute = (action: TableAction, event: MouseEvent): void => {
         <CommonIcon v-if="action.icon" :icon="action.icon" class="h-4 w-4" />
         <span>{{ loadingAction === action.key ? tableConfig.labels.working : actionText(action) }}</span>
       </component>
+
+      <slot name="after" :close="close" />
     </template>
   </CommonDropdown>
 
@@ -213,7 +233,7 @@ const execute = (action: TableAction, event: MouseEvent): void => {
         :size="action.icon && !showsButtonLabel(action) ? 'icon-sm' : 'sm'"
         :disabled="isDisabled(action)"
         :class="action.class"
-        :href="action.url?.url"
+        :href="actionUrl(action) ?? undefined"
         :target="action.url?.target ?? undefined"
         :rel="action.url?.target === '_blank' ? 'noopener noreferrer' : undefined"
         :download="action.url?.download ? '' : undefined"

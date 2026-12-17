@@ -53,3 +53,38 @@ type TableProps<T extends TableRow> = {
 ```
 
 The adapter also exports `useTable`, `useActions`, `normalizeTable`, `visitUrl`, and table configuration helpers. Exported types include `TableResource`, `TableDefinition`, `TableRow`, `TableColumn`, `TableAction`, `TablePagination`, `TableSorting`, `TableState`, and `ImageConfig`.
+
+## Pro frontend API
+
+:::tip[Zonvoir Table Pro Feature]
+The Vue adapter includes the UI needed to render Pro payloads, but these components require the optional paid backend package to supply configuration, authorization, and data. There is no separate Pro npm package.
+:::
+
+Pro-related exports include:
+
+```ts
+import {
+  ActiveFilters,
+  KanbanBoard,
+  KanbanCard,
+  KanbanColumn,
+  TableFilterButton,
+  TableFilterDrawer,
+  TableFilterHeader,
+  TableFilterPanel,
+  useColumnPersistence,
+  useKanban,
+  useTableFilters,
+} from '@zonvoir/inertia-table-vue';
+```
+
+`ZonvoirTable` emits additional events when the corresponding Pro feature is active:
+
+| Feature | Events |
+| --- | --- |
+| Filters | `filter-change` |
+| Column persistence | `reorder` |
+| Inline editing | `cell-updated`, `card-column-updated`, `edit-error` |
+| Kanban | `view-change`, `card-move`, `card-reorder`, `card-click`, `card-column-click`, `column-reorder`, `kanban-error` |
+
+See the focused [Filters API](/api/filters/), [Column Reordering API](/api/column-reordering/), [Inline Editing API](/api/inline-editing/), and [Kanban API](/api/kanban/) references for their complete contracts.

@@ -9,6 +9,11 @@ export type VisitUrlOptions = {
   method?: 'get' | 'post' | 'put' | 'patch' | 'delete';
   preserveScroll?: boolean;
   preserveState?: boolean;
+  preserveUrl?: boolean;
+  onSuccess?: () => void;
+  onError?: (errors: Record<string, string | string[]>) => void;
+  onCancel?: () => void;
+  onFinish?: () => void;
 }
 
 export function visitUrl(url: string, options: VisitUrlOptions = {}): void {

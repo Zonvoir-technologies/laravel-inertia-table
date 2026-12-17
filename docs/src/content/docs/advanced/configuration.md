@@ -56,3 +56,19 @@ final class UsersTable extends Table
 ```
 
 See [Pagination](/core-concepts/pagination/) for table-level pagination modes and behavior.
+
+## Pro configuration
+
+Zonvoir Table Pro has additional feature configuration for advanced filters, persisted column reordering, Kanban boards, and inline editing. Publish or refresh it with:
+
+```bash
+php artisan zon-table-pro:publish-config
+```
+
+The Pro publisher integrates its settings with `config/zonvoir-table.php`. Clear Laravel's configuration cache after changing feature settings:
+
+```bash
+php artisan config:clear
+```
+
+See the [Filters](/core-concepts/filters/), [Column Reordering](/core-concepts/column-reorder/), [Kanban](/core-concepts/kanban/), and [Inline Editing](/core-concepts/inline-editing/) guides for feature-specific configuration.

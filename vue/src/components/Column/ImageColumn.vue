@@ -3,6 +3,7 @@ import { computed, type ComputedRef, type CSSProperties } from 'vue';
 import { twMerge } from 'tailwind-merge';
 import type { ImageConfig, TableCellValue, TableColumn, TableRow } from '../../types/table';
 import CommonIcon from "../Common/CommonIcon.vue";
+import { safeImageUrl } from '../../helpers/safeUrl';
 
 type ImageColumnProps = {
   column: TableColumn;
@@ -26,7 +27,8 @@ const sizeClasses: Record<ImageConfig['size'], string> = {
   'extra-large': 'size-10'
 };
 
-const value: ComputedRef<TableCellValue> = computed((): TableCellValue => props.row[props.column.attribute] as TableCellValue);
+const columnAttr = computed((): string => props.column.attribute || props.column.key || props.column.name || '');
+const value: ComputedRef<TableCellValue> = computed((): TableCellValue => props.row[columnAttr.value] as TableCellValue);
 
 const image: ComputedRef<ImageConfig | null> = computed((): ImageConfig | null => {
   if (props.image) {
@@ -60,7 +62,10 @@ const imageUrls: ComputedRef<string[]> = computed((): string[] => {
 
   const urls: string[] = image.value.urls.length > 0 ? image.value.urls : image.value.url ? [image.value.url] : [];
 
-  return urls.filter((url: string): boolean => url.trim() !== '');
+  return urls.flatMap((url: string): string[] => {
+    const safe = safeImageUrl(url);
+    return safe ? [safe] : [];
+  });
 });
 
 const visibleUrls: ComputedRef<string[]> = computed((): string[] => {

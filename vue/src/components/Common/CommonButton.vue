@@ -4,7 +4,7 @@ import { twMerge } from 'tailwind-merge';
 import Spinner from "../Spinner.vue";
 import CommonIcon from "./CommonIcon.vue";
 import {ButtonVariants} from "../../types/table";
-import { useTableConfiguration } from '../../config/tableConfig';
+import { useTableConfiguration, useTableDarkMode } from '../../config/tableConfig';
 
 defineOptions({ inheritAttrs: false });
 
@@ -24,6 +24,7 @@ interface ButtonProps {
 
 const attrs = useAttrs();
 const tableConfig = useTableConfiguration();
+const { isDark } = useTableDarkMode(tableConfig);
 
 const props = withDefaults(
   defineProps<ButtonProps>(),
@@ -296,7 +297,7 @@ const buttonClass: ComputedRef<string> = computed((): string =>
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
     normalizeVariant(props.variant) !== 'link' ? sizeClass.value : 'h-auto p-0',
     variantClass.value,
-    tableConfig.value.darkMode.enabled ? darkVariantClasses.value : '',
+    isDark.value ? darkVariantClasses.value : '',
     props.disabled ? 'cursor-not-allowed' : '',
     normalizeClass(attrs.class)
   ].join(' '))

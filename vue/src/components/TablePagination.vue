@@ -3,7 +3,7 @@ import { computed, type ComputedRef } from 'vue';
 import RowsPerPageSelect from './RowsPerPageSelect.vue';
 import type { TablePagination, PaginatorLink, TableRowKey } from '../types/table';
 import CommonIcon from './Common/CommonIcon.vue';
-import { useTableConfiguration, type TableIcon } from '../config/tableConfig';
+import { useTableConfiguration, useTableDarkMode, type TableIcon } from '../config/tableConfig';
 
 type TablePaginationProps = {
   pagination: TablePagination;
@@ -25,6 +25,7 @@ const props = withDefaults(
   }
 );
 const tableConfig = useTableConfiguration();
+const { isDark } = useTableDarkMode(tableConfig);
 
 const emit = defineEmits<{
   'per-page-change': [value: number];
@@ -93,7 +94,7 @@ const selectedRowLabel: ComputedRef<string> = computed((): string => tableConfig
           :key="`${link.label}-${link.url ?? 'disabled'}`"
           type="button"
           data-test="pagination-button"
-          :class="[tableConfig.classes.paginationButton, link.active ? 'bg-slate-100 text-slate-950' : 'bg-white text-slate-700', tableConfig.darkMode.enabled ? (link.active ? 'dark:bg-slate-800 dark:text-slate-100' : 'dark:bg-slate-900 dark:text-slate-200') : '']"
+          :class="[tableConfig.classes.paginationButton, link.active ? 'bg-slate-100 text-slate-950' : 'bg-white text-slate-700', isDark ? (link.active ? 'dark:bg-slate-800 dark:text-slate-100' : 'dark:bg-slate-900 dark:text-slate-200') : '']"
           :disabled="!link.url"
           @click="emit('page-click', link.url)"
         >

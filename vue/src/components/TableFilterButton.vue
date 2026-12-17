@@ -61,7 +61,7 @@ const label = computed(() => {
       buttonClasses,
       { 'bg-slate-100 dark:bg-slate-700/60 border-slate-400 dark:border-slate-600': open, [darkClass]: isDark }
     ]"
-    :data-dark-mode="isDark ? 'enabled' : undefined"
+    :data-dark-mode="isDark ? 'enabled' : 'disabled'"
     leading-icon="filter"
     @click="$emit('toggle')"
   >

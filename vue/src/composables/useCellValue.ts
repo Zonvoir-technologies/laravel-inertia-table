@@ -1,11 +1,32 @@
-import { computed, type ComputedRef } from 'vue';
+import { computed, unref, type ComputedRef, type MaybeRef } from 'vue';
 import type { TableCellValue, TableColumn, TableMetaValue, TableRow } from '../types/table';
 
-export function useRawValue(column: TableColumn, row: TableRow): ComputedRef<TableCellValue> {
-  return computed((): TableCellValue => (row[column.attribute] ?? column.defaultValue) as TableCellValue);
+export type MaybeGetter<T> = T | (() => T) | MaybeRef<T>;
+
+function resolve<T>(val: MaybeGetter<T>): T {
+  if (typeof val === 'function') {
+    return (val as () => T)();
+  }
+  return unref(val) as T;
 }
 
-export function useDisplayValue(column: TableColumn, row: TableRow): ComputedRef<string> {
+export function useRawValue(
+  column: MaybeGetter<TableColumn>,
+  row: MaybeGetter<TableRow>
+): ComputedRef<TableCellValue> {
+  return computed((): TableCellValue => {
+    const c = resolve(column);
+    const r = resolve(row);
+    if (!c || !r) return (c?.defaultValue ?? null) as TableCellValue;
+    const attr = c.attribute || c.key || c.name || '';
+    return (r[attr] ?? c.defaultValue) as TableCellValue;
+  });
+}
+
+export function useDisplayValue(
+  column: MaybeGetter<TableColumn>,
+  row: MaybeGetter<TableRow>
+): ComputedRef<string> {
   const rawValue: ComputedRef<TableCellValue> = useRawValue(column, row);
 
   return computed((): string => {

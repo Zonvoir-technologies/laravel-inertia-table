@@ -373,7 +373,7 @@ describe('TableActions dispatch', () => {
     expect(wrapper.emitted('executed')?.[0]?.[0]).toMatchObject({ action: { key: 'custom' } });
 
     await buttons[1].trigger('click');
-    expect(open).toHaveBeenCalledWith('https://example.test', '_blank');
+    expect(open).toHaveBeenCalledWith('https://example.test', '_blank', 'noopener,noreferrer');
 
     await buttons[2].trigger('click');
     expect(router.visit).toHaveBeenCalledWith('/users/archive', expect.objectContaining({

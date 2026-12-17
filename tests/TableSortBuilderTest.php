@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Zonvoir\InertiaTable\Enums\Direction;
 use Zonvoir\InertiaTable\ResolvedTableQueryColumn;
 use Zonvoir\InertiaTable\TableQueryMetadata;
 use Zonvoir\InertiaTable\TableSortBuilder;
@@ -87,7 +88,7 @@ it('leaves queries unchanged when a relation sort cannot be resolved safely', fu
     'unsafe nested segment' => 'author.bad-name.title',
 ]);
 
-it('sorts through has-many relations while retaining authors without posts', function (): void {
+it('sorts through has-many relations while retaining authors without posts', function (Direction $direction): void {
     $first = TestAuthor::query()->create(['name' => 'First']);
     $second = TestAuthor::query()->create(['name' => 'Second']);
     $empty = TestAuthor::query()->create(['name' => 'No posts']);
@@ -97,11 +98,15 @@ it('sorts through has-many relations while retaining authors without posts', fun
     $query = TestAuthor::query();
     app(TableSortBuilder::class)->apply($query, new TableQueryMetadata([
         new ResolvedTableQueryColumn('post', 'posts.title', false, true),
-    ]), 'post', 'desc');
+    ]), 'post', $direction->value);
 
-    expect($query->get()->modelKeys())->toBe([$second->id, $first->id, $empty->id])
+    $expected = $direction === Direction::ASCENDING
+        ? [$empty->id, $first->id, $second->id]
+        : [$second->id, $first->id, $empty->id];
+
+    expect($query->get()->modelKeys())->toBe($expected)
         ->and($query->getQuery()->columns)->toBe(['zonvoir_test_authors.*']);
-});
+})->with([Direction::ASCENDING, Direction::DESCENDING]);
 
 it('sorts through has-one relations without replacing an explicit select', function (): void {
     $first = TestAuthor::query()->create(['name' => 'First']);

@@ -2,6 +2,7 @@ import { computed, ref, unref, type ComputedRef, type MaybeRef, type Ref } from 
 import { router } from '@inertiajs/vue3';
 import { normalizeTable } from '../helpers/normalizeTable';
 import { visitUrl } from '../helpers/visitUrl';
+import { openExternalUrl, safeNavigationUrl, sameOriginUrl } from '../helpers/safeUrl';
 import type { TableAction, TableDefinition, TableMetaValue, TableResource, TableRow, TableRowKey } from '../types/table';
 
 export type ActionExecutionPayload = { action: TableAction; response?: TableMetaValue };
@@ -161,13 +162,15 @@ export function useActions<T extends TableRow = TableRow>(
 
   const performAction = (action: TableAction, keys: TableRowKey[] = currentSelectedKeys(), selectionMode: ActionSelectionMode = currentSelectionMode()): void => {
     if (action.url?.url) {
+      const url = safeNavigationUrl(action.url.url);
+      if (!url) return;
       if (action.url.target) {
-        window.open(action.url.url, action.url.target);
+        openExternalUrl(url, action.url.target);
         options.onExecuted?.({ action });
         return;
       }
 
-      visitUrl(action.url.url, {
+      visitUrl(url, {
         method: action.url.method ?? 'get',
         preserveScroll: action.url.preserveScroll ?? false,
         preserveState: action.url.preserveState ?? false
@@ -186,8 +189,11 @@ export function useActions<T extends TableRow = TableRow>(
       return;
     }
 
+    const endpoint = sameOriginUrl(action.endpoint);
+    if (!endpoint) return;
+
     loadingAction.value = action.key;
-    router.visit(action.endpoint, {
+    router.visit(endpoint, {
       method: 'post',
       data: {
         table: currentTable.meta.table,
