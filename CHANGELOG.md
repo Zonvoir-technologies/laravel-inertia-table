@@ -7,8 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Docs**: `/llms-full.txt`, the full text of every documentation page as Markdown in one file, regenerated from the doc pages on every docs build.
+- **Docs**: SEO validator checks for `llms.txt` (broken links, unlisted pages, version matches `vue/package.json`, pricing matches the homepage plans) and `llms-full.txt` (every page included, no unconverted HTML or lost inline code).
+
 ### Changed
-- **Docs**: Rewrote `llms.txt` (Core vs Pro editions, quick start, AI assistant notes) and added `llms.txt` link, version, and pricing checks to the SEO validator.
+- **Docs**: Rewrote `llms.txt` with Core vs Pro editions, a quick start, the `ZonvoirTable` component name, `DateTimeFilter`, and notes for AI assistants.
+- **Release**: The release procedure now includes updating the version in `docs/public/llms.txt`.
+
+### Fixed
+- **Docs**: The example issue template on the Troubleshooting page no longer breaks out of its code block.
 
 ## [1.2.1] - 2026-12-17
 

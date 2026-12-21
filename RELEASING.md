@@ -84,6 +84,7 @@ Before creating a release, complete and verify the following on your local machi
    npm install --package-lock-only
    cd ..
    ```
+   Update the **Current repo version** fact in `docs/public/llms.txt` to the same `<version>`. The docs build (`npm run build` in `docs/`) fails if it does not match `vue/package.json`.
 
 4. **Update CHANGELOG.md**:
    Add a new section `## [<version>] - YYYY-MM-DD` detailing all additions, changes, and fixes.

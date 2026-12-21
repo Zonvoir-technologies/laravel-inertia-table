@@ -346,6 +346,9 @@ if (!fs.existsSync(llmsFullPath)) {
       if (marker && marker[0] === fence[0] && marker.length >= fence.length && line.trim() === marker) fence = null;
     } else if (/<\/?(div|span|svg|details|summary|p|ul|li|a|code|pre|strong)\b[^>]*>/i.test(line)) {
       errors.push(`[llms-full.txt] Unconverted HTML on line ${index + 1}: ${line.trim().slice(0, 120)}`);
+    } else if (/(^|[\s(])``([\s|.,;:)]|$)/.test(line)) {
+      // An empty inline code span means the HTML conversion stripped its contents.
+      errors.push(`[llms-full.txt] Empty inline code (content lost in conversion) on line ${index + 1}: ${line.trim().slice(0, 120)}`);
     }
   });
 }

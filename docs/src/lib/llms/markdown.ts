@@ -72,7 +72,14 @@ export function toPlainMarkdown(body: string): string {
   let fence: string | null = null;
 
   const flushProse = () => {
-    if (buffer.length) parts.push(htmlToMarkdown(buffer.join('\n')));
+    if (!buffer.length) return;
+    // Protect Markdown inline code (e.g. `<script setup>` or `<=`) so tag stripping
+    // cannot eat its contents; restore it after the HTML has been converted.
+    const codeSpans: string[] = [];
+    const protectedProse = buffer
+      .join('\n')
+      .replace(/(`+)(?!`)([^\n]*?[^`\n])\1(?!`)/g, (span) => `\u0000${codeSpans.push(span) - 1}\u0000`);
+    parts.push(htmlToMarkdown(protectedProse).replace(/\u0000(\d+)\u0000/g, (_, index) => codeSpans[Number(index)]));
     buffer = [];
   };
 
