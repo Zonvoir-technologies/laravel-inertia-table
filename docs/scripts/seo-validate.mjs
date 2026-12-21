@@ -251,7 +251,7 @@ if (!fs.existsSync(llmsPath)) {
   for (const route of routes) {
     if (route === '/' || route === '/404.html' || route === '/404/') continue;
     if (!llmsRoutes.has(route)) {
-      warnings.push(`[llms.txt] Built route is not referenced in llms.txt: https://zonvoir-table.com${route}`);
+      errors.push(`[llms.txt] Documentation page is not listed in llms.txt: https://zonvoir-table.com${route}`);
     }
   }
 
@@ -337,14 +337,16 @@ if (!fs.existsSync(llmsFullPath)) {
     }
   }
 
-  // Raw HTML from doc pages must be converted to Markdown, except inside code fences.
+  // Raw HTML from doc pages must be converted to Markdown. Code fences and inline code
+  // (e.g. "use `<div>` as the wrapper") legitimately contain tags, so they are skipped.
+  const stripInlineCode = (line) => line.replace(/(`+)(?!`)([^\n]*?[^`\n])\1(?!`)/g, '');
   let fence = null;
   llmsFullContent.split('\n').forEach((line, index) => {
     const marker = line.match(/^\s*(`{3,}|~{3,})/)?.[1];
     if (fence === null && marker) fence = marker;
     else if (fence !== null) {
       if (marker && marker[0] === fence[0] && marker.length >= fence.length && line.trim() === marker) fence = null;
-    } else if (/<\/?(div|span|svg|details|summary|p|ul|li|a|code|pre|strong)\b[^>]*>/i.test(line)) {
+    } else if (/<\/?(div|span|svg|details|summary|p|ul|li|a|code|pre|strong)\b[^>]*>/i.test(stripInlineCode(line))) {
       errors.push(`[llms-full.txt] Unconverted HTML on line ${index + 1}: ${line.trim().slice(0, 120)}`);
     } else if (/(^|[\s(])``([\s|.,;:)]|$)/.test(line)) {
       // An empty inline code span means the HTML conversion stripped its contents.

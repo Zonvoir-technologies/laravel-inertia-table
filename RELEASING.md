@@ -123,7 +123,7 @@ Before creating a release, complete and verify the following on your local machi
 8. **Commit and push release preparation**:
    ```bash
    git checkout -b release/v<version>
-   git add vue/package.json vue/package-lock.json CHANGELOG.md
+   git add vue/package.json vue/package-lock.json CHANGELOG.md docs/public/llms.txt
    git commit -m "chore(release): prepare v<version>"
    git push origin release/v<version>
    ```
