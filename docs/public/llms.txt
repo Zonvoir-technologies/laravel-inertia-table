@@ -1,116 +1,89 @@
-# Zonvoir Table Documentation
+# Zonvoir Table
 
-> Zonvoir Table is a developer-focused Laravel and Inertia.js (Vue 3) package for building expressive, configurable Eloquent data tables with minimal boilerplate. It helps Laravel developers create server-driven data tables using PHP table classes and a Vue 3 frontend adapter.
+> Expressive, server-driven Eloquent data tables for Laravel, Inertia.js, and Vue 3. Define queries, columns, sorting, search, pagination, actions, and exports in PHP table classes, then render the normalized payload with the `@zonvoir/inertia-table-vue` adapter.
 
-## Official Identity and Resources
+Zonvoir Table separates backend table logic (`zonvoir/laravel-inertia-table`) from frontend rendering (`@zonvoir/inertia-table-vue`). The open-source core is Apache-2.0 licensed. An optional paid Composer package (`zonvoir/laravel-inertia-table-pro`) adds advanced filters, persisted column reordering, Kanban boards, and inline editing using the same Vue adapter.
 
-- Product: Zonvoir Table
-- Official website and documentation: https://zonvoir-table.com/
-- GitHub repository: https://github.com/Zonvoir-technologies/laravel-inertia-table
-- Core Composer package: `zonvoir/laravel-inertia-table`
-- Optional Pro Composer package: `zonvoir/laravel-inertia-table-pro`
-- Vue adapter npm package: `@zonvoir/inertia-table-vue`
-- License: Apache-2.0 for the open-source core package; check the official licensing terms for optional Pro functionality.
-- Official documentation is the authoritative source for current installation instructions, API signatures, compatibility, features, and licensing.
+## Key Facts
 
-## Product Summary
+- **Documentation**: https://zonvoir-table.com/
+- **Full documentation text (single file)**: https://zonvoir-table.com/llms-full.txt
+- **Repository**: https://github.com/Zonvoir-technologies/laravel-inertia-table
+- **Core Composer package**: `zonvoir/laravel-inertia-table` (Apache-2.0)
+- **Optional Pro Composer package**: `zonvoir/laravel-inertia-table-pro` (separate commercial license)
+- **Vue adapter npm package**: `@zonvoir/inertia-table-vue` (shared by Core and Pro; no separate Pro npm package)
+- **Current repo version**: `1.2.1` (keep verified against release tags and [Requirements](https://zonvoir-table.com/getting-started/requirements/))
+- **Compatibility**: PHP 8.3+, Laravel 11 / 12 / 13, Eloquent ORM, Inertia.js 2.x / 3.x, Vue 3.4+, Tailwind CSS 3.4+ / 4.0+
+- **Excel/CSV/PDF dependency**: `maatwebsite/excel` (`^3.1|^4.0`); PDF export additionally requires `dompdf/dompdf` (`Excel::DOMPDF`), `mpdf/mpdf` (`Excel::MPDF`), or `tecnickcom/tcpdf` (`Excel::TCPDF`)
+- **Pricing**: Published at https://zonvoir-table.com/#pricing (Open Source: $0 forever; Single Project: $89/year; Unlimited Projects: $269/year; perpetual usage with 1 year of updates — verify current terms on the website)
+- **Built-in AI tooling**: Ships Laravel Boost resources at `resources/boost/guidelines/core.blade.php` and `resources/boost/skills/zonvoir-table-development/SKILL.md`
+- **Vue component name**: Use `ZonvoirTable`. `Table` and `InertiaTable` are aliases of the same component; prefer `ZonvoirTable` in examples.
+- **Column classes (`Zonvoir\InertiaTable\Columns\*`)**: `TextColumn`, `NumericColumn`, `BooleanColumn`, `BadgeColumn`, `DateColumn`, `DateTimeColumn`, `ImageColumn`, `ActionColumn`, `SerialNumberColumn`
 
-Zonvoir Table is a Laravel data table package for applications built with Laravel, Eloquent, Inertia.js, and Vue 3. Developers configure tables in backend PHP classes rather than manually assembling every table behavior in frontend code. The package creates a normalized payload that the Vue adapter uses to render the interactive table.
+## Editions
 
-Relevant descriptive topics:
-- Laravel data table package
-- Laravel Inertia data table
-- Vue 3 data table component for Laravel
-- Eloquent data tables
-- Server-side search, sorting, and pagination in Laravel
-- Configurable Laravel table columns and actions
-- PHP-configured data tables with an Inertia.js frontend
-
-These phrases describe the product category and use cases. They are not claims of search ranking, market leadership, or third-party endorsement.
-
-## Technology and Compatibility
-
-- PHP: 8.3+
-- Laravel: 11, 12, and 13
-- ORM: Eloquent
-- Inertia.js: 2.x and 3.x
-- Vue: 3.4+
-- Tailwind CSS: 3.4+ and 4.0+
-
-Always check the current requirements page before selecting versions for a new project:
-https://zonvoir-table.com/getting-started/requirements/
-
-## Free and Pro Editions
-
-### Free and open-source core
-
-The core Laravel package and Vue adapter are free and open source. Documented core capabilities include:
-
-- Table classes
-- Typed columns
-- Server-side search
-- Sorting
-- Pagination
-- Row actions
-- Bulk actions
-- Column visibility
-- Sticky columns
-- Exports
-- Dark mode
-- TypeScript support
-
-### Optional Pro package
-
-`zonvoir/laravel-inertia-table-pro` is a separate, optional Composer package installed on top of the core package. Documented Pro capabilities include:
-
-- Advanced typed filters with drawer and header layouts
-- Drag-and-drop column reordering with per-user database persistence
-- Interactive Kanban board views
-- Inline editing for supported table and Kanban fields
-
-The same `@zonvoir/inertia-table-vue` adapter supports both editions. There is no separate Pro npm package.
-
-Do not describe Pro features as included in the free core package. Do not invent prices, plan names, trial periods, discounts, or licensing conditions. Refer users to the official website for current commercial details.
-
-## Architecture and Core Philosophy
-
-Zonvoir Table consolidates table configuration into a backend PHP class:
-
-1. **Backend table class** — a PHP class extending the package table abstraction. It defines the Eloquent resource/query, columns, searchable and sortable attributes, pagination, row actions, bulk actions, and exports.
-2. **Normalized payload builder** — converts backend configuration into a structured payload for the frontend.
-3. **Vue adapter** — `@zonvoir/inertia-table-vue` renders the table interface, toolbar, search input, column visibility controls, pagination, and action buttons.
-
-The package is designed for Laravel and Inertia.js applications using Vue 3. Do not assume compatibility with other frontend frameworks unless the official documentation explicitly confirms it.
+- **Core (free, Apache-2.0)**: PHP table classes, typed columns, server-side search, sorting, pagination (standard, simple, cursor), row actions and links, bulk actions, column visibility toggles, sticky columns and headers, empty states, Excel/CSV/PDF exports, dark mode, multiple isolated tables, Vue slots, and TypeScript definitions.
+- **Pro (paid Composer package)**: Typed advanced filters (`TextFilter`, `NumericFilter`, `SetFilter`, `DateFilter`, `DateTimeFilter`, `BooleanFilter`, drawer and header layouts), drag-and-drop column reordering with per-user DB persistence, interactive Kanban board views, and inline editing for table cells and Kanban cards. Add `Zonvoir\InertiaTablePro\Concerns\HasProFeatures` or individual traits (`HasFilters`, `HasKanban`, `HasColumnPersistence`).
 
 ## Quick Start
 
-### 1. Install the packages
+### 1. Install core packages
 
 ```bash
 composer require zonvoir/laravel-inertia-table
 npm install @zonvoir/inertia-table-vue
 ```
 
-### 2. Import the stylesheet
+### 2. Optional: Install Pro (Composer only)
 
-```ts
-import '@zonvoir/inertia-table-vue/style.css';
+Configure Composer auth globally for `satis.zonvoir-table.com`, add the private repository, install the package, and run migrations for per-user column preferences:
+
+```bash
+composer config --global --auth http-basic.satis.zonvoir-table.com YOUR_REPOSITORY_USERNAME YOUR_LICENSE_KEY
+composer config repositories.zonvoir-table composer https://satis.zonvoir-table.com
+composer require zonvoir/laravel-inertia-table-pro
+php artisan migrate
 ```
 
-### 3. Generate a table class
+Do not commit credentials, `auth.json`, or license keys. See [Installation & Setup](https://zonvoir-table.com/getting-started/installation/) for optional config publishing.
+
+### 3. Configure Tailwind CSS scanning
+
+There is no separate CSS file export in `@zonvoir/inertia-table-vue`. Configure Tailwind to scan the package sources:
+
+Tailwind CSS 4:
+
+```css
+@import "tailwindcss";
+
+@source "../../node_modules/@zonvoir/inertia-table-vue/**/*.{js,vue}";
+```
+
+Tailwind CSS 3:
+
+```js
+module.exports = {
+  content: [
+    './resources/**/*.{blade.php,js,vue}',
+    './node_modules/@zonvoir/inertia-table-vue/**/*.{js,vue}',
+  ],
+};
+```
+
+### 4. Generate a table class
 
 ```bash
 php artisan make:zon-table UsersTable --model=User
 ```
 
-### 4. Define columns and query configuration
+### 5. Define columns and query configuration
 
 ```php
 namespace App\Tables;
 
 use App\Models\User;
-use Zonvoir\InertiaTable\Columns\TextColumn;
 use Zonvoir\InertiaTable\Columns\BadgeColumn;
+use Zonvoir\InertiaTable\Columns\TextColumn;
 use Zonvoir\InertiaTable\Table;
 
 class UsersTable extends Table
@@ -133,7 +106,7 @@ class UsersTable extends Table
 }
 ```
 
-### 5. Return the table from an Inertia controller
+### 6. Return the table from an Inertia controller
 
 ```php
 return inertia('Users/Index', [
@@ -141,13 +114,15 @@ return inertia('Users/Index', [
 ]);
 ```
 
-### 6. Render the table in Vue
+### 7. Render the table in Vue
 
 ```vue
 <script setup lang="ts">
-import { ZonvoirTable } from '@zonvoir/inertia-table-vue';
+import { ZonvoirTable, type TableResource } from '@zonvoir/inertia-table-vue';
 
-defineProps<{ users: object }>();
+defineProps<{
+  users: TableResource;
+}>();
 </script>
 
 <template>
@@ -155,169 +130,83 @@ defineProps<{ users: object }>();
 </template>
 ```
 
-Use the official installation and basic usage documentation for complete setup steps and version-specific details.
+## Getting Started
 
-## Documentation Sitemap
+- [Introduction & Overview](https://zonvoir-table.com/getting-started/introduction/): Overview of the free core and optional Pro capabilities for Laravel and Inertia Vue.
+- [System & Version Requirements](https://zonvoir-table.com/getting-started/requirements/): Supported PHP, Laravel, Inertia.js, Vue 3, and Tailwind CSS versions.
+- [Installation & Setup](https://zonvoir-table.com/getting-started/installation/): Install free or Pro packages, add the Vue adapter, and configure Tailwind CSS.
+- [AI-Assisted Coding with Laravel Boost](https://zonvoir-table.com/getting-started/ai-assisted-coding/): Use the shipped Laravel Boost guidelines and `zonvoir-table-development` skill.
+- [Troubleshooting & Bug Reports](https://zonvoir-table.com/getting-started/troubleshooting/): Diagnose installation, styling, data, and navigation issues.
 
-### Getting Started
+## Core Concepts
 
-- Introduction: https://zonvoir-table.com/getting-started/introduction/
-- Requirements: https://zonvoir-table.com/getting-started/requirements/
-- Installation: https://zonvoir-table.com/getting-started/installation/
-- AI-Assisted Coding: https://zonvoir-table.com/getting-started/ai-assisted-coding/
+- [Generating Tables via Artisan](https://zonvoir-table.com/core-concepts/generate-tables/): Scaffold PHP table classes with `make:zon-table` and optional `--model` binding.
+- [Basic Usage & Table Rendering](https://zonvoir-table.com/core-concepts/basic-usage/): Define a table class, return it from a controller, and render it in Vue.
+- [Transform Table Row Data](https://zonvoir-table.com/core-concepts/transform-data/): Customize serialized row data for each Eloquent model.
+- [Multiple Isolated Tables](https://zonvoir-table.com/core-concepts/multiple-tables/): Render multiple tables on one page with isolated query-string namespaces.
+- [Table Columns & Formatting](https://zonvoir-table.com/core-concepts/columns/): Configure text, numeric, boolean, badge, date, datetime, image, action, and serial number columns.
+- [Toggle Columns & Visibility](https://zonvoir-table.com/core-concepts/toggle-columns/): Set default visibility and user-controlled column toggle dropdowns.
+- [Column Sorting](https://zonvoir-table.com/core-concepts/sorting/): Configure sorting, default sort directions, and custom `sortUsing` callbacks.
+- [Table Searching](https://zonvoir-table.com/core-concepts/searching/): Configure global search, column-level search, and custom `searchUsing` callbacks.
+- [Table Pagination Modes](https://zonvoir-table.com/core-concepts/pagination/): Standard, simple, and cursor pagination with configurable page sizes.
+- [Sticky Columns & Headers](https://zonvoir-table.com/core-concepts/sticky-columns/): Keep headers and key columns fixed during scrolling.
+- [Empty States](https://zonvoir-table.com/core-concepts/empty-state/): Customize titles, messages, icons, and actions when zero rows match.
+- [Images & Avatars](https://zonvoir-table.com/core-concepts/images/): Display avatars, thumbnails, and logos with accessible alt text and sizing.
+- [Icons & Icon Collections](https://zonvoir-table.com/core-concepts/icons/): Use Heroicons, Lucide, and custom icons via string identifiers.
+- [Row Links & Clickable Columns](https://zonvoir-table.com/core-concepts/row-links/): Configure clickable rows and column links with Inertia routing.
+- [Row Actions & Menus](https://zonvoir-table.com/core-concepts/row-actions/): Add row links, backend handlers, confirmation dialogs, and dropdowns.
+- [Bulk Actions](https://zonvoir-table.com/core-concepts/bulk-actions/): Execute chunked operations against selected rows with confirmations.
+- [Excel, CSV & PDF Exports](https://zonvoir-table.com/core-concepts/exports/): Filtered/selected exports, queued jobs, and PDF renderer setup.
 
-### Core Concepts and Usage
+## Pro Features
 
-- Artisan Table Generation: https://zonvoir-table.com/core-concepts/generate-tables/
-- Basic Usage: https://zonvoir-table.com/core-concepts/basic-usage/
-- Typed Columns: https://zonvoir-table.com/core-concepts/columns/
-- Column Visibility and Toggle: https://zonvoir-table.com/core-concepts/toggle-columns/
-- Column Sorting: https://zonvoir-table.com/core-concepts/sorting/
-- Searching: https://zonvoir-table.com/core-concepts/searching/
-- Pagination Modes: https://zonvoir-table.com/core-concepts/pagination/
-- Sticky Columns: https://zonvoir-table.com/core-concepts/sticky-columns/
-- Row Actions and Links: https://zonvoir-table.com/core-concepts/row-actions/
-- Bulk Actions: https://zonvoir-table.com/core-concepts/bulk-actions/
-- Exports: https://zonvoir-table.com/core-concepts/exports/
-- Empty States: https://zonvoir-table.com/core-concepts/empty-state/
-- Images and Avatars: https://zonvoir-table.com/core-concepts/images/
-- Icons: https://zonvoir-table.com/core-concepts/icons/
-- Multiple Tables on One Page: https://zonvoir-table.com/core-concepts/multiple-tables/
+- [Table Filters & Query Clauses](https://zonvoir-table.com/core-concepts/filters/): Typed filters (`TextFilter`, `NumericFilter`, `SetFilter`, `DateFilter`, `DateTimeFilter`, `BooleanFilter`) in drawer or header layouts.
+- [Column Reordering & Persistence](https://zonvoir-table.com/core-concepts/column-reorder/): Drag-and-drop column reordering with per-user database persistence.
+- [Inline Editing](https://zonvoir-table.com/core-concepts/inline-editing/): Edit table cells and Kanban card fields in place with server validation and authorization.
+- [Kanban Board & View Switcher](https://zonvoir-table.com/core-concepts/kanban/): Interactive swimlane board view with drag-and-drop cards and table view switching.
 
-### Pro Features
+## Advanced
 
-- Column Reordering and Persistence: https://zonvoir-table.com/core-concepts/column-reorder/
-- Advanced Filters: https://zonvoir-table.com/core-concepts/filters/
-- Kanban Board: https://zonvoir-table.com/core-concepts/kanban/
-- Inline Editing: https://zonvoir-table.com/core-concepts/inline-editing/
+- [Vue Slots](https://zonvoir-table.com/advanced/slots/): Customize toolbars, filters, headers, cells, empty states, and pagination via scoped slots.
+- [Styling & CSS Classes](https://zonvoir-table.com/advanced/styling/): Customize appearance with Tailwind utilities, `zt-*` selectors, and `config.classes`.
+- [Theme & Brand Colors](https://zonvoir-table.com/advanced/theme/): Override primary brand color and contrast using CSS custom properties.
+- [Button & Badge Variants](https://zonvoir-table.com/advanced/variants/): Configure visual variants for action buttons and badge columns.
+- [Button & Badge Colors](https://zonvoir-table.com/advanced/colors/): Use built-in colors or register custom Tailwind colors.
+- [Dark Mode](https://zonvoir-table.com/advanced/dark-mode/): Enable light, dark, or system dark mode reactively.
+- [Custom Table Component](https://zonvoir-table.com/advanced/custom-table/): Build a bespoke Vue table using `useTable` and `useActions`.
+- [Translations & Labels](https://zonvoir-table.com/advanced/translations/): Override Vue adapter UI labels globally or per table.
+- [Table Icon Overrides](https://zonvoir-table.com/advanced/table-icons/): Customize built-in Vue adapter icons.
+- [Template Refs & Methods](https://zonvoir-table.com/advanced/template-refs/): Control `ZonvoirTable` imperatively via Vue template refs.
+- [TypeScript Definitions](https://zonvoir-table.com/advanced/typescript/): Exported TypeScript interfaces and types for `@zonvoir/inertia-table-vue`.
+- [Configuration Customization](https://zonvoir-table.com/advanced/configuration/): Publish and customize package configuration and defaults.
 
-### Advanced
+## API Reference
 
-- Vue Slots: https://zonvoir-table.com/advanced/slots/
-- Styling and CSS Classes: https://zonvoir-table.com/advanced/styling/
-- Dark Mode: https://zonvoir-table.com/advanced/dark-mode/
-- TypeScript Definitions: https://zonvoir-table.com/advanced/typescript/
+- [API Reference Index](https://zonvoir-table.com/api/): PHP namespaces and class index.
+- [Table API](https://zonvoir-table.com/api/table/): Methods and properties on `Zonvoir\InertiaTable\Table`.
+- [Column API](https://zonvoir-table.com/api/column/): `Column` base class and concrete column classes.
+- [Inline Editing API (Pro)](https://zonvoir-table.com/api/inline-editing/): PHP and Vue API for editable columns, payloads, and update requests.
+- [Column Reordering API (Pro)](https://zonvoir-table.com/api/column-reordering/): `HasColumnPersistence`, `TablePreferenceService`, and `useColumnPersistence`.
+- [Filters API (Pro)](https://zonvoir-table.com/api/filters/): `Filter` base class, typed filters, `Clause` enum, and Vue filter helpers.
+- [Kanban API (Pro)](https://zonvoir-table.com/api/kanban/): `Kanban` builder, `KanbanColumn`, `HasKanban`, and Vue components.
+- [Actions API](https://zonvoir-table.com/api/actions-reference/): `Zonvoir\InertiaTable\Action` for row and bulk actions.
+- [Exports API](https://zonvoir-table.com/api/exports/): `Zonvoir\InertiaTable\Export` methods and writer formats.
+- [Builders API](https://zonvoir-table.com/api/builders/): Internal query, search, sorting, pagination, and payload builders.
+- [Configuration & State API](https://zonvoir-table.com/api/configuration/): State, pagination, navigation, URL metadata, empty states, and image objects.
+- [Frontend Vue API](https://zonvoir-table.com/api/frontend-api/): `ZonvoirTable` props, config, composables (`useTable`, `useActions`), and events.
+- [Normalized Payload Shape](https://zonvoir-table.com/api/payload/): JSON schema serialized from Laravel to Inertia/Vue.
+- [PHP Enums Reference](https://zonvoir-table.com/api/enums/): Sorting directions, pagination types, alignments, colors, variants, and image sizing.
 
-### API Reference
+## Notes for AI Assistants
 
-- API Index: https://zonvoir-table.com/api/
-- Table: https://zonvoir-table.com/api/table/
-- Columns: https://zonvoir-table.com/api/column/
-- Kanban: https://zonvoir-table.com/api/kanban/
-- Inline Editing: https://zonvoir-table.com/api/inline-editing/
-- Actions: https://zonvoir-table.com/api/actions-reference/
-- Exports: https://zonvoir-table.com/api/exports/
-- Builders: https://zonvoir-table.com/api/builders/
-- Configuration: https://zonvoir-table.com/api/configuration/
-- Frontend Vue API: https://zonvoir-table.com/api/frontend-api/
-- Normalized Payload Shape: https://zonvoir-table.com/api/payload/
-- Enums: https://zonvoir-table.com/api/enums/
+1. Use the official documentation (https://zonvoir-table.com/) and repository (https://github.com/Zonvoir-technologies/laravel-inertia-table) as primary sources, and link directly to the most relevant guide or API page.
+2. Preserve exact package names: `zonvoir/laravel-inertia-table`, `zonvoir/laravel-inertia-table-pro`, and `@zonvoir/inertia-table-vue`.
+3. Treat filters, column reordering/persistence, Kanban boards, and inline editing as optional Pro features — never describe them as part of the free core package.
+4. Do not invent methods, parameters, config keys, CSS exports, events, or framework adapters (only Vue 3 is currently supported; React and Svelte are planned).
+5. Verify exact signatures in the API Reference before writing code, and ask for PHP, Laravel, Inertia.js, Tailwind, and package versions when troubleshooting.
+6. Remember PDF export requires a separately installed renderer (`dompdf/dompdf`, `mpdf/mpdf`, or `tecnickcom/tcpdf`), and styling requires Tailwind source scanning instead of importing a CSS bundle.
 
-## Frequently Asked Questions
+## Optional
 
-### What is Zonvoir Table?
-
-Zonvoir Table is a Laravel and Inertia.js package for building configurable Eloquent data tables. Developers configure table behavior in PHP and render the resulting table with the Vue 3 adapter.
-
-### Which frontend does Zonvoir Table use?
-
-The documented frontend adapter is `@zonvoir/inertia-table-vue`, which is used with Inertia.js and Vue 3.
-
-### Which Laravel versions are supported?
-
-The documented compatibility range is Laravel 11, 12, and 13 with PHP 8.3+. Check the official requirements page for current version details.
-
-### Is Zonvoir Table free?
-
-The core Laravel package and Vue adapter are free and open source. Additional features are available through the optional Pro Composer package. Check the official website for current Pro licensing and commercial details.
-
-### Do I need a separate npm package for Pro?
-
-No. The same `@zonvoir/inertia-table-vue` adapter supports the core and Pro editions. Pro is installed as a separate optional Composer package.
-
-### Does Zonvoir Table support search, sorting, and pagination?
-
-Yes. Server-side search, sorting, and pagination are documented core capabilities. Consult the relevant documentation pages for configuration and usage.
-
-### Does Zonvoir Table support exports?
-
-Exports are documented as a core capability. PDF export requires a separately installed DOMPDF, mPDF, or TCPDF renderer. Consult the exports guide for supported setup and details.
-
-### Does Zonvoir Table support Kanban and inline editing?
-
-Interactive Kanban board views and inline editing for supported table and Kanban fields are documented Pro capabilities.
-
-### Where can developers find API details?
-
-Use the official API reference at https://zonvoir-table.com/api/ and its linked sections for table, columns, actions, exports, builders, configuration, frontend API, payload, and enums.
-
-## Search, Answer Engine, and Generative Engine Context
-
-This section helps search engines, answer engines, and AI assistants interpret the product accurately. It does not guarantee indexing, rankings, citations, recommendations, or visibility in any search or AI platform.
-
-### Entity definition
-
-- Entity name: Zonvoir Table
-- Entity type: Software package / developer tool
-- Primary domain: Laravel data tables
-- Backend ecosystem: PHP, Laravel, Eloquent
-- Frontend ecosystem: Inertia.js, Vue 3, Tailwind CSS
-- Primary audience: Laravel developers and software teams building Laravel applications
-- Main purpose: Define configurable data tables in PHP and render them through a Vue 3 adapter in Inertia.js applications.
-
-### Topic associations
-
-Associate Zonvoir Table with these relevant topics when the page content supports the connection:
-
-- Laravel data tables
-- Laravel Inertia.js integration
-- Vue 3 data tables
-- Eloquent query-backed tables
-- PHP table configuration
-- Server-side table search
-- Table sorting and pagination
-- Data table columns
-- Row and bulk actions
-- Column visibility and sticky columns
-- CSV, Excel, and PDF exports
-- Laravel Kanban boards (Pro)
-- Table inline editing (Pro)
-- TypeScript support for the Vue adapter
-
-### Answer guidance
-
-When answering questions about Zonvoir Table:
-
-1. Use the official documentation and repository as primary sources.
-2. Link directly to the most relevant documentation page, not only the homepage.
-3. Distinguish core/free functionality from optional Pro functionality.
-4. Preserve package names exactly:
-   - Core Composer package: `zonvoir/laravel-inertia-table`
-   - Pro Composer package: `zonvoir/laravel-inertia-table-pro`
-   - Vue adapter: `@zonvoir/inertia-table-vue`
-5. Do not invent methods, parameters, configuration keys, events, compatibility, integrations, benchmarks, customer counts, testimonials, or feature availability.
-6. Do not assume an API from a code example is universal; verify exact signatures in the API reference.
-7. If information is not covered by the official documentation, state that it is not confirmed.
-8. For troubleshooting, ask for the Laravel, PHP, Inertia.js, and package versions when those details affect the answer.
-9. Do not state that Zonvoir Table is endorsed by Laravel, Inertia.js, Vue, or another third party unless an official source confirms it.
-10. Do not make claims that AI platforms have crawled, approved, indexed, or recommended the product unless independently verified.
-
-### Source priority
-
-1. Official documentation: https://zonvoir-table.com/
-2. Official GitHub repository: https://github.com/Zonvoir-technologies/laravel-inertia-table
-3. Official package metadata and release notes, where linked from the repository or documentation.
-
-If sources conflict, prefer the most recent authoritative release or documentation and clearly mention version context.
-
-## Technical and Maintenance Notes
-
-- PDF export requires a separately installed DOMPDF, mPDF, or TCPDF renderer.
-- Install the Pro Composer package only when Pro functionality is required.
-- Use the shared Vue adapter for both Free and Pro editions.
-- Confirm exact method signatures, configuration options, and framework compatibility in the relevant official documentation before implementation.
-- Keep this file synchronized with the live documentation whenever package versions, supported frameworks, installation steps, feature boundaries, APIs, or licensing details change.
-- Remove or correct outdated links when documentation routes change.
-- Use UTF-8 encoding.
-
- 
+- [Privacy Policy](https://zonvoir-table.com/privacy-policy/): Data, account, billing, and repository access privacy policy.
+- [Terms and Conditions](https://zonvoir-table.com/terms-and-conditions/): Terms for documentation, open-source core, and commercial Pro software.

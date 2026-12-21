@@ -86,7 +86,7 @@ Remove credentials, tokens, and private customer data before posting.
 
 You can use the following dummy example as a guide when reporting an issue on GitHub:
 
-```markdown
+````markdown
 ### Title
 [Bug]: Search query resets pagination unexpectedly when filtering users
 
@@ -156,3 +156,4 @@ The footer still displays "Page 3 of 10" while the payload only contains 2 recor
 ```text
 // Paste any console errors, network response errors, or Laravel log traces here
 ```
+````

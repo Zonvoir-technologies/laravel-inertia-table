@@ -1,0 +1,98 @@
+const ENTITIES: Record<string, string> = {
+  '&amp;': '&',
+  '&lt;': '<',
+  '&gt;': '>',
+  '&quot;': '"',
+  '&#39;': "'",
+  '&apos;': "'",
+  '&nbsp;': ' ',
+  '&rarr;': '→',
+  '&larr;': '←',
+  '&middot;': '·',
+  '&bull;': '•',
+  '&mdash;': '—',
+  '&ndash;': '–',
+};
+
+export function decodeEntities(text: string): string {
+  return text
+    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)))
+    .replace(/&[a-z]+;|&#39;/gi, (entity) => ENTITIES[entity.toLowerCase()] ?? entity);
+}
+
+/**
+ * Convert the raw HTML that some doc pages embed (API method lists, hero banners,
+ * link cards) into plain Markdown. Text inside ``` fences is left untouched, because
+ * it holds code samples such as Vue templates whose tags must be preserved.
+ */
+function htmlToMarkdown(html: string): string {
+  let text = html
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<(svg|script|style)\b[\s\S]*?<\/\1>/gi, '')
+    .replace(/<pre[^>]*>\s*<code[^>]*>([\s\S]*?)<\/code>\s*<\/pre>/gi, (_, code) => `\n\n\`\`\`\n${decodeEntities(code).trim()}\n\`\`\`\n\n`)
+    .replace(/<summary[^>]*>([\s\S]*?)<\/summary>/gi, (_, inner) => `\n\n#### ${inner.trim()}\n\n`)
+    .replace(/<h([1-6])[^>]*>([\s\S]*?)<\/h\1>/gi, (_, level, inner) => `\n\n${'#'.repeat(Math.max(Number(level), 2))} ${inner.trim()}\n\n`)
+    .replace(/<code[^>]*>([\s\S]*?)<\/code>/gi, (_, code) => `\`${code}\``)
+    .replace(/<(strong|b)\b[^>]*>([\s\S]*?)<\/\1>/gi, (_, _tag, inner) => `**${inner.trim()}**`)
+    .replace(/<(em|i)\b[^>]*>([\s\S]*?)<\/\1>/gi, (_, _tag, inner) => `*${inner.trim()}*`)
+    .replace(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi, (_, href, inner) => {
+      const label = inner.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+      return label ? `[${label}](${href})` : '';
+    })
+    .replace(/<li[^>]*>/gi, '\n- ')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|div|ul|ol|li|details|section|table|tr|h[1-6])>/gi, '\n')
+    .replace(/<(p|div|ul|ol|details|section|table|tr)\b[^>]*>/gi, '\n')
+    .replace(/<\/?(td|th)\b[^>]*>/gi, ' ')
+    .replace(/<[^>]+>/g, '');
+
+  text = decodeEntities(text);
+
+  // HTML blocks are indented for readability in the source; that indentation would
+  // turn the text into Markdown code blocks, so strip it outside fences.
+  let inFence = false;
+  return text
+    .split('\n')
+    .map((line) => {
+      if (/^\s*```/.test(line)) {
+        inFence = !inFence;
+        return line.trim();
+      }
+      return inFence ? line : line.replace(/^[ \t]+/, '').replace(/[ \t]+$/, '');
+    })
+    .join('\n');
+}
+
+/** Turn a doc page's Markdown body into clean, LLM-friendly Markdown. */
+export function toPlainMarkdown(body: string): string {
+  const parts: string[] = [];
+  const lines = body.replace(/\r\n/g, '\n').split('\n');
+  let buffer: string[] = [];
+  let fence: string | null = null;
+
+  const flushProse = () => {
+    if (buffer.length) parts.push(htmlToMarkdown(buffer.join('\n')));
+    buffer = [];
+  };
+
+  for (const line of lines) {
+    const marker = line.match(/^\s*(`{3,}|~{3,})/)?.[1];
+    if (fence === null && marker) {
+      flushProse();
+      fence = marker;
+      parts.push(line);
+    } else if (fence !== null) {
+      parts.push(line);
+      if (marker && marker[0] === fence[0] && marker.length >= fence.length && line.trim() === marker) fence = null;
+    } else {
+      buffer.push(line);
+    }
+  }
+  flushProse();
+
+  return parts
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
