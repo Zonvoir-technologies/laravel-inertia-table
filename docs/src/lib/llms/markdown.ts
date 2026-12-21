@@ -27,10 +27,16 @@ export function decodeEntities(text: string): string {
  * it holds code samples such as Vue templates whose tags must be preserved.
  */
 function htmlToMarkdown(html: string): string {
+  // Convert <pre><code> blocks first and park them behind placeholders, so the tag and
+  // entity handling below cannot alter the code (e.g. strip a decoded `<T>` or bold `<b>`).
+  const codeBlocks: string[] = [];
   let text = html
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<(svg|script|style)\b[\s\S]*?<\/\1>/gi, '')
-    .replace(/<pre[^>]*>\s*<code[^>]*>([\s\S]*?)<\/code>\s*<\/pre>/gi, (_, code) => `\n\n\`\`\`\n${decodeEntities(code).trim()}\n\`\`\`\n\n`)
+    .replace(/<pre[^>]*>\s*<code[^>]*>([\s\S]*?)<\/code>\s*<\/pre>/gi, (_, code) => {
+      const source = decodeEntities(code.replace(/<[^>]+>/g, '')).trim();
+      return `\n\n\u0001${codeBlocks.push(`\`\`\`\n${source}\n\`\`\``) - 1}\u0001\n\n`;
+    })
     .replace(/<summary[^>]*>([\s\S]*?)<\/summary>/gi, (_, inner) => `\n\n#### ${inner.trim()}\n\n`)
     .replace(/<h([1-6])[^>]*>([\s\S]*?)<\/h\1>/gi, (_, level, inner) => `\n\n${'#'.repeat(Math.max(Number(level), 2))} ${inner.trim()}\n\n`)
     .replace(/<code[^>]*>([\s\S]*?)<\/code>/gi, (_, code) => `\`${code}\``)
@@ -47,7 +53,7 @@ function htmlToMarkdown(html: string): string {
     .replace(/<\/?(td|th)\b[^>]*>/gi, ' ')
     .replace(/<[^>]+>/g, '');
 
-  text = decodeEntities(text);
+  text = decodeEntities(text).replace(/\u0001(\d+)\u0001/g, (_, index) => codeBlocks[Number(index)]);
 
   // HTML blocks are indented for readability in the source; that indentation would
   // turn the text into Markdown code blocks, so strip it outside fences.
