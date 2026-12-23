@@ -347,7 +347,7 @@ public static function make(
 
 ## Serialization
 
-`SerializesExport::toArray()` and `jsonSerialize()` expose the frontend metadata used by the Vue adapter. Table metadata includes `exportEndpoint` only when `Table::exportsDefinition()` is not empty.
+`SerializesExport::toArray()` and `jsonSerialize()` expose the frontend metadata used by the frontend adapters. Table metadata includes `exportEndpoint` only when `Table::exportsDefinition()` is not empty.
 
 ## Guide
 

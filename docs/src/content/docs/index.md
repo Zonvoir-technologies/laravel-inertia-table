@@ -1,25 +1,25 @@
 ---
-title: Laravel Inertia Tables for Vue — Free & Pro
-description: Build Laravel Inertia tables for Vue with a free open-source core and optional Pro filters, column reordering, Kanban boards, and inline editing.
+title: Laravel Inertia Tables — Vue, React & Svelte
+description: Build Laravel Inertia tables for Vue, React, and Svelte with a free open-source core and optional Pro filters, column reordering, Kanban boards, and inline editing.
 template: splash
 head:
     - tag: title
-      content: Laravel Inertia Table for Vue — Free & Pro | Zonvoir Table
+      content: Laravel Inertia Table — Vue, React, Svelte | Zonvoir Table
     - tag: meta
       attrs:
           property: og:title
-          content: Laravel Inertia Table for Vue — Free & Pro | Zonvoir Table
+          content: Laravel Inertia Table — Vue, React, Svelte | Zonvoir Table
     - tag: meta
       attrs:
           property: og:description
-          content: Build Laravel Inertia tables for Vue with a free open-source core and optional Pro filters, column reordering, Kanban boards, and inline editing.
+          content: Build Laravel Inertia tables for Vue, React, and Svelte with a free open-source core and optional Pro filters, column reordering, Kanban boards, and inline editing.
     - tag: meta
       attrs:
           property: og:type
           content: website
 hero:
-    title: Laravel Inertia <br />Tables for <span>Vue.</span>
-    tagline: Start with the complete free, open-source table package for Laravel, Inertia and Vue. Pro adds advanced filters, persisted column order, Kanban boards, and inline editing.
+    title: Laravel Inertia <br />Tables for <span>Vue, React &amp; Svelte.</span>
+    tagline: Start with the complete free, open-source table package for Laravel and Inertia with first-party Vue, React, and Svelte adapters. Pro adds advanced filters, persisted column order, Kanban boards, and inline editing.
     actions:
         - text: Start building
           link: /getting-started/installation/
@@ -50,32 +50,34 @@ hero:
 <div class="zv-ledger-row live" role="row"><span>03</span><span>Search &amp; Sort</span><span>Query</span><span><em>Live</em></span></div>
 <div class="zv-ledger-row filtered" role="row"><span>04</span><span>Advanced Table Filters</span><span>Query</span><span><em>Pro</em></span></div>
 <div class="zv-ledger-row cursor" role="row"><span>05</span><span>Pagination</span><span>Query</span><span><em>Standard / Cursor</em></span></div>
-<div class="zv-ledger-row interactive" role="row"><span>06</span><span>Row &amp; Bulk Actions</span><span>Vue</span><span><em>Interactive</em></span></div>
-<div class="zv-ledger-row interactive" role="row"><span>07</span><span>Column Visibility &amp; Sticky</span><span>Vue</span><span><em>Interactive</em></span></div>
-<div class="zv-ledger-row interactive" role="row"><span>08</span><span>Column Reordering</span><span>Vue</span><span><em>Pro</em></span></div>
+<div class="zv-ledger-row interactive" role="row"><span>06</span><span>Row &amp; Bulk Actions</span><span>Frontend</span><span><em>Interactive</em></span></div>
+<div class="zv-ledger-row interactive" role="row"><span>07</span><span>Column Visibility &amp; Sticky</span><span>Frontend</span><span><em>Interactive</em></span></div>
+<div class="zv-ledger-row interactive" role="row"><span>08</span><span>Column Reordering</span><span>Frontend</span><span><em>Pro</em></span></div>
 <div class="zv-ledger-row filtered" role="row"><span>09</span><span>Excel, CSV &amp; PDF Exports</span><span>Server</span><span><em>Filtered / Selected</em></span></div>
 <div class="zv-ledger-row generated" role="row"><span>10</span><span>TypeScript Types</span><span>Frontend</span><span><em>Generated</em></span></div>
-<div class="zv-ledger-row filtered" role="row"><span>11</span><span>Kanban Board</span><span>PHP + Vue</span><span><em>Pro</em></span></div>
-<div class="zv-ledger-row filtered" role="row"><span>12</span><span>Inline Editing</span><span>PHP + Vue</span><span><em>Pro</em></span></div>
+<div class="zv-ledger-row filtered" role="row"><span>11</span><span>Kanban Board</span><span>Full-stack</span><span><em>Pro</em></span></div>
+<div class="zv-ledger-row filtered" role="row"><span>12</span><span>Inline Editing</span><span>Full-stack</span><span><em>Pro</em></span></div>
 </div>
 
 </section>
 
-<section class="zv-code zv-code-wrapper" aria-label="Table definition and Vue adapter example">
+<section class="zv-code zv-code-wrapper" aria-label="Table definition and frontend adapter examples">
 <div class="zv-code-copy">
-<p class="zv-eyebrow">PHP Backend + Vue Adapter</p>
-<h2>Define in PHP. <span>Render in Vue.</span></h2>
-<p class="cd-desc">A single PHP class defines the Eloquent query, columns, URL state, row actions, and exports. In Vue, the first-party adapter renders a responsive, interactive data table with zero boilerplate.</p>
+<p class="zv-eyebrow">Backend Definition + First-Party Adapters</p>
+<h2>Define once. <span>Render in Vue, React, or Svelte.</span></h2>
+<p class="cd-desc">A single PHP class defines the Eloquent query, columns, URL state, row actions, and exports. First-party Vue 3, React 18/19, and Svelte 5 adapters render the normalized payload with zero boilerplate.</p>
 </div>
 
 <div class="zv-terminal-shell">
 <input class="hero-tab-radio" type="radio" name="hero-code-tab" id="hero-code-php" checked>
 <input class="hero-tab-radio" type="radio" name="hero-code-tab" id="hero-code-vue">
+<input class="hero-tab-radio" type="radio" name="hero-code-tab" id="hero-code-react">
+<input class="hero-tab-radio" type="radio" name="hero-code-tab" id="hero-code-svelte">
 
-<div class="terminal-window" aria-label="UsersTable PHP and Vue example">
+<div class="terminal-window" aria-label="UsersTable PHP, Vue, React, and Svelte examples">
 <div class="terminal-bar">
 <div class="terminal-dots"><span></span><span></span><span></span></div>
-<div class="terminal-tabs"><label for="hero-code-php" class="hero-tab-btn tab-btn-php"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span class="tab-label">UsersTable.php</span></label><label for="hero-code-vue" class="hero-tab-btn tab-btn-vue"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M2 3h3.5L12 14 18.5 3H22L12 21 2 3z" fill="#41B883"/><path d="M6.5 3h3.5L12 7 14 3h3.5L12 11.5 6.5 3z" fill="#35495E"/></svg><span class="tab-label">UsersIndex.vue</span></label></div>
+<div class="terminal-tabs"><label for="hero-code-php" class="hero-tab-btn tab-btn-php"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span class="tab-label">UsersTable.php</span></label><label for="hero-code-vue" class="hero-tab-btn tab-btn-vue"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M2 3h3.5L12 14 18.5 3H22L12 21 2 3z" fill="#41B883"/><path d="M6.5 3h3.5L12 7 14 3h3.5L12 11.5 6.5 3z" fill="#35495E"/></svg><span class="tab-label">UsersIndex.vue</span></label><label for="hero-code-react" class="hero-tab-btn tab-btn-react"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="2.1" fill="#087EA4"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" stroke="#087EA4" stroke-width="1.5"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" stroke="#087EA4" stroke-width="1.5" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" stroke="#087EA4" stroke-width="1.5" transform="rotate(120 12 12)"/></svg><span class="tab-label">UsersIndex.tsx</span></label><label for="hero-code-svelte" class="hero-tab-btn tab-btn-svelte"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path fill="#FF3E00" d="M18.6 5.4A5.1 5.1 0 0 0 11.4 4L7.1 6.7a4.6 4.6 0 0 0-2 4.7 4.7 4.7 0 0 0 .7 1.9 4.7 4.7 0 0 0-.7 3.5 5 5 0 0 0 7.1 3.7l4.3-2.7a4.6 4.6 0 0 0 2-4.7 4.7 4.7 0 0 0-.7-1.9 4.7 4.7 0 0 0 .8-5.8Z"/></svg><span class="tab-label">UsersIndex.svelte</span></label></div>
 </div>
 
 <div class="hero-code-pane pane-php">
@@ -108,6 +110,24 @@ hero:
 <span class="ln">7</span>  &lt;<b>template</b>&gt;
 <span class="ln">8</span>    &lt;<b>ZonvoirTable</b> :table="users" /&gt;
 <span class="ln">9</span>  &lt;/<b>template</b>&gt;</code></pre>
+</div>
+
+<div class="hero-code-pane pane-react">
+<pre><code><span class="ln">1</span>  <b>import</b> { ZonvoirTable, <b>type</b> TableResource } <b>from</b> '@zonvoir/inertia-table-react';
+<span class="ln">2</span>
+<span class="ln">3</span>  <b>export default function</b> UsersIndex({ users }: { users: TableResource }) {
+<span class="ln">4</span>      <b>return</b> &lt;<b>ZonvoirTable</b> table={users} /&gt;;
+<span class="ln">5</span>  }</code></pre>
+</div>
+
+<div class="hero-code-pane pane-svelte">
+<pre><code><span class="ln">1</span>  &lt;<b>script</b> lang="ts"&gt;
+<span class="ln">2</span>  <b>import</b> { ZonvoirTable, <b>type</b> TableResource } <b>from</b> '@zonvoir/inertia-table-svelte';
+<span class="ln">3</span>
+<span class="ln">4</span>  <b>let</b> { users }: { users: TableResource } = $props();
+<span class="ln">5</span>  &lt;/<b>script</b>&gt;
+<span class="ln">6</span>
+<span class="ln">7</span>  &lt;<b>ZonvoirTable</b> table={users} /&gt;</code></pre>
 </div>
 
 </div>
@@ -205,7 +225,7 @@ hero:
 <span class="ln">10</span> }</code></pre></div><p class="read-mr" style="margin-top: 1rem;"><a href="/core-concepts/filters/">Read the Filters Guide →</a></p></div></div>
 <div class="feature-panel panel-pagination"><p class="feature-breadcrumb">features <span>/</span> pagination.php</p><h2><span>#</span> Pagination</h2><p>Pagination configuration lives with the table, including allowed page sizes and pagination strategy.</p><div class="feature-content"><ul><li>Standard, simple, and cursor modes.</li><li>Configurable per-page options.</li><li>Normalized page, cursor, and per-page input.</li></ul><div class="terminal-window" aria-label="Pagination PHP example"><div class="terminal-bar"><span></span><span></span><span></span><strong>pagination.php</strong></div><pre><code><span class="ln">1</span>  <b>protected</b> ?int $defaultPerPage = 30;
 <span class="ln">2</span>  <b>protected</b> ?array $perPageOptions = [15, 30, 50];</code></pre></div><p class="read-mr" style="margin-top: 1rem;"><a href="/core-concepts/pagination/">Read the Pagination Guide →</a></p></div></div>
-<div class="feature-panel panel-actions"><p class="feature-breadcrumb">features <span>/</span> row-actions.php</p><h2><span>#</span> Row Actions & Links</h2><p>Actions and row URLs are serialized as metadata so Vue can render the right controls.</p><div class="feature-content"><ul><li>Return actions from `actions()`.</li><li>Use `Url` for route and Inertia metadata.</li><li>Support authorization, disabled, hidden, and confirm states.</li></ul><div class="terminal-window" aria-label="Row actions PHP example"><div class="terminal-bar"><span></span><span></span><span></span><strong>row-actions.php</strong></div><pre><code><span class="ln">1</span>  Action::make('Edit')
+<div class="feature-panel panel-actions"><p class="feature-breadcrumb">features <span>/</span> row-actions.php</p><h2><span>#</span> Row Actions & Links</h2><p>Actions and row URLs are serialized as metadata so your frontend adapter can render the right controls.</p><div class="feature-content"><ul><li>Return actions from `actions()`.</li><li>Use `Url` for route and Inertia metadata.</li><li>Support authorization, disabled, hidden, and confirm states.</li></ul><div class="terminal-window" aria-label="Row actions PHP example"><div class="terminal-bar"><span></span><span></span><span></span><strong>row-actions.php</strong></div><pre><code><span class="ln">1</span>  Action::make('Edit')
 <span class="ln">2</span>      ->url(<b>fn</b> ($user, $url) =&gt; $url->route('users.edit', $user));</code></pre></div><p class="read-mr" style="margin-top: 1rem;"><a href="/core-concepts/row-actions/">Read the Row Actions Guide →</a></p></div></div>
 <div class="feature-panel panel-bulk"><p class="feature-breadcrumb">features <span>/</span> bulk-actions.php</p><h2><span>#</span> Bulk Actions</h2><p>Bulk actions reuse the action API and execute against selected row keys.</p><div class="feature-content"><ul><li>Enable bulk mode with `asBulkAction()`.</li><li>Use `onlyAsBulkAction()` for bulk-only flows.</li><li>Control chunk size and strategy.</li></ul><div class="terminal-window" aria-label="Bulk actions PHP example"><div class="terminal-bar"><span></span><span></span><span></span><strong>bulk-actions.php</strong></div><pre><code><span class="ln">1</span>  Action::make('Archive')
 <span class="ln">2</span>      ->asBulkAction(chunkSize: 100)
@@ -264,7 +284,7 @@ hero:
 <div class="mb-4">
 <span class="inline-block text-[11px] font-bold tracking-wider uppercase text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 px-2.5 py-1 rounded-full mb-3">Community</span>
 <h3 class="m-0! text-2xl font-extrabold text-slate-900 dark:text-white border-0!">Open Source</h3>
-<p class="m-0! mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed min-h-[2.75rem]">The complete open-source package for Eloquent tables and Inertia Vue rendering.</p>
+<p class="m-0! mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed min-h-[2.75rem]">The complete open-source package for Eloquent tables and Inertia Vue, React, and Svelte rendering.</p>
 </div>
 <div class="flex items-baseline gap-1 mt-5 mb-1">
 <span class="text-2xl font-bold text-orange-500 dark:text-orange-400 leading-none">$</span>
@@ -617,7 +637,7 @@ Get Unlimited Projects
       <span class="docs-card-label">API REFERENCE</span>
       <h3 class="docs-card-title">Check exact signatures</h3>
       <div class="docs-card-dash"></div>
-      <p class="docs-card-text">Classes, methods, enum cases, callback signatures, and Vue exports.</p>
+      <p class="docs-card-text">Classes, methods, enum cases, callback signatures, and adapter exports.</p>
     </div>
     <div class="docs-card-wave">
       <svg viewBox="0 0 100 25" preserveAspectRatio="none"><path d="M0,25 C30,10 70,35 100,10 L100,25 L0,25 Z" fill="currentColor" opacity="0.08"></path></svg>
@@ -629,7 +649,7 @@ Get Unlimited Projects
 <div class="zv-section-header">
 <p class="zv-eyebrow">100% Free &amp; Open Source</p>
 <h2>Complete Laravel Inertia Table functionality. <span>Zero paywalls.</span></h2>
-<p class="zv-section-desc">Zonvoir Table is published under the permissive Apache License 2.0. The Laravel Eloquent backend package (<code>zonvoir/laravel-inertia-table</code>) and Inertia Vue 3 adapter (<code>@zonvoir/inertia-table-vue</code>) remain free for personal and commercial applications. Pro is an optional extension that adds advanced capabilities without restricting the core.</p>
+<p class="zv-section-desc">Zonvoir Table is published under the permissive Apache License 2.0. The Laravel Eloquent backend package (<code>zonvoir/laravel-inertia-table</code>) and first-party Vue, React, and Svelte adapters remain free for personal and commercial applications. Pro is an optional extension that adds advanced capabilities without restricting the core.</p>
 </div>
 
 <div class="zv-free-grid">
@@ -693,7 +713,7 @@ Get Unlimited Projects
 <div class="zv-section-header">
 <p class="zv-eyebrow">Developer FAQ</p>
 <h2>Clear answers for your <span>Laravel &amp; Inertia</span> stack.</h2>
-<p class="zv-section-desc">Everything you need to know about integrating Zonvoir Table into your Laravel Inertia Vue applications.</p>
+<p class="zv-section-desc">Everything you need to know about integrating Zonvoir Table into your Laravel Inertia Vue, React, or Svelte applications.</p>
 </div>
 
 <div class="zv-faq-list">
@@ -704,17 +724,17 @@ Get Unlimited Projects
 
 <div class="zv-faq-item">
 <h3>What stack versions does Zonvoir Table support?</h3>
-<p>Zonvoir Table is tested against modern releases: PHP 8.3+, Laravel 11, 12, and 13, Inertia.js 2.x and 3.x, Vue 3.4+, and Tailwind CSS 3.4+ or 4.0+. Full TypeScript type declarations are packaged with the Vue adapter. See the <a href="/getting-started/requirements/">Requirements guide</a> for details.</p>
+<p>Zonvoir Table is tested against modern releases: PHP 8.3+, Laravel 11, 12, and 13, Inertia.js 2.x and 3.x, Vue 3.4+, React 18/19, Svelte 5+, and Tailwind CSS 3.4+ or 4.0+. Full TypeScript type declarations are packaged with every frontend adapter. See the <a href="/getting-started/requirements/">Requirements guide</a> for details.</p>
 </div>
 
 <div class="zv-faq-item">
 <h3>How does server-side data fetching work without separate API routes?</h3>
-<p>You define tables using PHP classes (e.g., <code>UsersTable extends Table</code>). In your Inertia controller, return <code>UsersTable::make()</code>. The table orchestrates the Eloquent query, applies current search/sort/pagination filters from the request, and passes a normalized payload to your Vue template. The Inertia adapter updates the page via standard Inertia partial reloads.</p>
+<p>You define tables using PHP classes (e.g., <code>UsersTable extends Table</code>). In your Inertia controller, return <code>UsersTable::make()</code>. The table orchestrates the Eloquent query, applies current search/sort/pagination filters from the request, and passes a normalized payload to your Vue, React, or Svelte page. The adapter updates the page via standard Inertia partial reloads.</p>
 </div>
 
 <div class="zv-faq-item">
 <h3>Can I customize the design, colors, and cell components?</h3>
-<p>Yes. Zonvoir Table is styled with Tailwind CSS utility classes and includes built-in dark mode support. You can customize theme colors, apply column-level classes, or use Vue slots to render custom interactive components, avatars, status badges, and action dropdowns in any cell. Explore the <a href="/advanced/slots/">Slots guide</a> and <a href="/advanced/styling/">Styling guide</a>.</p>
+<p>Yes. Zonvoir Table is styled with Tailwind CSS utility classes and includes built-in dark mode support. You can customize theme colors, apply column-level classes, or use Vue slots, React render props/slots, or Svelte 5 snippets to render custom interactive components, avatars, status badges, and action dropdowns in any cell. Explore the <a href="/advanced/slots/">Slots guide</a> and <a href="/advanced/styling/">Styling guide</a>.</p>
 </div>
 </div>
 </section>
@@ -733,8 +753,18 @@ Get Unlimited Projects
 <span class="zv-eco-arrow">↗</span>
 </a>
 <a href="https://www.npmjs.com/package/@zonvoir/inertia-table-vue" target="_blank" rel="noopener noreferrer" class="zv-eco-link">
-<span class="zv-eco-badge">npm</span>
+<span class="zv-eco-badge">npm · Vue</span>
 <strong>@zonvoir/inertia-table-vue</strong>
+<span class="zv-eco-arrow">↗</span>
+</a>
+<a href="https://www.npmjs.com/package/@zonvoir/inertia-table-react" target="_blank" rel="noopener noreferrer" class="zv-eco-link">
+<span class="zv-eco-badge">npm · React</span>
+<strong>@zonvoir/inertia-table-react</strong>
+<span class="zv-eco-arrow">↗</span>
+</a>
+<a href="https://www.npmjs.com/package/@zonvoir/inertia-table-svelte" target="_blank" rel="noopener noreferrer" class="zv-eco-link">
+<span class="zv-eco-badge">npm · Svelte</span>
+<strong>@zonvoir/inertia-table-svelte</strong>
 <span class="zv-eco-arrow">↗</span>
 </a>
 <a href="https://github.com/Zonvoir-technologies/laravel-inertia-table" target="_blank" rel="noopener noreferrer" class="zv-eco-link">

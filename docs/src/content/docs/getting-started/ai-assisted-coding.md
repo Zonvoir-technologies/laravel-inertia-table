@@ -5,7 +5,7 @@ description: Give AI coding agents accurate Zonvoir Table guidance using the Lar
 
 Zonvoir Table ships with native [Laravel Boost](https://laravel.com/docs/boost) resources so supported AI coding agents can understand the package's architecture, APIs, and development conventions.
 
-The integration helps an agent keep backend querying and table metadata in PHP, use the Vue adapter for rendering and interaction, choose APIs available in the installed package version, and distinguish core features from optional Pro features.
+The integration helps an agent keep backend querying and table metadata in PHP, choose APIs available in the installed package version, and distinguish core features from optional Pro features. The bundled frontend examples use Vue. For React and Svelte rendering and customization, use the framework selector in the [Basic Usage](/core-concepts/basic-usage/) and [Slots](/advanced/slots/) guides.
 
 ## Install Laravel Boost
 
@@ -36,7 +36,7 @@ Zonvoir Table provides two complementary resources.
 The core guidelines give the agent a small set of rules that apply throughout a coding session:
 
 - Laravel owns querying, state, actions, exports, and serialized table metadata.
-- Vue owns rendering, interaction, slots, and visual customization.
+- The Vue adapter owns rendering, interaction, slots, and visual customization in Vue applications.
 - Multiple tables on one page should have unique names so their query-string state remains isolated.
 - Filters, inline editing, column reordering, and Kanban should be treated as Pro features unless the Pro package is installed.
 
@@ -69,7 +69,7 @@ Add an authorized archive row action with a confirmation dialog to OrdersTable a
 ```
 
 ```text
-Customize the status cell with a Vue scoped slot while preserving the built-in row navigation and selection behavior.
+Customize the status cell with a custom cell slot while preserving the built-in row navigation and selection behavior.
 ```
 
 Include relevant application constraints in the prompt, especially authorization rules, expected query behavior, and whether Zonvoir Table Pro is installed.

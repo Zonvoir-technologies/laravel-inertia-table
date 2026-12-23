@@ -1,6 +1,6 @@
 ---
 title: Configuration Customization
-description: Publish and customize the Zonvoir Table package configuration, including adapter and pagination defaults.
+description: Publish and customize the Zonvoir Table package configuration, including pagination defaults and the table generator directory.
 ---
 
 Zonvoir Table works without a configuration file. Publish one when you want to change package-wide defaults.
@@ -16,9 +16,6 @@ Laravel creates `config/zonvoir-table.php`:
 ```php
 return [
     'package_name' => 'zonvoir-table',
-    'adapters' => [
-        'vue' => true,
-    ],
     'pagination' => [
         'default_per_page' => 15,
         'per_page_options' => [15, 30, 50, 100],

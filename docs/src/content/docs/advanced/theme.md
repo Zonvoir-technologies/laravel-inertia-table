@@ -133,6 +133,8 @@ Because CSS variables respect CSS cascade and inheritance, you can customize the
 
 Pass the custom wrapper class using the `classes.root` configuration:
 
+<div class="zv-lang-panel" data-zv-lang="vue">
+
 ```vue
 <ZonvoirTable
   :table="invoices"
@@ -143,6 +145,23 @@ Pass the custom wrapper class using the `classes.root` configuration:
   }"
 />
 ```
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="react svelte">
+
+```tsx
+<ZonvoirTable
+  table={invoices}
+  config={{
+    classes: {
+      root: 'billing-table',
+    },
+  }}
+/>
+```
+
+</div>
 
 ## Brand color examples
 

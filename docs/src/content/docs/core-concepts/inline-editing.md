@@ -7,7 +7,7 @@ Inline Editing is a premium capability included with **Zonvoir Table Pro**. It l
 
 The same column configuration powers both views. Validation and authorization remain on the server, while successful updates refresh the table through Inertia so the displayed value stays consistent with your backend data.
 
-For method signatures, serialized payloads, endpoint fields, and Vue events, see the [Inline Editing API Reference](/api/inline-editing/).
+For method signatures, serialized payloads, endpoint fields, and frontend events, see the [Inline Editing API Reference](/api/inline-editing/).
 
 ## Make a column editable
 
@@ -131,17 +131,64 @@ Set `autoVisit` to `false` when the parent application should own refreshing. In
 
 ## Validation errors
 
-Update failures are emitted by the `Table` component through `edit-error`. The editor remains open where applicable, and your application can show the server message with its preferred notification library:
+The `Table` component reports update failures through `edit-error` (Vue) or `onEditError` (React and Svelte). The editor remains open where applicable. Display the server message in your application, for example in an alert above the table.
+
+<div class="zv-lang-panel" data-zv-lang="vue">
 
 ```vue
-<script setup>
-import { toast } from 'vue-sonner'
+<script setup lang="ts">
+import { ref } from 'vue';
+import { Table, type TableResource } from '@zonvoir/inertia-table-vue';
+
+defineProps<{ table: TableResource }>();
+const editError = ref('');
 </script>
 
 <template>
-  <Table :table="table" @edit-error="toast.error" />
+  <p v-if="editError" role="alert">{{ editError }}</p>
+  <Table :table="table" @edit-error="editError = $event" />
 </template>
 ```
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="react">
+
+```tsx
+import { useState } from 'react';
+import { Table, type TableResource } from '@zonvoir/inertia-table-react';
+
+export default function UsersIndex({ table }: { table: TableResource }) {
+  const [editError, setEditError] = useState('');
+
+  return (
+    <>
+      {editError && <p role="alert">{editError}</p>}
+      <Table table={table} onEditError={setEditError} />
+    </>
+  );
+}
+```
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="svelte">
+
+```svelte
+<script lang="ts">
+  import { Table, type TableResource } from '@zonvoir/inertia-table-svelte';
+
+  let { table }: { table: TableResource } = $props();
+  let editError = $state('');
+</script>
+
+{#if editError}
+  <p role="alert">{editError}</p>
+{/if}
+<Table table={table} onEditError={(message) => { editError = message; }} />
+```
+
+</div>
 
 Because errors are emitted rather than rendered inside the cell or card, notifications remain consistent across table and Kanban layouts.
 
