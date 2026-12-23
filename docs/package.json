@@ -14,11 +14,16 @@
   },
   "dependencies": {
     "@astrojs/check": "^0.9.4",
+    "@astrojs/node": "~11.1.15",
     "@astrojs/sitemap": "^3.7.4",
     "@astrojs/starlight": "^0.41.11",
     "@astrojs/starlight-tailwind": "^5.0.0",
     "@tailwindcss/vite": "^4.3.3",
     "astro": "^7.2.10",
+    "hast-util-from-html": "^2.0.3",
+    "hast-util-sanitize": "^5.0.2",
+    "hast-util-to-html": "^9.0.5",
+    "highlight.js": "^11.11.1",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.8.3"
   }

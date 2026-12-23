@@ -3,8 +3,8 @@ title: Kanban Board & View Switcher
 description: Interactive Kanban board view for Laravel and Inertia with column swimlanes, drag-and-drop cards, typed column components, and pagination.
 ---
 
-:::tip[Zonvoir Table Pro Feature]
-Kanban Board is a premium capability included with **Zonvoir Table Pro**. It provides interactive board views, per-column swimlanes, seamless Table/Kanban view switching, card-level column components, drag-and-drop mutations, and per-column pagination.
+:::tip[Introduced in Zonvoir Table Pro 1.1.0]
+Kanban Board requires **Zonvoir Table Pro**. See the [Pro installation and upgrade guide](/getting-started/installation/#upgrade-for-kanban-and-inline-editing) for the matching core and Vue adapter versions.
 :::
 
 Zonvoir Table allows users to view and manage Eloquent records as an interactive, drag-and-drop Kanban board alongside the standard data table. Users can switch between Table and Kanban views on the fly, with their active view mode synchronized in URL query parameters.

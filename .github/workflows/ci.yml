@@ -6,9 +6,17 @@ on:
   pull_request:
     branches: [main, dev]
   workflow_dispatch:
+    inputs:
+      blog_refresh:
+        description: Rebuild and deploy the blog without running package CI
+        type: boolean
+        default: false
+  schedule:
+    - cron: '7,37 * * * *'
 
 jobs:
   php:
+    if: github.event_name != 'schedule' && !inputs.blog_refresh
     name: PHP ${{ matrix.php }}
     runs-on: ubuntu-latest
     strategy:
@@ -40,6 +48,7 @@ jobs:
         run: composer test
 
   database:
+    if: github.event_name != 'schedule' && !inputs.blog_refresh
     name: Database (${{ matrix.name }})
     runs-on: ubuntu-latest
     strategy:
@@ -109,6 +118,7 @@ jobs:
         run: composer test
 
   vue:
+    if: github.event_name != 'schedule' && !inputs.blog_refresh
     name: Vue Adapter
     runs-on: ubuntu-latest
     defaults:
@@ -171,7 +181,20 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Verify publishing configuration
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          BLOG_API_URL: ${{ vars.BLOG_API_URL }}
+        run: |
+          if [ -z "$BLOG_API_URL" ]; then
+            echo 'Set the BLOG_API_URL repository variable before publishing documentation.'
+            exit 1
+          fi
+
       - name: Build static site
+        env:
+          BLOG_API_URL: ${{ github.ref == 'refs/heads/main' && vars.BLOG_API_URL || '' }}
+          BLOG_SSR: 'false'
         run: npm run build
 
       - name: Verify build artifacts
@@ -189,6 +212,7 @@ jobs:
           retention-days: 7
 
   release-readiness:
+    if: github.event_name != 'schedule' && !inputs.blog_refresh
     name: Release Readiness
     needs: [php, database, vue, docs]
     runs-on: ubuntu-latest
@@ -252,7 +276,12 @@ jobs:
     name: Deploy Documentation
     needs: [docs, release-readiness]
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    if: >-
+      always() && !cancelled() && github.ref == 'refs/heads/main' && needs.docs.result == 'success' &&
+      (needs.release-readiness.result == 'success' || inputs.blog_refresh || github.event_name == 'schedule')
+    concurrency:
+      group: docs-production
+      cancel-in-progress: false
 
     steps:
       - name: Download built docs

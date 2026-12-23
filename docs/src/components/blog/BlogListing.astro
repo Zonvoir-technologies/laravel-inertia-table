@@ -1,0 +1,204 @@
+---
+import { Icon } from '@astrojs/starlight/components';
+import { formatDate, postUrl, type Listing, type Post, type Term } from '../../lib/blog/api';
+
+interface Props {
+  listing: Listing<Post>;
+  categories: Term[];
+  search: string;
+  basePath: string;
+  taxonomy: 'category' | 'tag' | null;
+  slug?: string;
+  staticBuild: boolean;
+  title: string;
+  intro?: string;
+}
+
+const { listing, categories, search, basePath, taxonomy, slug, staticBuild, title, intro } = Astro.props;
+const { current_page: current, last_page: last } = listing.meta;
+const pageUrl = (page: number, path = basePath) =>
+  (page === 1 ? path : `${path}page/${page}/`) + (search ? '?' + new URLSearchParams({ q: search }) : '');
+const start = Math.max(2, Math.min(current - 1, last - 3));
+const pages = last <= 7 ? Array.from({ length: last }, (_, index) => index + 1) : [1, start, start + 1, start + 2, last];
+const pageLinks = pages.flatMap((page, index): (number | 'gap')[] => {
+  const previous = pages[index - 1];
+  if (previous === undefined) return [page];
+  if (page === previous + 2) return [previous + 1, page];
+  if (page > previous + 2) return ['gap', page];
+  return [page];
+});
+---
+
+<section aria-labelledby="_top" class="blog-listing">
+  <div class="blog-toolbar">
+    <h1 id="_top">{search ? 'Search results' : title}</h1>
+    <div class="blog-controls">
+      <form role="search" action={basePath} method="get" class="blog-search" data-static-search={staticBuild ? '' : undefined} data-category={taxonomy === 'category' ? slug : undefined} data-tag={taxonomy === 'tag' ? slug : undefined}>
+        <label for="blog-search" class="sr-only">Search posts</label>
+        <Icon name="magnifier" class="blog-search-icon" aria-hidden="true" />
+        <input id="blog-search" type="search" name="q" value={search} maxlength="120" placeholder="Search posts" />
+        <button type="submit">Search</button>
+      </form>
+      <a class="blog-rss" href="/blog/rss.xml"><Icon name="rss" aria-hidden="true" /> RSS</a>
+    </div>
+  </div>
+  {intro && <p class="blog-intro">{intro}</p>}
+  {categories.length > 0 && <nav class="blog-topics" aria-label="Filter by category">
+    <a href={pageUrl(1, '/blog/')} aria-current={!taxonomy ? 'page' : undefined}>All posts</a>
+    {categories.map((term) => <a href={pageUrl(1, `/blog/category/${term.slug}/`)} aria-current={taxonomy === 'category' && slug === term.slug ? 'page' : undefined}>{term.name}</a>)}
+  </nav>}
+  <div id="blog-static-results" class="blog-empty" hidden>
+    <p id="blog-search-status" role="status"></p>
+    <ul id="blog-search-results"></ul>
+    <button id="blog-more-results" type="button" hidden>More results</button>
+    <a href={basePath}>Clear search</a>
+  </div>
+  <div id="blog-posts">
+    {listing.data.length === 0 ? (
+      <div class="blog-empty">
+        <p>{search ? 'No posts matched your search.' : 'No posts have been published here yet.'}</p>
+        {search && <a href={basePath}>Clear search</a>}
+      </div>
+    ) : (
+      <div class="blog-cards">
+        {listing.data.map((post, index) => <article class="blog-card">
+          {post.featured_image && <img class="blog-card-image" src={post.featured_image.thumbnail_url ?? post.featured_image.url} alt={post.featured_image.alt} width="720" height="405" loading={index < 2 ? 'eager' : 'lazy'} decoding="async" />}
+          <div class="blog-card-body">
+            {post.category && <a class="blog-card-category" href={`/blog/category/${post.category.slug}/`}>{post.category.name}</a>}
+            <h3><a class="blog-card-link" href={postUrl(post)}>{post.title}</a></h3>
+            <p class="blog-card-excerpt">{post.excerpt}</p>
+            <footer class="blog-card-footer">
+              <div class="blog-byline">
+                <span class="blog-author">
+                  <svg class="blog-author-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="12" fill="currentColor" />
+                    <circle cx="12" cy="9.5" r="4.15" fill="var(--sl-color-gray-5)" />
+                    <path d="M3.8 20.76a8.6 8.6 0 0 1 16.4 0 12 12 0 0 1-16.4 0Z" fill="var(--sl-color-gray-5)" />
+                  </svg>
+                  {post.author.name}
+                </span>
+                <span class="blog-card-date">
+                  <time datetime={post.published_at}>{formatDate(post.published_at)}</time>
+                  <span aria-hidden="true">·</span>
+                  <span>{post.reading_minutes} min read</span>
+                </span>
+              </div>
+              <Icon name="right-arrow" class="blog-card-arrow" aria-hidden="true" />
+            </footer>
+          </div>
+        </article>)}
+      </div>
+    )}
+    {last > 1 && <nav class="blog-pagination" aria-label="Blog pagination">
+      {current > 1 ? (
+        <a class="blog-page-control blog-page-direction" rel="prev" href={pageUrl(current - 1)} aria-label="Previous page">
+          <Icon name="left-arrow" aria-hidden="true" /><span>Previous</span>
+        </a>
+      ) : (
+        <span class="blog-page-control blog-page-direction" role="link" aria-disabled="true" aria-label="Previous page">
+          <Icon name="left-arrow" aria-hidden="true" /><span>Previous</span>
+        </span>
+      )}
+      <ol class="blog-page-list" role="list" aria-label={`Page ${current} of ${last}`}>
+        {pageLinks.map((page) => page === 'gap' ? (
+          <li class="blog-page-gap" aria-hidden="true">?</li>
+        ) : (
+          <li>
+            {page === current ? (
+              <span class="blog-page-control" aria-current="page"><span class="sr-only">Page </span>{page}</span>
+            ) : (
+              <a class="blog-page-control" href={pageUrl(page)} aria-label={`Page ${page}`}>{page}</a>
+            )}
+          </li>
+        ))}
+      </ol>
+      {current < last ? (
+        <a class="blog-page-control blog-page-direction" rel="next" href={pageUrl(current + 1)} aria-label="Next page">
+          <span>Next</span><Icon name="right-arrow" aria-hidden="true" />
+        </a>
+      ) : (
+        <span class="blog-page-control blog-page-direction" role="link" aria-disabled="true" aria-label="Next page">
+          <span>Next</span><Icon name="right-arrow" aria-hidden="true" />
+        </span>
+      )}
+    </nav>}
+  </div>
+</section>
+<script>
+  interface SearchPost { slug: string; title: string; excerpt: string; category?: string; tags: string[] }
+  const form = document.querySelector<HTMLFormElement>('[data-static-search]');
+  const input = document.querySelector<HTMLInputElement>('#blog-search');
+  const posts = document.getElementById('blog-posts');
+  const panel = document.getElementById('blog-static-results');
+  const list = document.getElementById('blog-search-results');
+  const status = document.getElementById('blog-search-status');
+  const more = document.getElementById('blog-more-results');
+  let index: Promise<SearchPost[]> | undefined;
+  let searchCount = 0;
+  let shown = 0;
+  let matches: SearchPost[] = [];
+
+  function showMore() {
+    for (const post of matches.slice(shown, shown + 12)) {
+      const item = document.createElement('li');
+      const anchor = document.createElement('a');
+      anchor.href = '/blog/' + encodeURIComponent(post.slug) + '/';
+      anchor.textContent = post.title;
+      const excerpt = document.createElement('p');
+      excerpt.textContent = post.excerpt;
+      item.append(anchor, excerpt);
+      list?.append(item);
+    }
+    shown += 12;
+    if (more) more.hidden = shown >= matches.length;
+  }
+
+  async function run() {
+    if (!form || !input || !posts || !panel || !list || !status || !more) return;
+    const search = input.value.trim().toLocaleLowerCase();
+    const request = ++searchCount;
+    if (!search) {
+      panel.hidden = true;
+      posts.hidden = false;
+      return;
+    }
+    panel.hidden = false;
+    posts.hidden = true;
+    list.replaceChildren();
+    more.hidden = true;
+    status.textContent = 'Searching…';
+    try {
+      const entries = await (index ??= fetch('/blog/search.json', { signal: AbortSignal.timeout(4500) }).then((response) => {
+        if (!response.ok) throw new Error('Search unavailable');
+        return response.json() as Promise<SearchPost[]>;
+      }).catch((error) => {
+        index = undefined;
+        throw error;
+      }));
+      if (request !== searchCount) return;
+      matches = entries.filter((post) =>
+        (!form.dataset.category || post.category === form.dataset.category) &&
+        (!form.dataset.tag || post.tags.includes(form.dataset.tag)) &&
+        post.title.toLocaleLowerCase().includes(search),
+      );
+      shown = 0;
+      status.textContent = matches.length ? `${matches.length} matching posts` : 'No posts matched your search.';
+      showMore();
+    } catch {
+      if (request === searchCount) status.textContent = 'Search is temporarily unavailable.';
+    }
+  }
+
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const url = new URL(form.action);
+    if (input?.value.trim()) url.searchParams.set('q', input.value.trim());
+    history.replaceState(null, '', url);
+    void run();
+  });
+  more?.addEventListener('click', showMore);
+  if (form && input) {
+    input.value = new URLSearchParams(location.search).get('q')?.slice(0, 120) ?? '';
+    if (input.value) void run();
+  }
+</script>

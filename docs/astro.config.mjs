@@ -1,18 +1,36 @@
 import { defineConfig } from 'astro/config';
+import node from '@astrojs/node';
+import { loadEnv } from 'vite';
 import sitemap from '@astrojs/sitemap';
 import starlight from '@astrojs/starlight';
 import tailwindcss from '@tailwindcss/vite';
 
 const site = 'https://zonvoir-table.com';
 
+const blogSsr = (process.env.BLOG_SSR ?? loadEnv('production', process.cwd(), '').BLOG_SSR) === 'true';
+
 export default defineConfig({
   site,
   trailingSlash: 'always',
+  ...(blogSsr ? { adapter: node({ mode: 'standalone' }) } : {}),
   vite: {
     plugins: [tailwindcss()],
   },
   integrations: [
-    sitemap(),
+    sitemap({
+      filter: (url) => !new URL(url).pathname.startsWith('/blog/'),
+      customSitemaps: [new URL('/blog/sitemap.xml', site).href],
+    }),
+    {
+      name: 'zonvoir-blog-rendering',
+      hooks: {
+        'astro:route:setup': ({ route }) => {
+          if (blogSsr && route.component.startsWith('src/pages/blog/')) {
+            route.prerender = false;
+          }
+        },
+      },
+    },
     starlight({
       disable404Route: true,
       title: 'Zonvoir Table',
@@ -113,6 +131,7 @@ export default defineConfig({
       customCss: ['./src/styles/docs.css'],
       components: {
         Head: './src/components/seo/Head.astro',
+        PageTitle: './src/components/PageTitle.astro',
         SiteTitle: './src/components/SiteTitle.astro',
         Hero: './src/components/HomeHero.astro',
         Footer: './src/components/Footer.astro',

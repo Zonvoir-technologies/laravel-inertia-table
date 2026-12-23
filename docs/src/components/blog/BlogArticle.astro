@@ -1,0 +1,67 @@
+---
+import { formatDate, postUrl, type Article, type Post } from '../../lib/blog/api';
+import { renderArticle } from '../../lib/blog/markdown';
+
+interface Props {
+  article: Article;
+  related: Post[];
+  crumbs: { name: string; href: string }[];
+}
+
+const { article, related, crumbs } = Astro.props;
+const html = renderArticle(article.html);
+---
+
+<nav aria-label="Breadcrumb" class="blog-breadcrumbs">
+  <ol>
+    {crumbs.map(({ name, href }, index) => <li>{index === crumbs.length - 1 ? <span aria-current="page">{name}</span> : <a href={href}>{name}</a>}</li>)}
+  </ol>
+</nav>
+<article class="blog-article">
+  <p class="blog-byline">
+    <span>{article.author.name}</span>
+    <time datetime={article.published_at}>{formatDate(article.published_at)}</time>
+    <span>{article.reading_minutes} min read</span>
+  </p>
+  <p class="blog-intro">{article.excerpt}</p>
+  {article.featured_image && <img class="blog-hero" src={article.featured_image.url} alt={article.featured_image.alt} decoding="async" fetchpriority="high" />}
+  <div class="blog-prose" data-blog-prose><!-- blog-editorial-start --><Fragment set:html={html} /><!-- blog-editorial-end --></div>
+  {(article.category || article.tags.length > 0) && <nav aria-label="Article topics" class="blog-topics">
+    {article.category && <a href={`/blog/category/${article.category.slug}/`}>{article.category.name}</a>}
+    {article.tags.map((tag) => <a href={`/blog/tag/${tag.slug}/`}>{tag.name}</a>)}
+  </nav>}
+  {related.length > 0 && <section aria-labelledby="related-posts" class="blog-related">
+    <h2 id="related-posts">Related articles</h2>
+    <ul>{related.map((post) => <li><a href={postUrl(post)}>{post.title}</a></li>)}</ul>
+  </section>}
+  <p><a href="/blog/">All blog posts</a></p>
+</article>
+
+<script>
+  for (const block of document.querySelectorAll<HTMLElement>('[data-blog-prose] pre')) {
+    const code = block.querySelector('code');
+    if (!code || !navigator.clipboard || block.querySelector('button')) continue;
+    const wrapper = document.createElement('div');
+    wrapper.className = 'blog-code';
+    block.before(wrapper);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'blog-copy';
+    button.textContent = 'Copy code';
+    const status = document.createElement('span');
+    status.className = 'sr-only';
+    status.setAttribute('role', 'status');
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent ?? '');
+        status.textContent = 'Code copied';
+        button.textContent = 'Copied';
+        setTimeout(() => { button.textContent = 'Copy code'; }, 1800);
+      } catch {
+        status.textContent = 'Could not copy code';
+        button.textContent = 'Copy failed';
+      }
+    });
+    wrapper.append(button, status, block);
+  }
+</script>

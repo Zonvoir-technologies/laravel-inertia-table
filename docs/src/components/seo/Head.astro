@@ -16,4 +16,4 @@ if (isHome) {
 ---
 
 <Default><slot /></Default>
-<StructuredData />
+{!Astro.url.pathname.startsWith('/blog/') && <StructuredData />}
