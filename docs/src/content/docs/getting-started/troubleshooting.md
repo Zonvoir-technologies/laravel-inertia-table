@@ -153,6 +153,22 @@ class UsersTable extends Table
 
 ### Frontend Component
 
+Paste the component that renders the table, including its imports and props.
+
+### Expected Behavior
+The pagination state in the footer should reset and show "Page 1 of 2".
+
+### Actual Behavior
+The footer still displays "Page 3 of 10" while the payload only contains 2 records.
+
+### Error Logs / Screenshots
+```text
+// Paste any console errors, network response errors, or Laravel log traces here
+```
+````
+
+Select your framework to copy a frontend component for the `Frontend Component` section.
+
 <div class="zv-lang-panel" data-zv-lang="vue">
 
 ```vue
@@ -196,15 +212,3 @@ export default function UsersIndex({ users }: { users: TableResource }) {
 ```
 
 </div>
-
-### Expected Behavior
-The pagination state in the footer should reset and show "Page 1 of 2".
-
-### Actual Behavior
-The footer still displays "Page 3 of 10" while the payload only contains 2 records.
-
-### Error Logs / Screenshots
-```text
-// Paste any console errors, network response errors, or Laravel log traces here
-```
-````

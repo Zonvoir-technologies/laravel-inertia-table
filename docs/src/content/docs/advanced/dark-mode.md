@@ -42,24 +42,6 @@ Vue unwraps refs in templates, so `checked` is passed as `true` or `false`. You 
 <ZonvoirTable :table="employees" :config="{ darkMode: true }" />
 ~~~
 
-## Custom dark theme
-
-Pass an object when you need dark mode and custom class overrides. Overrides are merged with the defaults.
-
-~~~vue
-<ZonvoirTable
-  :table="employees"
-  :config="{
-    darkMode: { mode: 'system' },
-    classes: {
-      rootDark: 'bg-zinc-950 text-zinc-100',
-      headerCell: 'bg-zinc-900 text-zinc-100',
-      bodyCell: 'bg-zinc-950 text-zinc-100'
-    }
-  }"
-/>
-~~~
-
 </div>
 
 <div class="zv-lang-panel" data-zv-lang="react">
@@ -94,24 +76,6 @@ export default function EmployeesPage({ employees }: { employees: TableResource 
 }
 ~~~
 
-## Custom dark theme
-
-Pass an object when you need dark mode and custom class overrides. Overrides are merged with the defaults.
-
-~~~tsx
-<ZonvoirTable
-  table={employees}
-  config={{
-    darkMode: { mode: 'system' },
-    classes: {
-      rootDark: 'bg-zinc-950 text-zinc-100',
-      headerCell: 'bg-zinc-900 text-zinc-100',
-      bodyCell: 'bg-zinc-950 text-zinc-100',
-    },
-  }}
-/>
-~~~
-
 </div>
 
 <div class="zv-lang-panel" data-zv-lang="svelte">
@@ -138,9 +102,49 @@ The boolean API remains available for reactive light/dark toggles:
 <ZonvoirTable table={employees} config={{ darkMode: checked }} />
 ~~~
 
+</div>
+
 ## Custom dark theme
 
 Pass an object when you need dark mode and custom class overrides. Overrides are merged with the defaults.
+
+<div class="zv-lang-panel" data-zv-lang="vue">
+
+~~~vue
+<ZonvoirTable
+  :table="employees"
+  :config="{
+    darkMode: { mode: 'system' },
+    classes: {
+      rootDark: 'bg-zinc-950 text-zinc-100',
+      headerCell: 'bg-zinc-900 text-zinc-100',
+      bodyCell: 'bg-zinc-950 text-zinc-100'
+    }
+  }"
+/>
+~~~
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="react">
+
+~~~tsx
+<ZonvoirTable
+  table={employees}
+  config={{
+    darkMode: { mode: 'system' },
+    classes: {
+      rootDark: 'bg-zinc-950 text-zinc-100',
+      headerCell: 'bg-zinc-900 text-zinc-100',
+      bodyCell: 'bg-zinc-950 text-zinc-100',
+    },
+  }}
+/>
+~~~
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="svelte">
 
 ~~~svelte
 <ZonvoirTable

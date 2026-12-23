@@ -131,17 +131,22 @@ Set `autoVisit` to `false` when the parent application should own refreshing. In
 
 ## Validation errors
 
-Update failures are emitted by the `Table` component through `edit-error` (Vue) or `onEditError` (React / Svelte). The editor remains open where applicable, and your application can show the server message with its preferred notification library:
+The `Table` component reports update failures through `edit-error` (Vue) or `onEditError` (React and Svelte). The editor remains open where applicable. Display the server message in your application, for example in an alert above the table.
 
 <div class="zv-lang-panel" data-zv-lang="vue">
 
 ```vue
 <script setup lang="ts">
-import { toast } from 'vue-sonner';
+import { ref } from 'vue';
+import { Table, type TableResource } from '@zonvoir/inertia-table-vue';
+
+defineProps<{ table: TableResource }>();
+const editError = ref('');
 </script>
 
 <template>
-  <Table :table="table" @edit-error="toast.error" />
+  <p v-if="editError" role="alert">{{ editError }}</p>
+  <Table :table="table" @edit-error="editError = $event" />
 </template>
 ```
 
@@ -150,9 +155,19 @@ import { toast } from 'vue-sonner';
 <div class="zv-lang-panel" data-zv-lang="react">
 
 ```tsx
-import { Table } from '@zonvoir/inertia-table-react';
+import { useState } from 'react';
+import { Table, type TableResource } from '@zonvoir/inertia-table-react';
 
-<Table table={table} onEditError={(message) => toast.error(message)} />
+export default function UsersIndex({ table }: { table: TableResource }) {
+  const [editError, setEditError] = useState('');
+
+  return (
+    <>
+      {editError && <p role="alert">{editError}</p>}
+      <Table table={table} onEditError={setEditError} />
+    </>
+  );
+}
 ```
 
 </div>
@@ -161,12 +176,16 @@ import { Table } from '@zonvoir/inertia-table-react';
 
 ```svelte
 <script lang="ts">
-  import { Table } from '@zonvoir/inertia-table-svelte';
+  import { Table, type TableResource } from '@zonvoir/inertia-table-svelte';
 
-  let { table } = $props();
+  let { table }: { table: TableResource } = $props();
+  let editError = $state('');
 </script>
 
-<Table table={table} onEditError={(message) => toast.error(message)} />
+{#if editError}
+  <p role="alert">{editError}</p>
+{/if}
+<Table table={table} onEditError={(message) => { editError = message; }} />
 ```
 
 </div>

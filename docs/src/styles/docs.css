@@ -2684,6 +2684,7 @@ main>.content-panel:first-child h1 {
 
 .terminal-tabs {
   display: inline-flex !important;
+  flex-wrap: wrap;
   align-items: center !important;
   gap: 4px !important;
   margin: 0 0 0 1.15rem !important;
@@ -3065,7 +3066,6 @@ ul.top-level li {
   }
 
   .zv-code-wrapper .terminal-bar {
-    overflow: hidden;
     padding-inline: 0.6rem !important;
   }
 

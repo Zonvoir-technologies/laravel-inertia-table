@@ -188,7 +188,7 @@ Store validation limits the table name to 255 characters, the order to 100 colum
 
 ```ts
 export interface UseColumnPersistenceOptions {
-  table?: TableDefinition | TableResource | (() => TableDefinition | TableResource);
+  table?: TableDefinition | TableResource;
   tableName?: string;
   endpoint?: string;
   resetEndpoint?: string;
@@ -198,11 +198,13 @@ export interface UseColumnPersistenceOptions {
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
-| `table` | `TableDefinition \| TableResource` (or getter in Svelte/Vue) | `undefined` | Table payload containing its name and optional metadata endpoints |
+| `table` | `TableDefinition \| TableResource` | `undefined` | Table payload containing its name and optional metadata endpoints |
 | `tableName` | `string` | `''` | Explicit table name override |
 | `endpoint` | `string` | `'/zonvoir-table/preferences'` | Endpoint for storing column preferences |
 | `resetEndpoint` | `string` | `'/zonvoir-table/preferences'` | Endpoint for deleting stored preferences |
 | `debounceMs` | `number` | `300` | Debounce duration in milliseconds before saving |
+
+In Svelte, the hook also accepts a getter for the entire options object. Use `useColumnPersistence(() => ({ table }))` to read the current table prop when saving or resetting preferences.
 
 ### Return Value: `UseColumnPersistenceReturn`
 

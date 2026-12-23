@@ -203,7 +203,8 @@ for (const file of htmlFiles) {
       continue;
     }
 
-    const [pathPart, hash] = href.split('#');
+    const [pathAndQuery, hash] = href.split('#');
+    const [pathPart] = pathAndQuery.split('?');
     let targetRoute = pathPart ? pathPart : route;
     if (targetRoute.startsWith('./')) targetRoute = targetRoute.slice(1);
     if (!targetRoute.endsWith('/') && !targetRoute.includes('.')) targetRoute += '/';

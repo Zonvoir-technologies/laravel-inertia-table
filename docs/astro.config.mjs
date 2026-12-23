@@ -28,13 +28,15 @@ export default defineConfig({
           content: `
             (() => {
               var feValid = ['vue', 'react', 'svelte'];
-              var fe = 'vue';
+              var qFe = new URLSearchParams(window.location.search).get('framework');
+              var fe = feValid.indexOf(qFe) !== -1 ? qFe : 'vue';
               try {
-                var params = new URLSearchParams(window.location.search);
-                var qFe = params.get('framework');
-                var sFe = window.localStorage.getItem('zv-docs-frontend');
-                if (qFe && feValid.indexOf(qFe) !== -1) fe = qFe;
-                else if (sFe && feValid.indexOf(sFe) !== -1) fe = sFe;
+                if (feValid.indexOf(qFe) !== -1) {
+                  window.localStorage.setItem('zv-docs-frontend', fe);
+                } else {
+                  var sFe = window.localStorage.getItem('zv-docs-frontend');
+                  if (feValid.indexOf(sFe) !== -1) fe = sFe;
+                }
               } catch (e) {}
               document.documentElement.dataset.zvFrontend = fe;
             })();

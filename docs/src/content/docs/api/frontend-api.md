@@ -138,7 +138,7 @@ All adapters also export `useTable`, `useActions`, `normalizeTable`, `visitUrl`,
 The Vue, React, and Svelte adapters include the UI needed to render Pro payloads, but these components require the optional paid backend package to supply configuration, authorization, and data. There is no separate Pro npm package.
 :::
 
-Pro-related exports include `ActiveFilters`, `KanbanBoard`, `KanbanCard`, `KanbanColumn`, `KanbanViewSwitcher`, `EditableValue`, `TableFilterButton`, `TableFilterDrawer`, `TableFilterHeader`, `TableFilterPanel`, `useColumnPersistence`, `useKanban`, and `useTableFilters` (imported from `@zonvoir/inertia-table-vue`, `@zonvoir/inertia-table-react`, or `@zonvoir/inertia-table-svelte`).
+Pro-related exports include `ActiveFilters`, `KanbanBoard`, `KanbanCard`, `KanbanColumn`, `KanbanViewSwitcher`, `TableFilterButton`, `TableFilterDrawer`, `TableFilterHeader`, `TableFilterPanel`, `useColumnPersistence`, `useKanban`, and `useTableFilters` (imported from `@zonvoir/inertia-table-vue`, `@zonvoir/inertia-table-react`, or `@zonvoir/inertia-table-svelte`). React and Svelte also export `EditableValue`.
 
 `ZonvoirTable` emits additional events (or invokes callback props in React/Svelte) when the corresponding Pro feature is active:
 

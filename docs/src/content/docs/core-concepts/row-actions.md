@@ -148,19 +148,21 @@ Action::make('Delete')->key('delete_user');
 
 ```vue
 <script setup lang="ts">
-import { Table } from '@zonvoir/inertia-table-vue';
+import { Table, type CustomActionHandler, type TableResource } from '@zonvoir/inertia-table-vue';
 
-async function handleCustomAction(action, keys, onFinish, context) {
+defineProps<{ users: TableResource }>();
+
+const handleCustomAction: CustomActionHandler = async (action, keys, onFinish, context) => {
     try {
         if (action.key === 'activate_user') {
             // Perform your frontend operation using keys.
-            // Additional metadata is available as action.meta.using.
-            // For bulk actions, context.selectionMode is "page" or "all".
+            // Additional metadata is available as action.meta?.using.
+            // For bulk actions, context?.selectionMode is "page" or "all".
         }
     } finally {
         onFinish();
     }
-}
+};
 </script>
 
 <template>
@@ -173,7 +175,7 @@ async function handleCustomAction(action, keys, onFinish, context) {
 <div class="zv-lang-panel" data-zv-lang="react">
 
 ```tsx
-import { Table, type CustomActionHandler } from '@zonvoir/inertia-table-react';
+import { Table, type CustomActionHandler, type TableResource } from '@zonvoir/inertia-table-react';
 
 const handleCustomAction: CustomActionHandler = async (action, keys, onFinish, context) => {
     try {
@@ -187,7 +189,7 @@ const handleCustomAction: CustomActionHandler = async (action, keys, onFinish, c
     }
 };
 
-export default function UsersIndex({ users }) {
+export default function UsersIndex({ users }: { users: TableResource }) {
     return <Table table={users} onCustomAction={handleCustomAction} />;
 }
 ```
@@ -198,9 +200,9 @@ export default function UsersIndex({ users }) {
 
 ```svelte
 <script lang="ts">
-    import { Table, type CustomActionHandler } from '@zonvoir/inertia-table-svelte';
+    import { Table, type CustomActionHandler, type TableResource } from '@zonvoir/inertia-table-svelte';
 
-    let { users } = $props();
+    let { users }: { users: TableResource } = $props();
 
     const handleCustomAction: CustomActionHandler = async (action, keys, onFinish, context) => {
         try {

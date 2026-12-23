@@ -213,6 +213,9 @@ const frontendOptions = [
     }
 
     private select(value: string) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('framework', value);
+      window.history.replaceState(window.history.state, '', url);
       applyFrameworkToDocument(value, true);
       this.close();
       this.trigger.focus();

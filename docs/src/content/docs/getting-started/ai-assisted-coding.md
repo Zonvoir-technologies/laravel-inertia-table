@@ -5,7 +5,7 @@ description: Give AI coding agents accurate Zonvoir Table guidance using the Lar
 
 Zonvoir Table ships with native [Laravel Boost](https://laravel.com/docs/boost) resources so supported AI coding agents can understand the package's architecture, APIs, and development conventions.
 
-The integration helps an agent keep backend querying and table metadata in PHP, use your Vue, React, or Svelte adapter for rendering and interaction, choose APIs available in the installed package version, and distinguish core features from optional Pro features.
+The integration helps an agent keep backend querying and table metadata in PHP, choose APIs available in the installed package version, and distinguish core features from optional Pro features. The bundled frontend examples use Vue. For React and Svelte rendering and customization, use the framework selector in the [Basic Usage](/core-concepts/basic-usage/) and [Slots](/advanced/slots/) guides.
 
 ## Install Laravel Boost
 
@@ -36,7 +36,7 @@ Zonvoir Table provides two complementary resources.
 The core guidelines give the agent a small set of rules that apply throughout a coding session:
 
 - Laravel owns querying, state, actions, exports, and serialized table metadata.
-- Vue, React, or Svelte owns rendering, interaction, slots/snippets, and visual customization.
+- The Vue adapter owns rendering, interaction, slots, and visual customization in Vue applications.
 - Multiple tables on one page should have unique names so their query-string state remains isolated.
 - Filters, inline editing, column reordering, and Kanban should be treated as Pro features unless the Pro package is installed.
 
@@ -51,7 +51,7 @@ The `zonvoir-table-development` skill is loaded on demand when a task involves Z
 - Searching, sorting, and pagination
 - Row actions, bulk actions, and exports
 - Normalized payload conventions
-- Frontend rendering, scoped slots/render props/snippets, styling, and custom actions
+- Vue rendering, scoped slots, styling, and custom actions
 - Backend and frontend verification
 
 The skill gives the agent package-specific direction without placing the complete API reference into every conversation. The installed package and this documentation remain the source of truth for individual methods and options.

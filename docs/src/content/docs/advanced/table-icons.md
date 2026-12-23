@@ -14,14 +14,6 @@ import { configureTable } from '@zonvoir/inertia-table-vue';
 configureTable({ icons: { search: 'lucide:search', nextPage: 'lucide:chevron-right' } });
 ~~~
 
-## Per-table icons
-
-~~~vue
-<ZonvoirTable :table='orders' :config='{ icons: { export: "lucide:download" } }' />
-~~~
-
-Values can be Iconify identifiers or Vue components. Supplied keys merge with the defaults.
-
 </div>
 
 <div class="zv-lang-panel" data-zv-lang="react">
@@ -30,14 +22,6 @@ Values can be Iconify identifiers or Vue components. Supplied keys merge with th
 import { configureTable } from '@zonvoir/inertia-table-react';
 configureTable({ icons: { search: 'lucide:search', nextPage: 'lucide:chevron-right' } });
 ~~~
-
-## Per-table icons
-
-~~~tsx
-<ZonvoirTable table={orders} config={{ icons: { export: 'lucide:download' } }} />
-~~~
-
-Values can be Iconify identifiers or React components. Supplied keys merge with the defaults.
 
 </div>
 
@@ -48,13 +32,33 @@ import { configureTable } from '@zonvoir/inertia-table-svelte';
 configureTable({ icons: { search: 'lucide:search', nextPage: 'lucide:chevron-right' } });
 ~~~
 
+</div>
+
 ## Per-table icons
+
+Values can be Iconify identifiers or components from your frontend framework. Supplied keys merge with the defaults.
+
+<div class="zv-lang-panel" data-zv-lang="vue">
+
+~~~vue
+<ZonvoirTable :table='orders' :config='{ icons: { export: "lucide:download" } }' />
+~~~
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="react">
+
+~~~tsx
+<ZonvoirTable table={orders} config={{ icons: { export: 'lucide:download' } }} />
+~~~
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="svelte">
 
 ~~~svelte
 <ZonvoirTable table={orders} config={{ icons: { export: 'lucide:download' } }} />
 ~~~
-
-Values can be Iconify identifiers or Svelte components. Supplied keys merge with the defaults.
 
 </div>
 

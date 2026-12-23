@@ -83,13 +83,13 @@ Access methods after mount using optional chaining on `tableRef`.
 | `setColumnSticky(column, sticky)` | Sets whether a column is sticky. |
 | `makeSticky(column)` | Makes a column sticky. |
 | `removeSticky(column)` | Removes sticky positioning from a column. |
-| `reorderColumns(order)` | Updates column order programmatically. |
+| `reorderColumns(order)` | Updates the local column order, even when `autoVisit` is enabled. |
 | `putState(state)` | Applies search, page size, sort, column visibility, and sticky-column state. |
 | `toggleItem(key)` | Toggles a selected row; pass `*` to select or clear the current page. |
 | `clearSelection()` | Clears selected rows and returns to page selection mode. |
 | `performAction(action, keys)` | Runs a row or bulk action. |
 
-The methods that change table state honor the component `autoVisit` prop. With `autoVisit` enabled, `ZonvoirTable` updates the relevant query parameters and performs the Inertia visit for you.
+With `autoVisit` enabled, methods that change query parameters, such as `setSearch`, `setPerPage`, and `setSort`, perform an Inertia visit. To save a column order applied with `reorderColumns`, call `persistColumnOrder(order)` from [useColumnPersistence](/api/column-reordering/#frontend-hook-usecolumnpersistence) on a table with persistence enabled.
 
 ## Reactive state
 
