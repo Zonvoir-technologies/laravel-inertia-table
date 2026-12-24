@@ -13,6 +13,78 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [Inline Editing](https://zonvoir-table.com/core-concepts/inline-editing/) lets Pro users edit supported table cells and Kanban card fields in place with server-side authorization and validation.
 
 See the [Pro installation and upgrade guide](https://zonvoir-table.com/getting-started/installation/#upgrade-for-kanban-and-inline-editing) for the matching core and Vue adapter versions.
+## [Unreleased]
+
+### Added
+- **Docs**: `/llms-full.txt`, the full text of every documentation page as Markdown in one file, regenerated from the doc pages on every docs build.
+- **Docs**: SEO validator checks for `llms.txt` (broken links, unlisted pages, version matches `vue/package.json`, pricing matches the homepage plans) and `llms-full.txt` (every page included, no unconverted HTML or lost inline code).
+
+### Changed
+- **Docs**: Rewrote `llms.txt` with Core vs Pro editions, a quick start, the `ZonvoirTable` component name, `DateTimeFilter`, and notes for AI assistants.
+- **Release**: The release procedure now includes updating the version in `docs/public/llms.txt`.
+
+### Fixed
+- **Docs**: The example issue template on the Troubleshooting page no longer breaks out of its code block.
+
+## [1.2.1] - 2026-12-17
+
+### Added
+- **Kanban boards (Pro)**: Table and Kanban views with URL-backed view switching, drag-and-drop card movement with keyboard controls, permission checks and rollback on failed moves, and independently paginated lanes with infinite scroll or load more.
+- **Inline editing (Pro)**: Shared editors for table cells and Kanban cards (text, textarea, number, boolean, searchable select, date, date and time, image URL) with server-side validation and per-record authorization.
+- **Columns**: Laravel macro support so extensions can register additional column methods.
+- **Theme**: System dark mode support.
+- **Docs**: Guides and API references for Kanban and inline editing, private Composer installation for Pro, and Laravel Boost guidance.
+
+### Fixed
+- Dark styles no longer leak into light mode.
+- Improved keyboard focus in the view switcher.
+
+### Security
+- Navigation URLs are restricted to relative paths or HTTP(S), and mutation requests stay same-origin.
+
+## [1.1.1] - 2026-11-23
+
+### Fixed
+- **Docs**: Checkout URLs on the homepage now point to the production domain.
+
+## [1.1.0] - 2026-11-20
+
+### Added
+- **Custom action handlers**: Row actions can be handled in the frontend.
+- **Pro filters UI**: Filter button, panel, drawer and header layouts, active filter chips, and typed filter editors (text, numeric, set, date, boolean).
+- **Column persistence (Pro)**: `useColumnPersistence` composable for drag-and-drop column ordering.
+- **UI components**: Common select, date picker, date range picker, and confirm dialog components.
+- **Docs**: Interactive code tabs, SEO improvements, and a clearer open-source scope.
+
+### Fixed
+- Row selection resets when the search query changes.
+- The header no longer collapses when no rows are selectable.
+
+## [1.0.2] - 2026-09-18
+
+### Fixed
+- Table URLs honor `preserveScroll` and `preserveState`.
+
+### Changed
+- **Docs**: Rewrote the Vue adapter README with Composer setup, documentation links, and basic usage.
+
+## [1.0.1] - 2026-09-14
+
+### Added
+- **Generator paths**: `make:zon-table` accepts a `--path` option or a path in its argument, reads PSR-4 namespaces from `composer.json`, and respects a new `tables_path` config key.
+- **Pagination config**: `$defaultPerPage` and `$perPageOptions` fall back to `config('zonvoir-table.pagination')`. A default page size missing from the options is added automatically.
+- **Docs**: Troubleshooting guide and configuration reference.
+
+### Changed
+- npm publishing uses GitHub Actions OIDC Trusted Publishing.
+
+## [1.0.0] - 2026-09-13
+
+### Added
+- Automated release workflows, version verification scripts, and release documentation.
+
+### Fixed
+- CI runs on PHP 8.3 by pinning the Composer platform version.
 
 ## [0.1.0] - 2026-03-13
 
