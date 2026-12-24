@@ -72,6 +72,17 @@ Never commit Composer credentials, `auth.json`, license keys, or downloaded Pro 
 
 After installation, use `Zonvoir\InertiaTablePro\Concerns\HasProFeatures` for all Pro capabilities, or add only the feature trait you need, such as `HasFilters`, `HasKanban`, or `HasColumnPersistence`.
 
+### Upgrade for Kanban and Inline Editing
+
+[Kanban Board](/core-concepts/kanban/) and [Inline Editing](/core-concepts/inline-editing/) were introduced in **Zonvoir Table Pro 1.1.0**. To use these features in Vue, pair this Pro release with version **1.2.1** of the core package and Vue adapter.
+
+If you already have Pro installed, update your package constraints and dependencies:
+
+```bash
+composer require "zonvoir/laravel-inertia-table:^1.2.1" "zonvoir/laravel-inertia-table-pro:^1.1.0"
+npm install "@zonvoir/inertia-table-vue@^1.2.1"
+```
+
 ## Import the component
 
 Import `ZonvoirTable` wherever you need to render a table:

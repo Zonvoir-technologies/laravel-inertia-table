@@ -3,8 +3,8 @@ title: Kanban API Reference
 description: Complete PHP and Vue API reference for Zonvoir Table Kanban board, including Kanban builder, KanbanColumn, HasKanban trait, and Vue components.
 ---
 
-:::tip[Zonvoir Table Pro Feature]
-This API reference covers the commercial **Zonvoir Table Pro** package.
+:::tip[Introduced in Zonvoir Table Pro 1.1.0]
+See the [Pro installation and upgrade guide](/getting-started/installation/#upgrade-for-kanban-and-inline-editing) for the matching core and Vue adapter versions.
 :::
 
 `Zonvoir\InertiaTablePro\Kanban\Kanban` is the core builder class for configuring Kanban boards, swimlane columns, card attributes, and mutation policies in Zonvoir Table.

@@ -3,3 +3,7 @@
 /.astro
 test-server.*
 update-styles.*
+
+# Local environment overrides
+/.env
+/.env.local

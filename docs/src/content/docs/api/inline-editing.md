@@ -3,8 +3,8 @@ title: Inline Editing API Reference
 description: PHP and Vue API reference for editable Zonvoir Table columns, editor payloads, update requests, validation errors, and table and Kanban integration.
 ---
 
-:::tip[Zonvoir Table Pro Feature]
-This API reference covers the commercial **Zonvoir Table Pro** package.
+:::tip[Introduced in Zonvoir Table Pro 1.1.0]
+See the [Pro installation and upgrade guide](/getting-started/installation/#upgrade-for-kanban-and-inline-editing) for the matching core and Vue adapter versions.
 :::
 
 Inline editing is configured on column definitions and works in both table cells and Kanban card fields. See [Inline Editing](/core-concepts/inline-editing/) for task-oriented examples.
