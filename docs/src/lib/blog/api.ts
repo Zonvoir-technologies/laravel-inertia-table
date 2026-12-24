@@ -133,6 +133,8 @@ export async function catalog<T>(path: string): Promise<T[]> {
 let snapshot: Promise<Post[]> | undefined;
 
 export function postsForStaticBuild(): Promise<Post[]> {
+  if (import.meta.env.DEV) return catalog<Post>('posts');
+
   return (snapshot ??= catalog<Post>('posts').catch((error) => {
     snapshot = undefined;
     throw error;
