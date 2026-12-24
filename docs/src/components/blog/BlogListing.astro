@@ -39,7 +39,6 @@ const pageLinks = pages.flatMap((page, index): (number | 'gap')[] => {
         <input id="blog-search" type="search" name="q" value={search} maxlength="120" placeholder="Search posts" />
         <button type="submit">Search</button>
       </form>
-      <a class="blog-rss" href="/blog/rss.xml"><Icon name="rss" aria-hidden="true" /> RSS</a>
     </div>
   </div>
   {intro && <p class="blog-intro">{intro}</p>}
