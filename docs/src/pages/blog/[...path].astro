@@ -3,9 +3,11 @@ import type { GetStaticPaths } from 'astro';
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import BlogArticle from '../../components/blog/BlogArticle.astro';
 import BlogListing from '../../components/blog/BlogListing.astro';
-import { api, BlogApiError, blogPageSize, blogSlugPattern, catalog, configured, postsForStaticBuild, postUrl, safeHttpUrl, type Article, type Listing, type Post, type Term } from '../../lib/blog/api';
+import { api, BlogApiError, blogPageSize, blogSlugPattern, catalog, configured, postsForStaticBuild, postUrl, type Article, type Listing, type Post, type Term } from '../../lib/blog/api';
 import { xml } from '../../lib/blog/feed';
 import { siteConfig } from '../../lib/seo/config';
+import { blogSeoConfig, serializeJsonLd } from '../../lib/blog/seo';
+import { blogDocumentTitle, blogPosting, resolveBlogSeo } from '../../lib/blog/blogSeo';
 import '../../styles/blog.css';
 
 const description = 'Product updates, practical guides, and tutorials for building tables with Laravel, Inertia, and Vue.';
@@ -77,6 +79,8 @@ try {
   }
 } catch (error) {
   if (Astro.isPrerendered && configured()) throw error;
+  article = undefined;
+  listing = undefined;
   status = error instanceof BlogApiError && error.status === 404 ? 404 : 503;
   Astro.response.status = status;
   if (status === 503) Astro.response.headers.set('Retry-After', '60');
@@ -87,42 +91,38 @@ const site = Astro.site ?? Astro.url;
 const term = listing?.term;
 Astro.locals.blogListingTitleInToolbar = Boolean(listing && !article);
 const title = status === 404 ? 'Blog page not found' : status === 503 ? 'Blog temporarily unavailable' : article?.title ?? (term ? term.name : 'Blog');
-const seoTitle = status !== 200
-  ? title
-  : article?.seo_title || (article ? article.title : term ? `${term.name} articles` : 'Blog and Laravel tutorials');
-const metaDescription = status !== 200 ? title : article?.seo_description || article?.excerpt || term?.description || description;
-const articleUrl = article ? new URL(postUrl(article), site).href : undefined;
-const canonical = safeHttpUrl(article?.canonical_url) || articleUrl || new URL(Astro.url.pathname, site).href;
-const featuredImageUrl = safeHttpUrl(article?.featured_image?.url);
-const graph: Record<string, unknown>[] = [];
+const config = blogSeoConfig(site);
+const seo = article ? resolveBlogSeo(article, config) : undefined;
+const seoTitle = seo?.title || (status !== 200 ? title : term ? `${term.name} articles` : 'Blog and Laravel tutorials');
+const metaDescription = seo?.description || (status !== 200 ? title : term?.description || description);
+const canonical = seo?.canonical || new URL(Astro.url.pathname, site).href;
+const image = seo?.image ?? siteConfig.defaultOgImage;
+const imageAlt = seo?.imageSource === 'custom' ? undefined
+  : seo?.imageSource === 'featured' ? article?.featured_image?.alt : siteConfig.defaultOgImageAlt;
+const robots = [
+  status !== 200 || search || article?.robots_index === false ? 'noindex' : 'index',
+  article?.robots_follow === false ? 'nofollow' : 'follow',
+].join(', ');
 const crumbs = [
   { name: 'Home', href: '/' },
   { name: 'Blog', href: '/blog/' },
   ...(article?.category ? [{ name: article.category.name, href: `/blog/category/${article.category.slug}/` }] : []),
   ...(article ? [{ name: article.title, href: postUrl(article) }] : term ? [{ name: term.name, href: basePath }] : []),
 ];
-graph.push({
+const breadcrumb = status === 200 ? {
+  '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: crumbs.map(({ name, href }, index) => ({
     '@type': 'ListItem', position: index + 1, name, item: new URL(href, site).href,
   })),
-});
-if (article) graph.push({
-  '@type': 'BlogPosting', headline: article.title, description: metaDescription, url: canonical,
-  mainEntityOfPage: canonical, datePublished: article.published_at, dateModified: article.updated_at || article.published_at,
-  author: { '@type': 'Person', name: article.author.name },
-  publisher: {
-    '@type': 'Organization',
-    name: siteConfig.company.name,
-    url: siteConfig.company.url,
-    logo: siteConfig.company.logo,
-  },
-  ...(featuredImageUrl ? { image: featuredImageUrl } : {}),
-});
-const schema = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
-const image = featuredImageUrl || new URL('/zonvoir-table-social-card.png', site).href;
+} : undefined;
+const customSchema = article?.structured_data;
+const articleSchema = article
+  ? customSchema && typeof customSchema === 'object' && !Array.isArray(customSchema)
+    ? customSchema : blogPosting(article, config)
+  : undefined;
 const rssUrl = new URL('/blog/rss.xml', site).href;
-const documentTitle = [seoTitle, page > 1 ? `Page ${page}` : '', !seoTitle.includes('Zonvoir Table') ? 'Zonvoir Table' : ''].filter(Boolean).join(' | ');
+const documentTitle = blogDocumentTitle(seoTitle, config.site_name, page);
 ---
 
 <StarlightPage hasSidebar={false} frontmatter={{
@@ -134,21 +134,30 @@ const documentTitle = [seoTitle, page > 1 ? `Page ${page}` : '', !seoTitle.inclu
   head: [
     { tag: 'title', content: xml(documentTitle) },
     { tag: 'link', attrs: { rel: 'canonical', href: canonical } },
-    { tag: 'link', attrs: { rel: 'alternate', type: 'application/rss+xml', href: rssUrl, title: 'Zonvoir Table Blog' } },
-    { tag: 'meta', attrs: { name: 'robots', content: status !== 200 || search ? 'noindex, follow' : 'index, follow' } },
-    { tag: 'meta', attrs: { property: 'og:title', content: seoTitle } },
+    { tag: 'link', attrs: { rel: 'alternate', type: 'application/rss+xml', href: rssUrl, title: `${siteConfig.name} Blog` } },
+    { tag: 'meta', attrs: { name: 'robots', content: robots } },
+    { tag: 'meta', attrs: { property: 'og:title', content: seo?.ogTitle || seoTitle } },
+    { tag: 'meta', attrs: { property: 'og:description', content: seo?.ogDescription || metaDescription } },
     { tag: 'meta', attrs: { property: 'og:type', content: article ? 'article' : 'website' } },
     { tag: 'meta', attrs: { property: 'og:url', content: canonical } },
     { tag: 'meta', attrs: { property: 'og:image', content: image } },
-    { tag: 'meta', attrs: { property: 'og:image:alt', content: article?.featured_image?.alt || 'Zonvoir Table' } },
-    { tag: 'meta', attrs: { name: 'twitter:title', content: seoTitle } },
-    { tag: 'meta', attrs: { name: 'twitter:description', content: metaDescription } },
+    // Override the global image alt entry. The head component removes empty entries.
+    { tag: 'meta', attrs: { property: 'og:image:alt', content: imageAlt || '' } },
+    { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
+    { tag: 'meta', attrs: { name: 'twitter:title', content: seo?.ogTitle || seoTitle } },
+    { tag: 'meta', attrs: { name: 'twitter:description', content: seo?.ogDescription || metaDescription } },
     { tag: 'meta', attrs: { name: 'twitter:image', content: image } },
-    { tag: 'script', attrs: { type: 'application/ld+json' }, content: schema },
+    ...(imageAlt ? [{ tag: 'meta' as const, attrs: { name: 'twitter:image:alt', content: imageAlt } }] : []),
+    ...(article?.author?.name ? [{ tag: 'meta' as const, attrs: { name: 'author', content: article.author.name } }] : []),
+    ...(seo?.published ? [{ tag: 'meta' as const, attrs: { property: 'article:published_time', content: seo.published } }] : []),
+    ...(seo?.modified ? [{ tag: 'meta' as const, attrs: { property: 'article:modified_time', content: seo.modified } }] : []),
+    ...[breadcrumb, articleSchema].flatMap((schema) => schema
+      ? [{ tag: 'script' as const, attrs: { type: 'application/ld+json' }, content: serializeJsonLd(schema) }]
+      : []),
   ],
 }}>
   <div class:list={['blog-page', article ? 'blog-page--article' : 'blog-page--listing']}>
-    {article ? <BlogArticle {article} {related} {crumbs} /> : listing ?
+    {article ? <BlogArticle {article} {related} {crumbs} published={seo?.published} modified={seo?.modified} /> : listing ?
       <BlogListing {listing} {categories} {search} {basePath} {taxonomy} {slug} staticBuild={Astro.isPrerendered} {title} intro={term?.description || undefined} />
       : <p>{status === 404 ? 'This article or page is unavailable.' : 'The blog is currently unavailable. Try again in a moment.'} <a href="/blog/">Return to the blog</a>.</p>}
   </div>

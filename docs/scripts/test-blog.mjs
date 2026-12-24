@@ -11,7 +11,7 @@ const tag = { name: 'Vue', slug: 'vue' };
 const post = {
   slug: 'table-guide', title: 'A practical table guide', excerpt: 'Published from the Laravel API.',
   author: { name: 'Docs team' }, category, tags: [tag], published_at: '2026-01-01T00:00:00Z',
-  updated_at: '2026-01-01T00:00:00Z', reading_minutes: 2, canonical_url: null,
+  updated_at: '2026-01-03T00:00:00Z', reading_minutes: 2, canonical_url: null,
   featured_image: {
     url: 'https://example.org/original.webp', thumbnail_url: 'https://example.org/thumbnail.webp', alt: 'Table preview',
   },
@@ -24,7 +24,18 @@ const second = {
   published_at: 'not-a-date',
   featured_image: { url: 'javascript:alert(1)', alt: 'Invalid image' },
 };
-const third = { ...post, slug: 'table-tips', title: 'Table tips', canonical_url: 'not-a-valid-url' };
+const customSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: 'Manual headline </script><script id="injected-json-ld">markup</script>',
+};
+const third = {
+  ...post, slug: 'table-tips', title: 'Table tips', canonical_url: 'not-a-valid-url',
+  seo_title: 'Search title <example>', seo_description: 'Search description',
+  og_title: 'Social headline', og_description: 'Social summary', og_image: 'https://example.org/social.png',
+  robots_follow: false, structured_data: customSchema,
+};
+const noindex = { ...post, slug: 'table-noindex', title: 'Private indexing preference', robots_index: false };
 let published = true;
 let available = true;
 
@@ -33,7 +44,7 @@ const api = createServer((request, response) => {
   const path = url.pathname.replace('/api/v1/blog/', '');
   const emit = (status, body) => response.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify(body));
   if (!available) return emit(503, {});
-  const posts = published ? [post, second, third] : [second, third];
+  const posts = published ? [post, second, third, noindex] : [second, third, noindex];
   if (path === 'posts' || path === 'categories/guides/posts' || path === 'tags/vue/posts') {
     if (path === 'posts' && url.searchParams.get('pagination') === 'cursor') {
       const cursor = url.searchParams.get('cursor');
@@ -51,8 +62,8 @@ const api = createServer((request, response) => {
   }
   const entry = posts.find(({ slug }) => path === 'posts/' + slug);
   if (!entry) return emit(404, {});
-  emit(200, { data: { ...entry, seo_title: null, seo_description: null,
-    html: '<h2>Setup</h2><pre><code class="language-typescript">const value = 42;</code></pre><script>unexpectedMarkup()</script>',
+  emit(200, { data: { seo_title: null, seo_description: null, ...entry,
+    html: '<p><a href="#custom-setup">Jump</a> <a href="#user-content-custom-setup">Jump prefixed</a></p><h2 id="custom-setup">Setup</h2><pre><code class="language-typescript">const value = 42;</code></pre><script>unexpectedMarkup()</script>',
   } });
 });
 
@@ -66,6 +77,63 @@ async function runNode(args) {
   assert.equal(code, 0);
 }
 
+function assertSeo(html, expected) {
+  const head = html.split('</head>')[0];
+  assert.equal((head.match(/<title>/g) ?? []).length, 1);
+  assert.equal((head.match(/rel="canonical"/g) ?? []).length, 1);
+  for (const [attribute, value] of Object.entries(expected)) {
+    const matches = [...head.matchAll(new RegExp('<meta (?:name|property)="' + attribute + '" content="([^"]*)"', 'g'))];
+    assert.deepEqual(matches.map((match) => match[1]), [value], attribute);
+  }
+  assert.doesNotMatch(head, /name="keywords"/);
+  return [...head.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    .map((match) => JSON.parse(match[1]));
+}
+
+function assertAutomaticSeo(html) {
+  const url = 'https://zonvoir-table.com/blog/table-guide/';
+  const schema = assertSeo(html, {
+    description: post.excerpt, robots: 'index, follow', 'og:title': post.title,
+    'og:description': post.excerpt, 'og:url': url, 'og:image': post.featured_image.url,
+    'twitter:card': 'summary_large_image', 'twitter:title': post.title,
+    'twitter:description': post.excerpt, 'twitter:image': post.featured_image.url,
+  });
+  assert.match(html, /rel="canonical" href="https:\/\/zonvoir-table.com\/blog\/table-guide\/"/);
+  assert.match(html, /Updated <time datetime="2026-01-03T00:00:00.000Z"/);
+  assert.match(html, /Docs team/);
+  assert.equal(schema.length, 2);
+  const article = schema.find((entry) => entry['@type'] === 'BlogPosting');
+  assert.deepEqual(article, {
+    '@context': 'https://schema.org', '@type': 'BlogPosting', '@id': url + '#blogposting',
+    headline: post.title, description: post.excerpt, image: post.featured_image.url, url,
+    datePublished: '2026-01-01T00:00:00.000Z', dateModified: '2026-01-03T00:00:00.000Z',
+    author: { '@type': 'Person', name: 'Docs team' },
+    publisher: { '@type': 'Organization', name: 'Zonvoir Technologies Pvt Ltd', url: 'https://zonvoir.com/', logo: 'https://zonvoir-table.com/favicon.ico' },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': url }, articleSection: 'Guides', keywords: ['Vue'], inLanguage: 'en',
+  });
+  assert.equal(schema.find((entry) => entry['@type'] === 'BreadcrumbList').itemListElement.at(-1).item, url);
+}
+
+function assertCustomSeo(html) {
+  const schema = assertSeo(html, {
+    description: third.seo_description, robots: 'index, nofollow', 'og:title': third.og_title,
+    'og:description': third.og_description, 'og:url': 'https://zonvoir-table.com/blog/table-tips/',
+    'og:image': third.og_image, 'twitter:title': third.og_title,
+    'twitter:description': third.og_description, 'twitter:image': third.og_image,
+  });
+  assert.match(html, /<title>Search title &lt;example&gt; \| Zonvoir Table<\/title>/);
+  assert.doesNotMatch(html, /<script id="injected-json-ld">/);
+  assert.doesNotMatch(html, /property="og:image:alt"/);
+  assert.equal(schema.length, 2);
+  assert.deepEqual(schema.find((entry) => entry['@type'] === 'BlogPosting'), customSchema);
+}
+
+function assertBlogSitemap(xml) {
+  assert.match(xml, /<loc>https:\/\/zonvoir-table.com\/blog\/table-guide\/<\/loc><lastmod>2026-01-03T00:00:00.000Z<\/lastmod>/);
+  assert.match(xml, /table-tips/);
+  assert.doesNotMatch(xml, /table-layout|table-noindex|never-published/);
+}
+
 let server;
 try {
   await runNode(['node_modules/astro/bin/astro.mjs', 'build']);
@@ -77,10 +145,17 @@ try {
     assert.match(home, /href="\/blog\/table-guide\/"/);
     assert.match(home, /https:\/\/example.org\/thumbnail.webp/);
     const article = await readFile('dist/blog/table-guide/index.html', 'utf8');
-    assert.match(article, /BlogPosting/);
+    assertAutomaticSeo(article);
+    assertCustomSeo(await readFile('dist/blog/table-tips/index.html', 'utf8'));
+    assert.match(await readFile('dist/blog/table-noindex/index.html', 'utf8'), /name="robots" content="noindex, follow"/);
+    await assert.rejects(readFile('dist/blog/never-published/index.html', 'utf8'), { code: 'ENOENT' });
     assert.match(article, /https:\/\/example.org\/original.webp/);
-    assert.match(await readFile('dist/blog/table-layout/index.html', 'utf8'), /A guide to table layouts/);
+    const externalCanonical = await readFile('dist/blog/table-layout/index.html', 'utf8');
+    assert.match(externalCanonical, /rel="canonical" href="https:\/\/example.org\/original"/);
+    assert.match(externalCanonical, /property="og:image" content="https:\/\/zonvoir-table.com\/zonvoir-table-social-card.png"/);
+    assert.doesNotMatch(externalCanonical, /"datePublished":/);
     assert.match(article, /id="article-setup"/);
+    assert.match(article, /<a href="#article-setup">Jump<\/a> <a href="#article-setup">Jump prefixed<\/a>/);
     assert.doesNotMatch(article, /class="blog-toc"/);
     assert.match(article, /hljs-keyword/);
     assert.match(article, /language-typescript/);
@@ -92,9 +167,7 @@ try {
     assert.match(rss, /<language>en<\/language>/);
     assert.doesNotMatch(rss, /Invalid Date/);
     const sitemap = await readFile('dist/blog/sitemap.xml', 'utf8');
-    assert.match(sitemap, /table-guide/);
-    assert.match(sitemap, /table-tips/);
-    assert.doesNotMatch(sitemap, /table-layout/);
+    assertBlogSitemap(sitemap);
     assert.match(await readFile('dist/blog/category/guides/index.html', 'utf8'), /A practical table guide/);
     assert.match(await readFile('dist/blog/tag/vue/index.html', 'utf8'), /A practical table guide/);
   } else {
@@ -118,7 +191,7 @@ try {
     assert.match(home, /data-live-recent/);
     const recent = await fetchPage('/blog/recent.json');
     assert.equal(recent.headers.get('cache-control'), 'no-store');
-    assert.deepEqual((await recent.json()).map((post) => post.href), ['/blog/table-guide/', '/blog/table-layout/', '/blog/table-tips/']);
+    assert.deepEqual((await recent.json()).map((post) => post.href), ['/blog/table-guide/', '/blog/table-layout/', '/blog/table-tips/', '/blog/table-noindex/']);
     const doc = await fetchPage('/getting-started/introduction/');
     assert.equal(doc.status, 200);
     assert.match(await doc.text(), /href="\/blog\/">Blog/);
@@ -132,10 +205,16 @@ try {
     const article = await fetchPage('/blog/table-guide/');
     assert.equal(article.status, 200);
     const html = await article.text();
-    assert.match(html, /BlogPosting/);
+    assertAutomaticSeo(html);
+    assertCustomSeo(await (await fetchPage('/blog/table-tips/')).text());
+    const noindexPage = await fetchPage('/blog/table-noindex/');
+    assert.equal(noindexPage.status, 200);
+    assert.match(await noindexPage.text(), /name="robots" content="noindex, follow"/);
+    assert.equal((await fetchPage('/blog/never-published/')).status, 404);
     assert.match(html, /hljs-keyword/);
     assert.match(html, /language-typescript/);
     assert.match(html, /id="article-setup"/);
+    assert.match(html, /<a href="#article-setup">Jump<\/a> <a href="#article-setup">Jump prefixed<\/a>/);
     assert.doesNotMatch(html, /class="blog-toc"/);
     assert.match(html, /<h1[^>]*>A practical table guide<\/h1>/);
     assert.doesNotMatch(html, /unexpectedMarkup/);
@@ -147,16 +226,20 @@ try {
     const missing = await fetchPage('/blog/unknown/');
     assert.equal(missing.status, 404);
     assert.match(await missing.text(), /<title>Blog page not found \| Zonvoir Table<\/title>/);
+    const outOfRange = await fetchPage('/blog/page/99/');
+    assert.equal(outOfRange.status, 404);
+    const outOfRangeHtml = await outOfRange.text();
+    assert.match(outOfRangeHtml, /This article or page is unavailable\./);
+    assert.match(outOfRangeHtml, /href="\/blog\/">Return to the blog/);
+    assert.doesNotMatch(outOfRangeHtml, /class="blog-listing"/);
     const sitemap = await (await fetchPage('/blog/sitemap.xml')).text();
-    assert.match(sitemap, /table-guide/);
-    assert.match(sitemap, /table-tips/);
-    assert.doesNotMatch(sitemap, /table-layout/);
+    assertBlogSitemap(sitemap);
     const rss = await (await fetchPage('/blog/rss.xml')).text();
     assert.match(rss, /table-guide/);
     assert.doesNotMatch(rss, /Invalid Date/);
     published = false;
     const currentRecent = await (await fetchPage('/blog/recent.json')).json();
-    assert.deepEqual(currentRecent.map((post) => post.href), ['/blog/table-layout/', '/blog/table-tips/']);
+    assert.deepEqual(currentRecent.map((post) => post.href), ['/blog/table-layout/', '/blog/table-tips/', '/blog/table-noindex/']);
     assert.equal((await fetchPage('/blog/table-guide/')).status, 404);
     assert.doesNotMatch(await (await fetchPage('/blog/sitemap.xml')).text(), /table-guide/);
     assert.doesNotMatch(await (await fetchPage('/blog/rss.xml')).text(), /table-guide/);

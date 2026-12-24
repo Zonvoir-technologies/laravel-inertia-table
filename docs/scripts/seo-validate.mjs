@@ -29,6 +29,8 @@ if (!fs.existsSync(robotsPath)) {
 const sitemapIndexPath = path.join(distDir, 'sitemap-index.xml');
 if (!fs.existsSync(sitemapIndexPath)) {
   errors.push('Missing sitemap-index.xml in build output.');
+} else if ((fs.readFileSync(sitemapIndexPath, 'utf8').match(/\/blog\/sitemap\.xml<\/loc>/g) ?? []).length !== 1) {
+  errors.push('Expected one blog sitemap entry in sitemap-index.xml.');
 }
 
 const sitemapPath = path.join(distDir, 'sitemap-0.xml');
@@ -149,7 +151,7 @@ for (const file of htmlFiles) {
           ) {
             homepageHasFaqPage = true;
           }
-          if (!parsed['@context'] || !parsed['@graph']) {
+          if (!isBlog && (!parsed['@context'] || !parsed['@graph'])) {
             warnings.push(`[${route}] JSON-LD graph does not have standard @graph format.`);
           }
         } catch (e) {
@@ -168,6 +170,14 @@ for (const file of htmlFiles) {
     if (!html.includes('property="og:image"')) errors.push(`[${route}] Missing og:image.`);
     if (!html.includes('name="twitter:card"')) errors.push(`[${route}] Missing twitter:card.`);
     if (!html.includes('name="twitter:site"')) errors.push(`[${route}] Missing twitter:site.`);
+  }
+
+  if (isBlog) {
+    const head = html.split('</head>')[0];
+    for (const attribute of ['name="robots"', 'property="og:title"', 'property="og:description"', 'property="og:url"', 'property="og:image"', 'name="twitter:card"']) {
+      const count = head.split(attribute).length - 1;
+      if (count !== 1) errors.push(`[${route}] Expected one ${attribute} meta tag, found ${count}.`);
+    }
   }
 
   // Broken image source check

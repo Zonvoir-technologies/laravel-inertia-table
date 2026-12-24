@@ -19,6 +19,8 @@ export interface Post {
   updated_at: string | null;
   reading_minutes: number;
   canonical_url: string | null;
+  robots_index?: boolean | null;
+  robots_follow?: boolean | null;
   featured_image: { url: string; thumbnail_url?: string; alt: string } | null;
 }
 
@@ -26,6 +28,10 @@ export interface Article extends Post {
   html: string;
   seo_title: string | null;
   seo_description: string | null;
+  og_title?: string | null;
+  og_description?: string | null;
+  og_image?: string | null;
+  structured_data?: Record<string, unknown> | null;
 }
 
 export interface Listing<T> {

@@ -6,9 +6,11 @@ interface Props {
   article: Article;
   related: Post[];
   crumbs: { name: string; href: string }[];
+  published?: string;
+  modified?: string;
 }
 
-const { article, related, crumbs } = Astro.props;
+const { article, related, crumbs, published, modified } = Astro.props;
 const html = renderArticle(article.html);
 const heroImageUrl = safeHttpUrl(article.featured_image?.url);
 ---
@@ -20,8 +22,9 @@ const heroImageUrl = safeHttpUrl(article.featured_image?.url);
 </nav>
 <article class="blog-article">
   <p class="blog-byline">
-    <span>{article.author.name}</span>
-    <time datetime={article.published_at}>{formatDate(article.published_at)}</time>
+    {article.author?.name && <span>{article.author.name}</span>}
+    {published && <time datetime={published}>{formatDate(published)}</time>}
+    {modified && (!published || modified > published) && <span>Updated <time datetime={modified}>{formatDate(modified)}</time></span>}
     <span>{article.reading_minutes} min read</span>
   </p>
   <p class="blog-intro">{article.excerpt}</p>

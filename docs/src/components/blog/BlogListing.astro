@@ -191,6 +191,8 @@ const pageLinks = pages.flatMap((page, index): (number | 'gap')[] => {
     }
   }
 
+  const renderedPathname = location.pathname;
+
   form?.addEventListener('submit', (event) => {
     event.preventDefault();
     const query = input?.value.trim() ?? '';
@@ -201,7 +203,7 @@ const pageLinks = pages.flatMap((page, index): (number | 'gap')[] => {
       void run();
       return;
     }
-    if (location.pathname !== url.pathname) {
+    if (renderedPathname !== url.pathname) {
       location.assign(url.href);
       return;
     }

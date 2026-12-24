@@ -43,6 +43,8 @@ function text(node: Node): string {
 export function renderArticle(html: string) {
   const tree = sanitize(fromHtml(html, { fragment: true }), blogSanitizeSchema);
   const ids = new Set<string>();
+  const idMap = new Map<string, string>();
+  const clobberPrefix = blogSanitizeSchema.clobberPrefix ?? '';
 
   function format(node: Node): void {
     if (node.type !== 'element') return;
@@ -53,6 +55,14 @@ export function renderArticle(html: string) {
       let id = base;
       for (let suffix = 2; ids.has(id); suffix++) id = `${base}-${suffix}`;
       ids.add(id);
+      const original = typeof node.properties.id === 'string' ? node.properties.id : '';
+      if (original) {
+        if (!idMap.has(original)) idMap.set(original, id);
+        if (clobberPrefix && original.startsWith(clobberPrefix)) {
+          const unprefixed = original.slice(clobberPrefix.length);
+          if (unprefixed && !idMap.has(unprefixed)) idMap.set(unprefixed, id);
+        }
+      }
       node.tagName = `h${depth}`;
       node.properties.id = id;
     }
@@ -80,6 +90,18 @@ export function renderArticle(html: string) {
     node.children.forEach(format);
   }
 
-  if (tree.type === 'root') tree.children.forEach(format);
+  function rewriteFragments(node: Node): void {
+    if (node.type !== 'element') return;
+    if (node.tagName === 'a' && typeof node.properties.href === 'string' && node.properties.href.startsWith('#')) {
+      const target = idMap.get(node.properties.href.slice(1));
+      if (target) node.properties.href = `#${target}`;
+    }
+    node.children.forEach(rewriteFragments);
+  }
+
+  if (tree.type === 'root') {
+    tree.children.forEach(format);
+    if (idMap.size > 0) tree.children.forEach(rewriteFragments);
+  }
   return toHtml(tree);
 }

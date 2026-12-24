@@ -285,6 +285,11 @@ jobs:
             exit 0
           fi
 
+          if [ -z "$DOCS_RESTART_CMD" ]; then
+            echo "::error ::DOCS_RESTART_CMD repository variable is not set. Refusing to deploy SSR release without a restart command."
+            exit 1
+          fi
+
           mkdir -p ~/.ssh
           echo "$DOCS_SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
@@ -305,12 +310,8 @@ jobs:
           echo "==> Switching symlink atomically..."
           ssh -i ~/.ssh/deploy_key -p "$DOCS_SSH_PORT" "$DOCS_SSH_USER@$DOCS_SSH_HOST" "ln -sfn '$RELEASE_DIR' '$DOCS_DEPLOY_PATH/current'"
 
-          if [ -n "$DOCS_RESTART_CMD" ]; then
-            echo "==> Restarting Node SSR service..."
-            ssh -i ~/.ssh/deploy_key -p "$DOCS_SSH_PORT" "$DOCS_SSH_USER@$DOCS_SSH_HOST" "$DOCS_RESTART_CMD"
-          else
-            echo "::notice ::DOCS_RESTART_CMD repository variable is not set. Configure it (e.g. 'pm2 reload zonvoir-docs' or 'sudo systemctl restart zonvoir-docs') to restart the Node SSR server after deploy."
-          fi
+          echo "==> Restarting Node SSR service..."
+          ssh -i ~/.ssh/deploy_key -p "$DOCS_SSH_PORT" "$DOCS_SSH_USER@$DOCS_SSH_HOST" "$DOCS_RESTART_CMD"
 
           echo "==> Cleaning up old releases..."
           ssh -i ~/.ssh/deploy_key -p "$DOCS_SSH_PORT" "$DOCS_SSH_USER@$DOCS_SSH_HOST" "cd '$DOCS_DEPLOY_PATH/releases' && ls -1dt * | tail -n +6 | xargs -r rm -rf"
