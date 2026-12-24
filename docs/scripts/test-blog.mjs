@@ -63,7 +63,7 @@ const api = createServer((request, response) => {
   const entry = posts.find(({ slug }) => path === 'posts/' + slug);
   if (!entry) return emit(404, {});
   emit(200, { data: { seo_title: null, seo_description: null, ...entry,
-    html: '<p><a href="#custom-setup">Jump</a> <a href="#user-content-custom-setup">Jump prefixed</a></p><h2 id="custom-setup">Setup</h2><pre><code class="language-typescript">const value = 42;</code></pre><script>unexpectedMarkup()</script>',
+    html: '<p><a href="#custom-setup">Jump</a> <a href="#user-content-custom-setup">Jump prefixed</a> <a href="#caf%C3%A9">Cafe</a> <a href="#100%">Pct</a></p><h2 id="custom-setup">Setup</h2><h2 id="café">Café</h2><pre><code class="language-typescript">const value = 42;</code></pre><script>unexpectedMarkup()</script>',
   } });
 });
 
@@ -155,7 +155,7 @@ try {
     assert.match(externalCanonical, /property="og:image" content="https:\/\/zonvoir-table.com\/zonvoir-table-social-card.png"/);
     assert.doesNotMatch(externalCanonical, /"datePublished":/);
     assert.match(article, /id="article-setup"/);
-    assert.match(article, /<a href="#article-setup">Jump<\/a> <a href="#article-setup">Jump prefixed<\/a>/);
+    assert.match(article, /<a href="#article-setup">Jump<\/a> <a href="#article-setup">Jump prefixed<\/a> <a href="#article-cafe">Cafe<\/a> <a href="#100%">Pct<\/a>/);
     assert.doesNotMatch(article, /class="blog-toc"/);
     assert.match(article, /hljs-keyword/);
     assert.match(article, /language-typescript/);
@@ -214,7 +214,7 @@ try {
     assert.match(html, /hljs-keyword/);
     assert.match(html, /language-typescript/);
     assert.match(html, /id="article-setup"/);
-    assert.match(html, /<a href="#article-setup">Jump<\/a> <a href="#article-setup">Jump prefixed<\/a>/);
+    assert.match(html, /<a href="#article-setup">Jump<\/a> <a href="#article-setup">Jump prefixed<\/a> <a href="#article-cafe">Cafe<\/a> <a href="#100%">Pct<\/a>/);
     assert.doesNotMatch(html, /class="blog-toc"/);
     assert.match(html, /<h1[^>]*>A practical table guide<\/h1>/);
     assert.doesNotMatch(html, /unexpectedMarkup/);

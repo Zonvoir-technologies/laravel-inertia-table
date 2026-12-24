@@ -93,7 +93,10 @@ export function renderArticle(html: string) {
   function rewriteFragments(node: Node): void {
     if (node.type !== 'element') return;
     if (node.tagName === 'a' && typeof node.properties.href === 'string' && node.properties.href.startsWith('#')) {
-      const target = idMap.get(node.properties.href.slice(1));
+      const fragment = node.properties.href.slice(1);
+      let decoded = fragment;
+      try { decoded = decodeURIComponent(fragment); } catch { /* keep the raw fragment */ }
+      const target = idMap.get(decoded) ?? idMap.get(fragment);
       if (target) node.properties.href = `#${target}`;
     }
     node.children.forEach(rewriteFragments);
