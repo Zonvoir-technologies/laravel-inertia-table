@@ -7,6 +7,9 @@ export const GET: APIRoute = async ({ isPrerendered }) => {
   try {
     return Response.json(await recentPosts(), { headers });
   } catch {
-    return Response.json([], { status: 503, headers });
+    return Response.json([], {
+      status: 503,
+      headers: isPrerendered ? undefined : { 'Cache-Control': 'no-store', 'Retry-After': '60' },
+    });
   }
 };

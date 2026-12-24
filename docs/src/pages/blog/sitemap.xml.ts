@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { BlogApiError, catalog, configured, postsForStaticBuild, postUrl, type Post } from '../../lib/blog/api';
+import { BlogApiError, catalog, configured, postsForStaticBuild, postUrl, safeHttpUrl, type Post } from '../../lib/blog/api';
 import { xml, xmlResponse } from '../../lib/blog/feed';
 
 export const GET: APIRoute = async ({ site, isPrerendered }) => {
@@ -9,7 +9,8 @@ export const GET: APIRoute = async ({ site, isPrerendered }) => {
     const urls = new Map<string, string | null>([['/blog/', null]]);
     for (const post of posts) {
       const path = postUrl(post);
-      if (!post.canonical_url || new URL(post.canonical_url).href === new URL(path, site).href) {
+      const customCanonical = safeHttpUrl(post.canonical_url);
+      if (!customCanonical || customCanonical === new URL(path, site).href) {
         urls.set(path, post.updated_at);
       }
       if (post.category) urls.set(`/blog/category/${post.category.slug}/`, null);

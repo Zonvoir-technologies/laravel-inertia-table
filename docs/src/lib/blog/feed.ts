@@ -8,7 +8,7 @@ export function xmlResponse(body: string, contentType: string, dynamic: boolean)
   return new Response('<?xml version="1.0" encoding="UTF-8"?>' + body, {
     headers: {
       'Content-Type': contentType + '; charset=utf-8',
-      ...(dynamic ? { 'Cache-Control': 'no-store' } : {}),
+      ...(dynamic ? { 'Cache-Control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=600' } : {}),
     },
   });
 }

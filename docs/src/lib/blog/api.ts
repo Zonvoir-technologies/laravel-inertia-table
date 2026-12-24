@@ -1,4 +1,6 @@
 export const blogPageSize = 12;
+export const blogSlugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const maxCatalogPages = 500;
 
 export interface Term {
   name: string;
@@ -32,8 +34,22 @@ export interface Listing<T> {
   term?: Term;
 }
 
+export function isBlogSsr(): boolean {
+  return (process.env.BLOG_SSR ?? import.meta.env.BLOG_SSR) === 'true';
+}
+
 export function configured(): boolean {
   return Boolean(process.env.BLOG_API_URL || import.meta.env.BLOG_API_URL);
+}
+
+export function safeHttpUrl(value: string | null | undefined): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null;
+  } catch {
+    return null;
+  }
 }
 
 export class BlogApiError extends Error {
@@ -65,34 +81,44 @@ export async function api<T>(path: string, params?: Record<string, string | numb
 
 export async function catalog<T>(path: string): Promise<T[]> {
   if (!configured()) return [];
-  const result = [];
+  const result: T[] = [];
   if (path === 'posts') {
-    const first = await api<{ data: T[]; meta: { next_cursor?: string | null } }>(path, {
+    const first = await api<{ data: T[]; meta?: { next_cursor?: string | null } }>(path, {
       pagination: 'cursor',
       per_page: 50,
     });
-    if ('next_cursor' in first.meta) {
+    if (first.meta && typeof first.meta === 'object' && 'next_cursor' in first.meta) {
+      if (!Array.isArray(first.data)) throw new BlogApiError(502);
       result.push(...first.data);
+      const seen = new Set<string>();
       let cursor = first.meta.next_cursor;
+      let iterations = 1;
       while (cursor) {
-        const response = await api<{ data: T[]; meta: { next_cursor: string | null } }>(path, {
+        if (seen.has(cursor) || iterations >= maxCatalogPages) throw new BlogApiError(502);
+        seen.add(cursor);
+        const response = await api<{ data: T[]; meta?: { next_cursor?: string | null } }>(path, {
           pagination: 'cursor',
           per_page: 50,
           cursor,
         });
+        if (!Array.isArray(response.data)) throw new BlogApiError(502);
         result.push(...response.data);
-        cursor = response.meta.next_cursor;
+        cursor = response.meta?.next_cursor ?? null;
+        iterations++;
       }
       return result;
     }
   }
 
   let page = 1;
-  let lastPage: number;
+  let lastPage = 1;
   do {
-    const batch: Listing<T> = await api(path, { page, per_page: 50 });
+    if (page > maxCatalogPages) throw new BlogApiError(502);
+    const batch = await api<Listing<T>>(path, { page, per_page: 50 });
+    if (!Array.isArray(batch.data)) throw new BlogApiError(502);
     result.push(...batch.data);
-    lastPage = batch.meta.last_page;
+    const reportedLast = Number(batch.meta?.last_page ?? 1);
+    lastPage = Number.isFinite(reportedLast) && reportedLast >= 1 ? reportedLast : 1;
     page++;
   } while (page <= lastPage);
   return result;
@@ -101,13 +127,18 @@ export async function catalog<T>(path: string): Promise<T[]> {
 let snapshot: Promise<Post[]> | undefined;
 
 export function postsForStaticBuild(): Promise<Post[]> {
-  return (snapshot ??= catalog<Post>('posts'));
+  return (snapshot ??= catalog<Post>('posts').catch((error) => {
+    snapshot = undefined;
+    throw error;
+  }));
 }
 
 export function postUrl(post: Post): string {
-  return `/blog/${post.slug}/`;
+  return `/blog/${encodeURIComponent(post.slug)}/`;
 }
 
 export function formatDate(date: string): string {
-  return new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(date));
+  const parsed = new Date(date);
+  if (Number.isNaN(parsed.getTime())) return '';
+  return new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' }).format(parsed);
 }

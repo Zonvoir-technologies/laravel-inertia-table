@@ -3,8 +3,9 @@ import type { GetStaticPaths } from 'astro';
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import BlogArticle from '../../components/blog/BlogArticle.astro';
 import BlogListing from '../../components/blog/BlogListing.astro';
-import { api, BlogApiError, blogPageSize, catalog, configured, postsForStaticBuild, postUrl, type Article, type Listing, type Post, type Term } from '../../lib/blog/api';
+import { api, BlogApiError, blogPageSize, blogSlugPattern, catalog, configured, postsForStaticBuild, postUrl, safeHttpUrl, type Article, type Listing, type Post, type Term } from '../../lib/blog/api';
 import { xml } from '../../lib/blog/feed';
+import { siteConfig } from '../../lib/seo/config';
 import '../../styles/blog.css';
 
 const description = 'Product updates, practical guides, and tutorials for building tables with Laravel, Inertia, and Vue.';
@@ -29,13 +30,12 @@ export const getStaticPaths = (async () => {
 }) satisfies GetStaticPaths;
 
 const segments = Astro.params.path?.split('/') ?? [];
-const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const pageMatch = segments.at(-2) === 'page' && /^\d{1,5}$/.test(segments.at(-1) ?? '');
 const page = pageMatch ? Number(segments.pop()) : 1;
 if (pageMatch) segments.pop();
 const [scope, slug] = segments;
-const taxonomy = segments.length === 2 && (scope === 'category' || scope === 'tag') && slugPattern.test(slug) ? scope : null;
-const articleSlug = !pageMatch && segments.length === 1 && slugPattern.test(scope) ? scope : null;
+const taxonomy = segments.length === 2 && (scope === 'category' || scope === 'tag') && blogSlugPattern.test(slug) ? scope : null;
+const articleSlug = !pageMatch && segments.length === 1 && blogSlugPattern.test(scope) ? scope : null;
 const basePath = taxonomy ? `/blog/${taxonomy}/${slug}/` : '/blog/';
 const search = Astro.isPrerendered ? '' : Astro.url.searchParams.get('q')?.trim().slice(0, 120) ?? '';
 const params = { page, per_page: blogPageSize, ...(search ? { search } : {}) };
@@ -87,10 +87,13 @@ const site = Astro.site ?? Astro.url;
 const term = listing?.term;
 Astro.locals.blogListingTitleInToolbar = Boolean(listing && !article);
 const title = status === 404 ? 'Blog page not found' : status === 503 ? 'Blog temporarily unavailable' : article?.title ?? (term ? term.name : 'Blog');
-const seoTitle = article?.seo_title || (article ? article.title : term ? `${term.name} articles` : 'Blog and Laravel tutorials');
-const metaDescription = article?.seo_description || article?.excerpt || term?.description || description;
+const seoTitle = status !== 200
+  ? title
+  : article?.seo_title || (article ? article.title : term ? `${term.name} articles` : 'Blog and Laravel tutorials');
+const metaDescription = status !== 200 ? title : article?.seo_description || article?.excerpt || term?.description || description;
 const articleUrl = article ? new URL(postUrl(article), site).href : undefined;
-const canonical = article?.canonical_url || articleUrl || new URL(Astro.url.pathname, site).href;
+const canonical = safeHttpUrl(article?.canonical_url) || articleUrl || new URL(Astro.url.pathname, site).href;
+const featuredImageUrl = safeHttpUrl(article?.featured_image?.url);
 const graph: Record<string, unknown>[] = [];
 const crumbs = [
   { name: 'Home', href: '/' },
@@ -108,11 +111,17 @@ if (article) graph.push({
   '@type': 'BlogPosting', headline: article.title, description: metaDescription, url: canonical,
   mainEntityOfPage: canonical, datePublished: article.published_at, dateModified: article.updated_at || article.published_at,
   author: { '@type': 'Person', name: article.author.name },
-  publisher: { '@type': 'Organization', name: 'Zonvoir Technologies', url: site.origin },
-  ...(article.featured_image ? { image: article.featured_image.url } : {}),
+  publisher: {
+    '@type': 'Organization',
+    name: siteConfig.company.name,
+    url: siteConfig.company.url,
+    logo: siteConfig.company.logo,
+  },
+  ...(featuredImageUrl ? { image: featuredImageUrl } : {}),
 });
 const schema = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
-const image = article?.featured_image?.url || new URL('/zonvoir-table-social-card.png', site).href;
+const image = featuredImageUrl || new URL('/zonvoir-table-social-card.png', site).href;
+const rssUrl = new URL('/blog/rss.xml', site).href;
 const documentTitle = [seoTitle, page > 1 ? `Page ${page}` : '', !seoTitle.includes('Zonvoir Table') ? 'Zonvoir Table' : ''].filter(Boolean).join(' | ');
 ---
 
@@ -125,7 +134,7 @@ const documentTitle = [seoTitle, page > 1 ? `Page ${page}` : '', !seoTitle.inclu
   head: [
     { tag: 'title', content: xml(documentTitle) },
     { tag: 'link', attrs: { rel: 'canonical', href: canonical } },
-    { tag: 'link', attrs: { rel: 'alternate', type: 'application/rss+xml', href: '/blog/rss.xml', title: 'Zonvoir Table Blog' } },
+    { tag: 'link', attrs: { rel: 'alternate', type: 'application/rss+xml', href: rssUrl, title: 'Zonvoir Table Blog' } },
     { tag: 'meta', attrs: { name: 'robots', content: status !== 200 || search ? 'noindex, follow' : 'index, follow' } },
     { tag: 'meta', attrs: { property: 'og:title', content: seoTitle } },
     { tag: 'meta', attrs: { property: 'og:type', content: article ? 'article' : 'website' } },

@@ -16,7 +16,15 @@ const post = {
     url: 'https://example.org/original.webp', thumbnail_url: 'https://example.org/thumbnail.webp', alt: 'Table preview',
   },
 };
-const second = { ...post, slug: 'table-layout', title: 'A guide to table layouts', canonical_url: 'https://example.org/original' };
+const second = {
+  ...post,
+  slug: 'table-layout',
+  title: 'A guide to table layouts',
+  canonical_url: 'https://example.org/original',
+  published_at: 'not-a-date',
+  featured_image: { url: 'javascript:alert(1)', alt: 'Invalid image' },
+};
+const third = { ...post, slug: 'table-tips', title: 'Table tips', canonical_url: 'not-a-valid-url' };
 let published = true;
 let available = true;
 
@@ -25,12 +33,13 @@ const api = createServer((request, response) => {
   const path = url.pathname.replace('/api/v1/blog/', '');
   const emit = (status, body) => response.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify(body));
   if (!available) return emit(503, {});
-  const posts = published ? [post, second] : [second];
+  const posts = published ? [post, second, third] : [second, third];
   if (path === 'posts' || path === 'categories/guides/posts' || path === 'tags/vue/posts') {
     if (path === 'posts' && url.searchParams.get('pagination') === 'cursor') {
       const cursor = url.searchParams.get('cursor');
-      const index = cursor === 'second-page' ? 1 : 0;
-      return emit(200, { data: posts.slice(index, index + 1), meta: { next_cursor: posts.length > index + 1 ? 'second-page' : null } });
+      const index = cursor ? Number(cursor.replace('page-', '')) : 0;
+      const next = posts.length > index + 1 ? `page-${index + 1}` : null;
+      return emit(200, { data: posts.slice(index, index + 1), meta: { next_cursor: next } });
     }
     const query = url.searchParams.get('search')?.toLowerCase() ?? '';
     const data = posts.filter((entry) => entry.title.toLowerCase().includes(query));
@@ -74,11 +83,17 @@ try {
     assert.match(article, /id="article-setup"/);
     assert.doesNotMatch(article, /class="blog-toc"/);
     assert.match(article, /hljs-keyword/);
+    assert.match(article, /language-typescript/);
     assert.doesNotMatch(article, /unexpectedMarkup/);
+    assert.doesNotMatch(await readFile('dist/blog/table-layout/index.html', 'utf8'), /javascript:alert/);
     assert.match(await readFile('dist/blog/search.json', 'utf8'), /table-guide/);
-    assert.match(await readFile('dist/blog/rss.xml', 'utf8'), /table-guide/);
+    const rss = await readFile('dist/blog/rss.xml', 'utf8');
+    assert.match(rss, /table-guide/);
+    assert.match(rss, /<language>en<\/language>/);
+    assert.doesNotMatch(rss, /Invalid Date/);
     const sitemap = await readFile('dist/blog/sitemap.xml', 'utf8');
     assert.match(sitemap, /table-guide/);
+    assert.match(sitemap, /table-tips/);
     assert.doesNotMatch(sitemap, /table-layout/);
     assert.match(await readFile('dist/blog/category/guides/index.html', 'utf8'), /A practical table guide/);
     assert.match(await readFile('dist/blog/tag/vue/index.html', 'utf8'), /A practical table guide/);
@@ -103,19 +118,23 @@ try {
     assert.match(home, /data-live-recent/);
     const recent = await fetchPage('/blog/recent.json');
     assert.equal(recent.headers.get('cache-control'), 'no-store');
-    assert.deepEqual((await recent.json()).map((post) => post.href), ['/blog/table-guide/', '/blog/table-layout/']);
+    assert.deepEqual((await recent.json()).map((post) => post.href), ['/blog/table-guide/', '/blog/table-layout/', '/blog/table-tips/']);
     const doc = await fetchPage('/getting-started/introduction/');
     assert.equal(doc.status, 200);
     assert.match(await doc.text(), /href="\/blog\/">Blog/);
     const listing = await fetchPage('/blog/');
     assert.equal(listing.status, 200);
     assert.match(listing.headers.get('cache-control'), /no-store/);
-    assert.match(await listing.text(), /A practical table guide/);
+    const listingHtml = await listing.text();
+    assert.match(listingHtml, /A practical table guide/);
+    assert.doesNotMatch(listingHtml, /role="link" aria-disabled="true"/);
+    assert.doesNotMatch(listingHtml, /javascript:alert/);
     const article = await fetchPage('/blog/table-guide/');
     assert.equal(article.status, 200);
     const html = await article.text();
     assert.match(html, /BlogPosting/);
     assert.match(html, /hljs-keyword/);
+    assert.match(html, /language-typescript/);
     assert.match(html, /id="article-setup"/);
     assert.doesNotMatch(html, /class="blog-toc"/);
     assert.match(html, /<h1[^>]*>A practical table guide<\/h1>/);
@@ -125,19 +144,25 @@ try {
     const searched = await (await fetchPage('/blog/?q=layouts')).text();
     assert.match(searched, /A guide to table layouts/);
     assert.doesNotMatch(searched, /A practical table guide/);
-    assert.equal((await fetchPage('/blog/unknown/')).status, 404);
+    const missing = await fetchPage('/blog/unknown/');
+    assert.equal(missing.status, 404);
+    assert.match(await missing.text(), /<title>Blog page not found \| Zonvoir Table<\/title>/);
     const sitemap = await (await fetchPage('/blog/sitemap.xml')).text();
     assert.match(sitemap, /table-guide/);
+    assert.match(sitemap, /table-tips/);
     assert.doesNotMatch(sitemap, /table-layout/);
-    assert.match(await (await fetchPage('/blog/rss.xml')).text(), /table-guide/);
+    const rss = await (await fetchPage('/blog/rss.xml')).text();
+    assert.match(rss, /table-guide/);
+    assert.doesNotMatch(rss, /Invalid Date/);
     published = false;
     const currentRecent = await (await fetchPage('/blog/recent.json')).json();
-    assert.deepEqual(currentRecent.map((post) => post.href), ['/blog/table-layout/']);
+    assert.deepEqual(currentRecent.map((post) => post.href), ['/blog/table-layout/', '/blog/table-tips/']);
     assert.equal((await fetchPage('/blog/table-guide/')).status, 404);
     assert.doesNotMatch(await (await fetchPage('/blog/sitemap.xml')).text(), /table-guide/);
     assert.doesNotMatch(await (await fetchPage('/blog/rss.xml')).text(), /table-guide/);
     available = false;
     assert.equal((await fetchPage('/blog/')).status, 503);
+    assert.equal((await fetchPage('/blog/recent.json')).headers.get('retry-after'), '60');
     assert.equal((await fetchPage('/blog/rss.xml')).status, 503);
     assert.equal((await fetchPage('/blog/sitemap.xml')).status, 503);
   }

@@ -1,8 +1,9 @@
 ---
 import { Icon } from '@astrojs/starlight/components';
+import { isBlogSsr } from '../../lib/blog/api';
 import { recentPosts } from '../../lib/blog/recent';
 
-const live = (process.env.BLOG_SSR ?? import.meta.env.BLOG_SSR) === 'true';
+const live = isBlogSsr();
 const posts = live ? [] : await recentPosts().catch(() => []);
 ---
 
@@ -32,18 +33,23 @@ const posts = live ? [] : await recentPosts().catch(() => []);
 )}
 
 <script>
+  import { blogSlugPattern } from '../../lib/blog/api';
   import type { RecentPost } from '../../lib/blog/recent';
 
-  const section = document.querySelector('[data-live-recent]');
+  const section = document.querySelector<HTMLElement>('[data-live-recent]');
   const grid = section?.querySelector<HTMLElement>('[data-recent-grid]');
   const template = grid?.querySelector('template');
 
-  if (grid && template) {
+  if (section && grid && template) {
+    const targetSection = section;
     const target = grid;
     const cardTemplate = template;
     void fetch('/blog/recent.json', { signal: AbortSignal.timeout(5000) })
       .then(async (response) => {
-        if (!response.ok) return;
+        if (!response.ok) {
+          targetSection.hidden = true;
+          return;
+        }
         const posts: RecentPost[] = await response.json();
         for (const post of posts.slice(0, 3)) {
           const card = document.createElement('article');
@@ -53,7 +59,8 @@ const posts = live ? [] : await recentPosts().catch(() => []);
           const link = card.querySelector('a');
           const time = card.querySelector('time');
           const excerpt = card.querySelector('p');
-          if (!link || !time || !excerpt || !/^\/blog\/[a-z0-9-]+\/$/.test(post.href)) continue;
+          const slugMatch = post.href.match(/^\/blog\/([^/]+)\/$/);
+          if (!link || !time || !excerpt || !slugMatch || !blogSlugPattern.test(slugMatch[1])) continue;
 
           link.href = post.href;
           link.textContent = post.title;
@@ -73,10 +80,12 @@ const posts = live ? [] : await recentPosts().catch(() => []);
           }
           target.append(card);
         }
-        target.hidden = !target.querySelector('article');
+        const hasCards = Boolean(target.querySelector('article'));
+        target.hidden = !hasCards;
+        targetSection.hidden = !hasCards;
       })
       .catch(() => {
-        // The blog link remains available if the API cannot be reached.
+        targetSection.hidden = true;
       });
   }
 </script>

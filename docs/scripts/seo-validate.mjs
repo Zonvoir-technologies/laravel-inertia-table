@@ -186,9 +186,13 @@ for (const file of htmlFiles) {
   }
 
   // Internal link audit: only evaluate <a href="...">
+  const editorialBlock = isBlog ? (html.match(/<!-- blog-editorial-start -->([\s\S]*?)<!-- blog-editorial-end -->/)?.[1] ?? '') : '';
   const linkSource = isBlog ? html.replace(/<!-- blog-editorial-start -->[\s\S]*?<!-- blog-editorial-end -->/g, '') : html;
-  const anchorMatches = [...linkSource.matchAll(/<a\s+[^>]*href="([^"]+)"/g)].map((m) => m[1]);
-  for (const href of anchorMatches) {
+  const anchorMatches = [
+    ...[...linkSource.matchAll(/<a\s+[^>]*href="([^"]+)"/g)].map((m) => ({ href: m[1], editorial: false })),
+    ...[...editorialBlock.matchAll(/<a\s+[^>]*href="([^"]+)"/g)].map((m) => ({ href: m[1], editorial: true })),
+  ];
+  for (const { href, editorial } of anchorMatches) {
     if (
       href.startsWith('http://') ||
       href.startsWith('https://') ||
@@ -196,7 +200,7 @@ for (const file of htmlFiles) {
       href.startsWith('javascript:') ||
       href.startsWith('#')
     ) {
-      if (href.startsWith('#')) {
+      if (!editorial && href.startsWith('#')) {
         const hash = href.slice(1);
         const currentIds = pageIds.get(route);
         if (currentIds && !currentIds.has(hash)) {
@@ -223,7 +227,7 @@ for (const file of htmlFiles) {
     }
 
     // Check anchor validity if target route is an HTML page
-    if (hash && (routes.has(targetRoute) || routes.has(pathPart))) {
+    if (!editorial && hash && (routes.has(targetRoute) || routes.has(pathPart))) {
       const targetIds = pageIds.get(targetRoute) || pageIds.get(pathPart);
       if (targetIds && !targetIds.has(hash)) {
         errors.push(`[${route}] Broken anchor link to "${href}" (anchor id "${hash}" not found in ${targetRoute}).`);

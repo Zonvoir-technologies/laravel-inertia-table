@@ -1,6 +1,6 @@
 ---
 import { Icon } from '@astrojs/starlight/components';
-import { formatDate, postUrl, type Listing, type Post, type Term } from '../../lib/blog/api';
+import { formatDate, postUrl, safeHttpUrl, type Listing, type Post, type Term } from '../../lib/blog/api';
 
 interface Props {
   listing: Listing<Post>;
@@ -61,11 +61,13 @@ const pageLinks = pages.flatMap((page, index): (number | 'gap')[] => {
       </div>
     ) : (
       <div class="blog-cards">
-        {listing.data.map((post, index) => <article class="blog-card">
-          {post.featured_image && <img class="blog-card-image" src={post.featured_image.thumbnail_url ?? post.featured_image.url} alt={post.featured_image.alt} width="720" height="405" loading={index < 2 ? 'eager' : 'lazy'} decoding="async" />}
+        {listing.data.map((post, index) => {
+          const cardImageUrl = safeHttpUrl(post.featured_image?.thumbnail_url ?? post.featured_image?.url);
+          return <article class="blog-card">
+          {post.featured_image && cardImageUrl && <img class="blog-card-image" src={cardImageUrl} alt={post.featured_image.alt} width="720" height="405" loading={index < 2 ? 'eager' : 'lazy'} decoding="async" />}
           <div class="blog-card-body">
             {post.category && <a class="blog-card-category" href={`/blog/category/${post.category.slug}/`}>{post.category.name}</a>}
-            <h3><a class="blog-card-link" href={postUrl(post)}>{post.title}</a></h3>
+            <h2><a class="blog-card-link" href={postUrl(post)}>{post.title}</a></h2>
             <p class="blog-card-excerpt">{post.excerpt}</p>
             <footer class="blog-card-footer">
               <div class="blog-byline">
@@ -86,7 +88,8 @@ const pageLinks = pages.flatMap((page, index): (number | 'gap')[] => {
               <Icon name="right-arrow" class="blog-card-arrow" aria-hidden="true" />
             </footer>
           </div>
-        </article>)}
+        </article>;
+        })}
       </div>
     )}
     {last > 1 && <nav class="blog-pagination" aria-label="Blog pagination">
@@ -95,13 +98,13 @@ const pageLinks = pages.flatMap((page, index): (number | 'gap')[] => {
           <Icon name="left-arrow" aria-hidden="true" /><span>Previous</span>
         </a>
       ) : (
-        <span class="blog-page-control blog-page-direction" role="link" aria-disabled="true" aria-label="Previous page">
+        <span class="blog-page-control blog-page-direction" aria-disabled="true" aria-label="Previous page">
           <Icon name="left-arrow" aria-hidden="true" /><span>Previous</span>
         </span>
       )}
       <ol class="blog-page-list" role="list" aria-label={`Page ${current} of ${last}`}>
         {pageLinks.map((page) => page === 'gap' ? (
-          <li class="blog-page-gap" aria-hidden="true">?</li>
+          <li class="blog-page-gap" aria-hidden="true">&hellip;</li>
         ) : (
           <li>
             {page === current ? (
@@ -117,7 +120,7 @@ const pageLinks = pages.flatMap((page, index): (number | 'gap')[] => {
           <span>Next</span><Icon name="right-arrow" aria-hidden="true" />
         </a>
       ) : (
-        <span class="blog-page-control blog-page-direction" role="link" aria-disabled="true" aria-label="Next page">
+        <span class="blog-page-control blog-page-direction" aria-disabled="true" aria-label="Next page">
           <span>Next</span><Icon name="right-arrow" aria-hidden="true" />
         </span>
       )}
@@ -179,7 +182,7 @@ const pageLinks = pages.flatMap((page, index): (number | 'gap')[] => {
       matches = entries.filter((post) =>
         (!form.dataset.category || post.category === form.dataset.category) &&
         (!form.dataset.tag || post.tags.includes(form.dataset.tag)) &&
-        post.title.toLocaleLowerCase().includes(search),
+        [post.title, post.excerpt, ...post.tags].some((value) => value.toLocaleLowerCase().includes(search)),
       );
       shown = 0;
       status.textContent = matches.length ? `${matches.length} matching posts` : 'No posts matched your search.';
@@ -191,8 +194,18 @@ const pageLinks = pages.flatMap((page, index): (number | 'gap')[] => {
 
   form?.addEventListener('submit', (event) => {
     event.preventDefault();
+    const query = input?.value.trim() ?? '';
     const url = new URL(form.action);
-    if (input?.value.trim()) url.searchParams.set('q', input.value.trim());
+    if (query) {
+      url.searchParams.set('q', query);
+      history.replaceState(null, '', url);
+      void run();
+      return;
+    }
+    if (location.pathname !== url.pathname) {
+      location.assign(url.href);
+      return;
+    }
     history.replaceState(null, '', url);
     void run();
   });

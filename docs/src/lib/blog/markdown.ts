@@ -3,18 +3,34 @@ import { sanitize, defaultSchema } from 'hast-util-sanitize';
 import { toHtml } from 'hast-util-to-html';
 import hljs from 'highlight.js/lib/core';
 import bash from 'highlight.js/lib/languages/bash';
+import css from 'highlight.js/lib/languages/css';
+import diff from 'highlight.js/lib/languages/diff';
 import javascript from 'highlight.js/lib/languages/javascript';
 import json from 'highlight.js/lib/languages/json';
 import php from 'highlight.js/lib/languages/php';
+import sql from 'highlight.js/lib/languages/sql';
 import typescript from 'highlight.js/lib/languages/typescript';
 import xml from 'highlight.js/lib/languages/xml';
+import yaml from 'highlight.js/lib/languages/yaml';
 
-for (const [name, grammar] of Object.entries({ bash, javascript, json, php, typescript, xml })) {
+for (const [name, grammar] of Object.entries({ bash, css, diff, javascript, json, php, sql, typescript, xml, yaml })) {
   hljs.registerLanguage(name, grammar);
 }
 hljs.registerAliases(['vue', 'html'], { languageName: 'xml' });
 hljs.registerAliases(['jsx', 'react'], { languageName: 'javascript' });
 hljs.registerAliases('tsx', { languageName: 'typescript' });
+hljs.registerAliases('yml', { languageName: 'yaml' });
+hljs.registerAliases('sh', { languageName: 'bash' });
+
+const blogSanitizeSchema = {
+  ...defaultSchema,
+  strip: ['script', 'style', 'iframe', 'object', 'template'],
+  protocols: {
+    ...defaultSchema.protocols,
+    href: ['http', 'https', 'mailto'],
+    src: ['http', 'https'],
+  },
+};
 
 type Node = ReturnType<typeof fromHtml>['children'][number];
 
@@ -25,10 +41,7 @@ function text(node: Node): string {
 }
 
 export function renderArticle(html: string) {
-  const tree = sanitize(fromHtml(html, { fragment: true }), {
-    ...defaultSchema,
-    strip: ['script', 'style', 'iframe', 'object', 'template'],
-  });
+  const tree = sanitize(fromHtml(html, { fragment: true }), blogSanitizeSchema);
   const ids = new Set<string>();
 
   function format(node: Node): void {
@@ -48,6 +61,9 @@ export function renderArticle(html: string) {
       node.properties.decoding = 'async';
       node.properties.alt ??= '';
     }
+    if (node.tagName === 'a' && typeof node.properties.href === 'string' && /^https?:\/\//i.test(node.properties.href)) {
+      node.properties.rel = ['noopener', 'noreferrer'];
+    }
     if (node.tagName === 'pre') {
       const code = node.children[0];
       if (code?.type === 'element' && code.tagName === 'code') {
@@ -57,7 +73,7 @@ export function renderArticle(html: string) {
         if (name && hljs.getLanguage(name)) {
           const result = fromHtml(hljs.highlight(text(code), { language: name, ignoreIllegals: true }).value, { fragment: true });
           code.children = result.children.filter((child) => child.type === 'element' || child.type === 'text');
-          code.properties.className = ['hljs'];
+          code.properties.className = ['hljs', `language-${name}`];
         }
       }
     }
