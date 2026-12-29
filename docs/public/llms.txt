@@ -12,7 +12,7 @@ Zonvoir Table separates backend table logic (`zonvoir/laravel-inertia-table`) fr
 - **Core Composer package**: `zonvoir/laravel-inertia-table` (Apache-2.0)
 - **Optional Pro Composer package**: `zonvoir/laravel-inertia-table-pro` (separate commercial license)
 - **Vue adapter npm package**: `@zonvoir/inertia-table-vue` (shared by Core and Pro; no separate Pro npm package)
-- **Current repo version**: `1.2.1` (keep verified against release tags and [Requirements](https://zonvoir-table.com/getting-started/requirements/))
+- **Current repo version**: `1.3.0` (keep verified against release tags and [Requirements](https://zonvoir-table.com/getting-started/requirements/))
 - **Compatibility**: PHP 8.3+, Laravel 11 / 12 / 13, Eloquent ORM, Inertia.js 2.x / 3.x, Vue 3.4+, Tailwind CSS 3.4+ / 4.0+
 - **Excel/CSV/PDF dependency**: `maatwebsite/excel` (`^3.1|^4.0`); PDF export additionally requires `dompdf/dompdf` (`Excel::DOMPDF`), `mpdf/mpdf` (`Excel::MPDF`), or `tecnickcom/tcpdf` (`Excel::TCPDF`)
 - **Pricing**: Published at https://zonvoir-table.com/#pricing (Open Source: $0 forever; Single Project: $89/year; Unlimited Projects: $269/year; perpetual usage with 1 year of updates — verify current terms on the website)
