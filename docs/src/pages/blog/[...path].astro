@@ -1,0 +1,164 @@
+---
+import type { GetStaticPaths } from 'astro';
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import BlogArticle from '../../components/blog/BlogArticle.astro';
+import BlogListing from '../../components/blog/BlogListing.astro';
+import { api, BlogApiError, blogPageSize, blogSlugPattern, catalog, configured, postsForStaticBuild, postUrl, type Article, type Listing, type Post, type Term } from '../../lib/blog/api';
+import { xml } from '../../lib/blog/feed';
+import { siteConfig } from '../../lib/seo/config';
+import { blogSeoConfig, serializeJsonLd } from '../../lib/blog/seo';
+import { blogDocumentTitle, blogPosting, resolveBlogSeo } from '../../lib/blog/blogSeo';
+import '../../styles/blog.css';
+
+const description = 'Product updates, practical guides, and tutorials for building tables with Laravel, Inertia, and Vue.';
+
+export const getStaticPaths = (async () => {
+  const posts = await postsForStaticBuild();
+  const counts = new Map<string, number>([['', posts.length]]);
+  for (const post of posts) {
+    for (const key of [
+      ...(post.category ? [`category/${post.category.slug}`] : []),
+      ...post.tags.map((tag) => `tag/${tag.slug}`),
+    ]) counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  const paths: { params: { path: string | undefined } }[] = posts.map((post) => ({ params: { path: post.slug } }));
+  for (const [path, count] of counts) {
+    paths.push({ params: { path: path || undefined } });
+    for (let page = 2; page <= Math.ceil(count / blogPageSize); page++) {
+      paths.push({ params: { path: `${path ? path + '/' : ''}page/${page}` } });
+    }
+  }
+  return paths;
+}) satisfies GetStaticPaths;
+
+const segments = Astro.params.path?.split('/') ?? [];
+const pageMatch = segments.at(-2) === 'page' && /^\d{1,5}$/.test(segments.at(-1) ?? '');
+const page = pageMatch ? Number(segments.pop()) : 1;
+if (pageMatch) segments.pop();
+const [scope, slug] = segments;
+const taxonomy = segments.length === 2 && (scope === 'category' || scope === 'tag') && blogSlugPattern.test(slug) ? scope : null;
+const articleSlug = !pageMatch && segments.length === 1 && blogSlugPattern.test(scope) ? scope : null;
+const basePath = taxonomy ? `/blog/${taxonomy}/${slug}/` : '/blog/';
+const search = Astro.isPrerendered ? '' : Astro.url.searchParams.get('q')?.trim().slice(0, 120) ?? '';
+const params = { page, per_page: blogPageSize, ...(search ? { search } : {}) };
+let article: Article | undefined;
+let listing: Listing<Post> | undefined;
+let categories: Term[] = [];
+let related: Post[] = [];
+let status = 200;
+
+function matchesTerm(post: Post): boolean {
+  if (taxonomy === 'category') return post.category?.slug === slug;
+  if (taxonomy === 'tag') return post.tags.some((tag) => tag.slug === slug);
+  return true;
+}
+
+try {
+  if ((segments.length && !taxonomy && !articleSlug) || page < 1 || (pageMatch && page === 1)) throw new BlogApiError(404);
+  if (articleSlug) {
+    article = (await api<{ data: Article }>(`posts/${articleSlug}`)).data;
+    const category = article.category?.slug;
+    const candidates = Astro.isPrerendered
+      ? (await postsForStaticBuild()).filter((post) => !category || post.category?.slug === category)
+      : await api<Listing<Post>>('posts', { per_page: 4, ...(category ? { category } : {}) }).then((items) => items.data).catch(() => []);
+    related = candidates.filter((post) => post.slug !== articleSlug).slice(0, 3);
+  } else if (Astro.isPrerendered) {
+    const posts = await postsForStaticBuild();
+    const matches = posts.filter(matchesTerm);
+    categories = [...new Map(posts.flatMap((post) => post.category ? [[post.category.slug, post.category] as const] : [])).values()]
+      .sort((left, right) => left.name.localeCompare(right.name));
+    const term = taxonomy === 'category' ? matches[0]?.category ?? undefined : matches[0]?.tags.find((tag) => tag.slug === slug);
+    listing = { data: matches.slice((page - 1) * blogPageSize, page * blogPageSize), term,
+      meta: { current_page: page, last_page: Math.max(1, Math.ceil(matches.length / blogPageSize)), total: matches.length } };
+  } else {
+    [listing, categories] = await Promise.all([
+      api<Listing<Post>>(taxonomy ? `${taxonomy === 'category' ? 'categories' : 'tags'}/${slug}/posts` : 'posts', params),
+      catalog<Term>('categories').catch(() => []),
+    ]);
+    if (page > listing.meta.last_page) throw new BlogApiError(404);
+  }
+} catch (error) {
+  if (Astro.isPrerendered && configured()) throw error;
+  article = undefined;
+  listing = undefined;
+  status = error instanceof BlogApiError && error.status === 404 ? 404 : 503;
+  Astro.response.status = status;
+  if (status === 503) Astro.response.headers.set('Retry-After', '60');
+}
+if (!Astro.isPrerendered) Astro.response.headers.set('Cache-Control', 'no-store');
+
+const site = Astro.site ?? Astro.url;
+const term = listing?.term;
+Astro.locals.blogListingTitleInToolbar = Boolean(listing && !article);
+const title = status === 404 ? 'Blog page not found' : status === 503 ? 'Blog temporarily unavailable' : article?.title ?? (term ? term.name : 'Blog');
+const config = blogSeoConfig(site);
+const seo = article ? resolveBlogSeo(article, config) : undefined;
+const seoTitle = seo?.title || (status !== 200 ? title : term ? `${term.name} articles` : 'Blog and Laravel tutorials');
+const metaDescription = seo?.description || (status !== 200 ? title : term?.description || description);
+const canonical = seo?.canonical || new URL(Astro.url.pathname, site).href;
+const image = seo?.image ?? siteConfig.defaultOgImage;
+const imageAlt = seo?.imageSource === 'custom' ? undefined
+  : seo?.imageSource === 'featured' ? article?.featured_image?.alt : siteConfig.defaultOgImageAlt;
+const robots = [
+  status !== 200 || search || article?.robots_index === false ? 'noindex' : 'index',
+  article?.robots_follow === false ? 'nofollow' : 'follow',
+].join(', ');
+const crumbs = [
+  { name: 'Home', href: '/' },
+  { name: 'Blog', href: '/blog/' },
+  ...(article?.category ? [{ name: article.category.name, href: `/blog/category/${article.category.slug}/` }] : []),
+  ...(article ? [{ name: article.title, href: postUrl(article) }] : term ? [{ name: term.name, href: basePath }] : []),
+];
+const breadcrumb = status === 200 ? {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: crumbs.map(({ name, href }, index) => ({
+    '@type': 'ListItem', position: index + 1, name, item: new URL(href, site).href,
+  })),
+} : undefined;
+const customSchema = article?.structured_data;
+const articleSchema = article
+  ? customSchema && typeof customSchema === 'object' && !Array.isArray(customSchema)
+    ? customSchema : blogPosting(article, config)
+  : undefined;
+const rssUrl = new URL('/blog/rss.xml', site).href;
+const documentTitle = blogDocumentTitle(seoTitle, config.site_name, page);
+---
+
+<StarlightPage hasSidebar={false} frontmatter={{
+  title,
+  description: metaDescription,
+  template: 'splash',
+  prev: false,
+  next: false,
+  head: [
+    { tag: 'title', content: xml(documentTitle) },
+    { tag: 'link', attrs: { rel: 'canonical', href: canonical } },
+    { tag: 'link', attrs: { rel: 'alternate', type: 'application/rss+xml', href: rssUrl, title: `${siteConfig.name} Blog` } },
+    { tag: 'meta', attrs: { name: 'robots', content: robots } },
+    { tag: 'meta', attrs: { property: 'og:title', content: seo?.ogTitle || seoTitle } },
+    { tag: 'meta', attrs: { property: 'og:description', content: seo?.ogDescription || metaDescription } },
+    { tag: 'meta', attrs: { property: 'og:type', content: article ? 'article' : 'website' } },
+    { tag: 'meta', attrs: { property: 'og:url', content: canonical } },
+    { tag: 'meta', attrs: { property: 'og:image', content: image } },
+    // Override the global image alt entry. The head component removes empty entries.
+    { tag: 'meta', attrs: { property: 'og:image:alt', content: imageAlt || '' } },
+    { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
+    { tag: 'meta', attrs: { name: 'twitter:title', content: seo?.ogTitle || seoTitle } },
+    { tag: 'meta', attrs: { name: 'twitter:description', content: seo?.ogDescription || metaDescription } },
+    { tag: 'meta', attrs: { name: 'twitter:image', content: image } },
+    ...(imageAlt ? [{ tag: 'meta' as const, attrs: { name: 'twitter:image:alt', content: imageAlt } }] : []),
+    ...(article?.author?.name ? [{ tag: 'meta' as const, attrs: { name: 'author', content: article.author.name } }] : []),
+    ...(seo?.published ? [{ tag: 'meta' as const, attrs: { property: 'article:published_time', content: seo.published } }] : []),
+    ...(seo?.modified ? [{ tag: 'meta' as const, attrs: { property: 'article:modified_time', content: seo.modified } }] : []),
+    ...[breadcrumb, articleSchema].flatMap((schema) => schema
+      ? [{ tag: 'script' as const, attrs: { type: 'application/ld+json' }, content: serializeJsonLd(schema) }]
+      : []),
+  ],
+}}>
+  <div class:list={['blog-page', article ? 'blog-page--article' : 'blog-page--listing']}>
+    {article ? <BlogArticle {article} {related} {crumbs} published={seo?.published} modified={seo?.modified} /> : listing ?
+      <BlogListing {listing} {categories} {search} {basePath} {taxonomy} {slug} staticBuild={Astro.isPrerendered} {title} intro={term?.description || undefined} />
+      : <p>{status === 404 ? 'This article or page is unavailable.' : 'The blog is currently unavailable. Try again in a moment.'} <a href="/blog/">Return to the blog</a>.</p>}
+  </div>
+</StarlightPage>
