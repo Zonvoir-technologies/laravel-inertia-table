@@ -26,4 +26,4 @@ TablePayloadBuilder::definition(Table $table, TableStateContract $state): array
 TablePayloadBuilder::results(Table $table, mixed $results, TableStateContract $state): array
 ```
 
-`TablePayloadBuilder` serializes columns, rows, actions, exports, pagination, and state for the Vue adapter. `TableQueryMetadataResolver` and `RelationFieldResolver` resolve queryable column and relation metadata; `SearchTermParser` normalizes the search terms passed into the query pipeline.
+`TablePayloadBuilder` serializes columns, rows, actions, exports, pagination, and state for the frontend adapters. `TableQueryMetadataResolver` and `RelationFieldResolver` resolve queryable column and relation metadata; `SearchTermParser` normalizes the search terms passed into the query pipeline.

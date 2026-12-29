@@ -3,7 +3,7 @@ title: Transform Table Row Data
 description: Customize the serialized data for each Eloquent model in a Zonvoir Table.
 ---
 
-Override `transformModel()` in your table class to shape the data sent to the Vue adapter for each Eloquent model. The hook runs after Zonvoir Table resolves the configured column values, URLs, images, selection state, and row actions.
+Override `transformModel()` in your table class to shape the data sent to the frontend adapter for each Eloquent model. The hook runs after Zonvoir Table resolves the configured column values, URLs, images, selection state, and row actions.
 
 ## Transform a row
 

@@ -220,8 +220,8 @@ for (const file of htmlFiles) {
       continue;
     }
 
-    const [urlPart, hash] = href.split('#');
-    const pathPart = urlPart.split('?')[0];
+    const [pathAndQuery, hash] = href.split('#');
+    const [pathPart] = pathAndQuery.split('?');
     if (serverBuild && pathPart.startsWith('/blog/')) continue;
     let targetRoute = pathPart ? pathPart : route;
     if (targetRoute.startsWith('./')) targetRoute = targetRoute.slice(1);

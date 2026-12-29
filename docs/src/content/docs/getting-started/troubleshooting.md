@@ -3,15 +3,35 @@ title: Troubleshooting & Bug Reports
 description: Diagnose common Zonvoir Table installation, styling, data, and navigation problems, and report reproducible bugs.
 ---
 
-Start by confirming the installed backend and Vue adapter versions are compatible, then work through the checks below.
+Start by confirming the installed backend and frontend adapter versions are compatible, then work through the checks below.
 
 ## The table has no styling
 
-Ensure Tailwind scans the Vue adapter package. For Tailwind CSS 4, add:
+Ensure Tailwind scans your installed adapter package. For Tailwind CSS 4, add:
+
+<div class="zv-lang-panel" data-zv-lang="vue">
 
 ```css
 @source "../../node_modules/@zonvoir/inertia-table-vue/**/*.{js,vue}";
 ```
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="react">
+
+```css
+@source "../../node_modules/@zonvoir/inertia-table-react/**/*.{js,jsx,ts,tsx}";
+```
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="svelte">
+
+```css
+@source "../../node_modules/@zonvoir/inertia-table-svelte";
+```
+
+</div>
 
 For Tailwind CSS 3, include the same package path in `content`. Rebuild your frontend assets after changing the scan configuration. See [Installation](/getting-started/installation/#configure-tailwind-css) for complete examples.
 
@@ -19,12 +39,12 @@ For Tailwind CSS 3, include the same package path in `content`. Rebuild your fro
 
 Check all of the following:
 
-- `@zonvoir/inertia-table-vue` is installed and `ZonvoirTable` is imported from that package.
-- The page receives a table payload and passes it with `:table`.
+- Your adapter package (`@zonvoir/inertia-table-vue`, `@zonvoir/inertia-table-react`, or `@zonvoir/inertia-table-svelte`) is installed and `ZonvoirTable` is imported from it.
+- The page receives a table payload and passes it with the `table` prop (`:table="users"` in Vue, `table={users}` in React/Svelte).
 - Use `Table::results()` or a `Table` instance that serializes to results when rendering rows; `Table::payload()` is definition-only.
 - The table defines a valid Eloquent model or query.
 
-Use Vue devtools or log the page prop to inspect the payload. The [Payload Shape](/api/payload/) reference shows the expected structure.
+Use your framework devtools or log the page prop to inspect the payload. The [Payload Shape](/api/payload/) reference shows the expected structure.
 
 ## Search, sorting, or pagination does not update
 
@@ -56,7 +76,7 @@ Reconfigure authentication using the command in [Install Zonvoir Table Pro](/get
 
 ## Pro features do not appear
 
-Check that `zonvoir/laravel-inertia-table-pro` is installed and that the table uses `HasProFeatures` or the feature-specific trait, such as `HasFilters`, `HasKanban`, or `HasColumnPersistence`. The frontend still uses `@zonvoir/inertia-table-vue`; there is no separate Pro Vue package.
+Check that `zonvoir/laravel-inertia-table-pro` is installed and that the table uses `HasProFeatures` or the feature-specific trait, such as `HasFilters`, `HasKanban`, or `HasColumnPersistence`. The frontend still uses `@zonvoir/inertia-table-vue`, `@zonvoir/inertia-table-react`, or `@zonvoir/inertia-table-svelte`; there is no separate Pro frontend package.
 
 For persisted column ordering, also run:
 
@@ -74,8 +94,8 @@ Verify that the package routes are available and that the action or export is au
 
 Please open an issue in the [GitHub issue tracker](https://github.com/Zonvoir-technologies/laravel-inertia-table/issues). Include:
 
-- Backend package and Vue adapter versions
-- PHP, Laravel, Vue, Inertia, Node, and Tailwind versions
+- Backend package and frontend adapter versions
+- PHP, Laravel, Vue/React/Svelte, Inertia, Node, and Tailwind versions
 - A minimal reproduction, including table and column definitions
 - Expected behavior, actual behavior, and the complete error message or stack trace
 - Screenshots or a small repository when the problem is visual or environment-specific
@@ -131,20 +151,9 @@ class UsersTable extends Table
 }
 ```
 
-### Vue Component
-```vue
-<script setup>
-import { ZonvoirTable, type TableResource } from '@zonvoir/inertia-table-vue';
+### Frontend Component
 
-defineProps({
-  users: TableResource,
-});
-</script>
-
-<template>
-  <ZonvoirTable :table="users" />
-</template>
-```
+Paste the component that renders the table, including its imports and props.
 
 ### Expected Behavior
 The pagination state in the footer should reset and show "Page 1 of 2".
@@ -157,3 +166,49 @@ The footer still displays "Page 3 of 10" while the payload only contains 2 recor
 // Paste any console errors, network response errors, or Laravel log traces here
 ```
 ````
+
+Select your framework to copy a frontend component for the `Frontend Component` section.
+
+<div class="zv-lang-panel" data-zv-lang="vue">
+
+```vue
+<script setup lang="ts">
+import { ZonvoirTable, type TableResource } from '@zonvoir/inertia-table-vue';
+
+defineProps<{
+  users: TableResource;
+}>();
+</script>
+
+<template>
+  <ZonvoirTable :table="users" />
+</template>
+```
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="react">
+
+```tsx
+import { ZonvoirTable, type TableResource } from '@zonvoir/inertia-table-react';
+
+export default function UsersIndex({ users }: { users: TableResource }) {
+  return <ZonvoirTable table={users} />;
+}
+```
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="svelte">
+
+```svelte
+<script lang="ts">
+  import { ZonvoirTable, type TableResource } from '@zonvoir/inertia-table-svelte';
+
+  let { users }: { users: TableResource } = $props();
+</script>
+
+<ZonvoirTable table={users} />
+```
+
+</div>

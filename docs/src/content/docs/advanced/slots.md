@@ -1,11 +1,27 @@
 ---
-title: Vue Slots & Template Customization
-description: Extend or replace Zonvoir Table toolbars, filters, headers, cells, empty states, and pagination using Vue 3 scoped slots.
+title: Slots & Template Customization
+description: Extend or replace Zonvoir Table toolbars, filters, headers, cells, empty states, and pagination using Vue slots, React render props, or Svelte 5 snippets.
 ---
 
-Zonvoir Table exposes Vue slots for each customizable part of its default interface: the toolbar, filters, table, header, body, individual cells, loading state, empty state, and pagination. Use a small injection slot to add controls without changing the default layout, or replace a larger region when your UI needs a different structure.
+Zonvoir Table exposes customization points for every part of its default interface: the toolbar, filters, table, header, body, individual cells, loading state, empty state, and pagination. Use a small injection slot to add controls without changing the default layout, or replace a larger region when your UI needs a different structure.
 
-For Vue slot syntax, see the [Vue slots documentation](https://vuejs.org/guide/components/slots.html).
+<div class="zv-lang-panel" data-zv-lang="vue">
+
+In **Vue**, pass scoped slots with `<template #slotName="{ ... }">` inside `<ZonvoirTable>`. See the [Vue slots documentation](https://vuejs.org/guide/components/slots.html) for slot syntax.
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="react">
+
+In **React**, pass either a `slots={{ ... }}` map or dedicated render props (`renderToolbar`, `beforeSearch`, `afterActions`, `renderHeaders`, `renderCells`, `renderEmptyState`, etc.) directly to `<ZonvoirTable>`.
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="svelte">
+
+In **Svelte 5**, pass `{#snippet renderToolbar(...)}` (and matching `render*` snippets) as children, `renderHeaders` / `renderCells` maps, or a `slots={{ ... }}` object to `<ZonvoirTable>`.
+
+</div>
 
 ## Global slots
 
@@ -46,6 +62,8 @@ For Vue slot syntax, see the [Vue slots documentation](https://vuejs.org/guide/c
 
 Use a targeted slot when you only need to add something to the default table UI.
 
+<div class="zv-lang-panel" data-zv-lang="vue">
+
 ~~~vue
 <ZonvoirTable :table="users">
   <template #beforeSearch>
@@ -59,6 +77,42 @@ Use a targeted slot when you only need to add something to the default table UI.
   </template>
 </ZonvoirTable>
 ~~~
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="react">
+
+~~~tsx
+<ZonvoirTable
+  table={users}
+  beforeSearch={<span className="text-sm text-slate-500">User directory</span>}
+  afterActions={
+    <a href="/users/create" className="rounded-md bg-indigo-600 px-3 py-2 text-sm text-white">
+      Create user
+    </a>
+  }
+/>
+~~~
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="svelte">
+
+~~~svelte
+<ZonvoirTable table={users}>
+  {#snippet beforeSearch()}
+    <span class="text-sm text-slate-500">User directory</span>
+  {/snippet}
+
+  {#snippet afterActions()}
+    <a href="/users/create" class="rounded-md bg-indigo-600 px-3 py-2 text-sm text-white">
+      Create user
+    </a>
+  {/snippet}
+</ZonvoirTable>
+~~~
+
+</div>
 
 ## Toolbar slots
 
@@ -81,7 +135,7 @@ The exports slot receives selected-keys and state. State includes the active pag
 ## Filter slots
 
 :::tip[Pro Feature]
-Advanced table filtering is a premium capability included with **[Zonvoir Table Pro](https://github.com/Zonvoir-technologies/laravel-inertia-table-pro)** (`zonvoir/laravel-inertia-table-pro` on the backend, supported natively by `@zonvoir/inertia-table-vue`). These slots allow you to fully customize or replace any part of the Pro filter UI.
+Advanced table filtering is a premium capability included with **[Zonvoir Table Pro](https://github.com/Zonvoir-technologies/laravel-inertia-table-pro)** (`zonvoir/laravel-inertia-table-pro` on the backend, supported natively by `@zonvoir/inertia-table-vue`, `@zonvoir/inertia-table-react`, and `@zonvoir/inertia-table-svelte`). These slots allow you to fully customize or replace any part of the Pro filter UI.
 :::
 
 Zonvoir Table and its Pro extension provide scoped slots to customize or completely replace filtering UI at both container and field levels:
@@ -96,11 +150,13 @@ Zonvoir Table and its Pro extension provide scoped slots to customize or complet
 
 ### Replacing the Entire Filter Section (`filter-panel` / `filters`)
 
-Just like `#toolbar` or `#pagination`, you can replace the entire filter section to build your own custom filtering sidebar, accordion, or off-canvas layout:
+Just like `toolbar` or `pagination`, you can replace the entire filter section to build your own custom filtering sidebar, accordion, or off-canvas layout:
+
+<div class="zv-lang-panel" data-zv-lang="vue">
 
 ~~~vue
 <ZonvoirTable :table="users">
-  <template #filter-panel="{ open, close, table }">
+  <template #filter-panel="{ open, close }">
     <aside
       v-if="open"
       class="w-80 rounded-lg border border-slate-200 bg-white p-4 shadow-sm shrink-0 ml-2"
@@ -124,9 +180,60 @@ Just like `#toolbar` or `#pagination`, you can replace the entire filter section
 </ZonvoirTable>
 ~~~
 
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="react">
+
+~~~tsx
+<ZonvoirTable
+  table={users}
+  renderFilterPanel={({ open, close }) =>
+    open ? (
+      <aside className="w-80 rounded-lg border border-slate-200 bg-white p-4 shadow-sm shrink-0 ml-2">
+        <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+          <h3 className="font-semibold text-sm text-slate-800">Custom Filter Panel</h3>
+          <button type="button" onClick={close} className="rounded p-1 text-slate-400 hover:text-slate-600">
+            ✕
+          </button>
+        </div>
+        <div className="py-4 space-y-4">{/* Custom filter inputs and controls */}</div>
+      </aside>
+    ) : null
+  }
+/>
+~~~
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="svelte">
+
+~~~svelte
+<ZonvoirTable table={users}>
+  {#snippet renderFilterPanel({ open, close })}
+    {#if open}
+      <aside class="w-80 rounded-lg border border-slate-200 bg-white p-4 shadow-sm shrink-0 ml-2">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+          <h3 class="font-semibold text-sm text-slate-800">Custom Filter Panel</h3>
+          <button type="button" onclick={close} class="rounded p-1 text-slate-400 hover:text-slate-600">
+            ✕
+          </button>
+        </div>
+        <div class="py-4 space-y-4">
+          <!-- Custom filter inputs and controls -->
+        </div>
+      </aside>
+    {/if}
+  {/snippet}
+</ZonvoirTable>
+~~~
+
+</div>
+
 ### Replacing the Filter Toggle Button (`filter-button`)
 
-Use `#filter-button` to render a custom button, badge counter, or dropdown trigger in the toolbar:
+Use `filter-button` (`renderFilterButton` in React/Svelte) to render a custom button, badge counter, or dropdown trigger in the toolbar:
+
+<div class="zv-lang-panel" data-zv-lang="vue">
 
 ~~~vue
 <ZonvoirTable :table="users">
@@ -144,13 +251,60 @@ Use `#filter-button` to render a custom button, badge counter, or dropdown trigg
 </ZonvoirTable>
 ~~~
 
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="react">
+
+~~~tsx
+<ZonvoirTable
+  table={users}
+  renderFilterButton={({ open, toggle }) => (
+    <button
+      type="button"
+      onClick={toggle}
+      className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium ${
+        open ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'
+      }`}
+    >
+      <span>Filters</span>
+      {open && <span className="text-xs">✕</span>}
+    </button>
+  )}
+/>
+~~~
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="svelte">
+
+~~~svelte
+<ZonvoirTable table={users}>
+  {#snippet renderFilterButton({ open, toggle })}
+    <button
+      type="button"
+      onclick={toggle}
+      class={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium ${
+        open ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'
+      }`}
+    >
+      <span>Filters</span>
+      {#if open}<span class="text-xs">✕</span>{/if}
+    </button>
+  {/snippet}
+</ZonvoirTable>
+~~~
+
+</div>
+
 ### Replacing the Filter Header Bar (`filter-header`)
 
-When using `filterLayout: 'header'`, use `#filter-header` to customize the horizontal filter bar shown directly above the table headers:
+When using `filterLayout: 'header'`, use `filter-header` (`renderFilterHeader` in React/Svelte) to customize the horizontal filter bar shown directly above the table headers:
+
+<div class="zv-lang-panel" data-zv-lang="vue">
 
 ~~~vue
 <ZonvoirTable :table="users">
-  <template #filter-header="{ open, close, table }">
+  <template #filter-header="{ open, close }">
     <div v-if="open" class="flex items-center justify-between border-b bg-slate-50 px-4 py-2 text-xs">
       <span>Header filter bar</span>
       <button type="button" @click="close" class="text-slate-500 hover:text-slate-700">Close</button>
@@ -159,9 +313,48 @@ When using `filterLayout: 'header'`, use `#filter-header` to customize the horiz
 </ZonvoirTable>
 ~~~
 
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="react">
+
+~~~tsx
+<ZonvoirTable
+  table={users}
+  renderFilterHeader={({ open, close }) =>
+    open ? (
+      <div className="flex items-center justify-between border-b bg-slate-50 px-4 py-2 text-xs">
+        <span>Header filter bar</span>
+        <button type="button" onClick={close} className="text-slate-500 hover:text-slate-700">Close</button>
+      </div>
+    ) : null
+  }
+/>
+~~~
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="svelte">
+
+~~~svelte
+<ZonvoirTable table={users}>
+  {#snippet renderFilterHeader({ open, close })}
+    {#if open}
+      <div class="flex items-center justify-between border-b bg-slate-50 px-4 py-2 text-xs">
+        <span>Header filter bar</span>
+        <button type="button" onclick={close} class="text-slate-500 hover:text-slate-700">Close</button>
+      </div>
+    {/if}
+  {/snippet}
+</ZonvoirTable>
+~~~
+
+</div>
+
 ### Customizing Individual Filter Fields (`filter(attribute)`)
 
-If you want to keep the built-in Pro drawer or header and only replace the input control for a specific filter (such as `status`), use `#filter(attribute)`:
+If you want to keep the built-in Pro drawer or header and only replace the input control for a specific filter (such as `status`), use `filter(attribute)`:
+
+<div class="zv-lang-panel" data-zv-lang="vue">
 
 ~~~vue
 <ZonvoirTable :table="users">
@@ -182,10 +375,61 @@ If you want to keep the built-in Pro drawer or header and only replace the input
 </ZonvoirTable>
 ~~~
 
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="react">
+
+~~~tsx
+<ZonvoirTable
+  table={users}
+  renderFilter={{
+    status: ({ filter, value, update }) => (
+      <div className="py-2">
+        <label className="block text-xs font-medium text-slate-700 mb-1">{filter.label}</label>
+        <select
+          value={String(value ?? '')}
+          onChange={(e) => update(e.target.value)}
+          className="w-full rounded-md border border-slate-300 text-xs px-2 py-1.5"
+        >
+          <option value="">All Statuses</option>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+      </div>
+    ),
+  }}
+/>
+~~~
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="svelte">
+
+~~~svelte
+<ZonvoirTable table={users} slots={{ 'filter(status)': statusFilter }}>
+  {#snippet statusFilter({ filter, value, update })}
+    <div class="py-2">
+      <label class="block text-xs font-medium text-slate-700 mb-1">{filter.label}</label>
+      <select
+        value={String(value ?? '')}
+        onchange={(e) => update((e.target as HTMLSelectElement).value)}
+        class="w-full rounded-md border border-slate-300 text-xs px-2 py-1.5"
+      >
+        <option value="">All Statuses</option>
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+      </select>
+    </div>
+  {/snippet}
+</ZonvoirTable>
+~~~
+
+</div>
+
 ## Kanban slots
 
 :::tip[Pro Feature]
-Kanban boards are included with **Zonvoir Table Pro**. The shared Vue adapter exposes these slots whenever the backend payload enables the Kanban view.
+Kanban boards are included with **Zonvoir Table Pro**. The Vue, React, and Svelte adapters expose these slots whenever the backend payload enables the Kanban view.
 :::
 
 | Slot | Props | Description |
@@ -218,9 +462,11 @@ For a custom header, call sort-column with a column and asc or desc to use the b
 
 ## Header and column slots
 
-Use header to supply a shared label renderer for every column, or header(attribute) for one column. Both receive column.
+Use `header` to supply a shared label renderer for every column, or `header(attribute)` (`renderHeaders` in React/Svelte) for one column. Both receive `{ column }`.
 
-Use cell(attribute) to replace the contents of one column. It receives column, row, row-index, and value. The surrounding cell remains in place, keeping width, alignment, sticky behavior, links, and click behavior.
+Use `cell(attribute)` (`renderCells` in React/Svelte) to replace the contents of one column. It receives `{ column, row, rowIndex, value }` (`row-index` in Vue). The surrounding cell remains in place, keeping width, alignment, sticky behavior, links, and click behavior.
+
+<div class="zv-lang-panel" data-zv-lang="vue">
 
 ~~~vue
 <ZonvoirTable :table="users">
@@ -239,9 +485,63 @@ Use cell(attribute) to replace the contents of one column. It receives column, r
 </ZonvoirTable>
 ~~~
 
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="react">
+
+~~~tsx
+<ZonvoirTable
+  table={users}
+  renderHeaders={{
+    email: ({ column }) => <span className="text-indigo-700">{column.label}</span>,
+  }}
+  renderCells={{
+    status: ({ value }) => (
+      <span
+        className={`rounded-full px-2 py-1 text-xs font-semibold ${
+          value === 'active' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700'
+        }`}
+      >
+        {String(value)}
+      </span>
+    ),
+  }}
+/>
+~~~
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="svelte">
+
+~~~svelte
+<ZonvoirTable
+  table={users}
+  renderHeaders={{ email: emailHeader }}
+  renderCells={{ status: statusCell }}
+>
+  {#snippet emailHeader({ column })}
+    <span class="text-indigo-700">{column.label}</span>
+  {/snippet}
+
+  {#snippet statusCell({ value })}
+    <span
+      class={`rounded-full px-2 py-1 text-xs font-semibold ${
+        value === 'active' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700'
+      }`}
+    >
+      {value}
+    </span>
+  {/snippet}
+</ZonvoirTable>
+~~~
+
+</div>
+
 ## Loading, empty state, and pagination
 
-The loadingState and emptyState slots are rendered inside the table. Return a td that spans the provided colspan. The pagination slot replaces footer content and receives the normalized pagination payload.
+The `loadingState` and `emptyState` slots are rendered inside the table. Return a `<td>` that spans the provided `colspan`. The `pagination` slot replaces footer content and receives the normalized `pagination` payload.
+
+<div class="zv-lang-panel" data-zv-lang="vue">
 
 ~~~vue
 <ZonvoirTable :table="users">
@@ -264,5 +564,58 @@ The loadingState and emptyState slots are rendered inside the table. Return a td
   </template>
 </ZonvoirTable>
 ~~~
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="react">
+
+~~~tsx
+<ZonvoirTable
+  table={users}
+  renderLoadingState={({ colspan }) => (
+    <td colSpan={colspan} className="px-6 py-12 text-center text-slate-500">
+      Loading employees...
+    </td>
+  )}
+  renderEmptyState={({ colspan }) => (
+    <td colSpan={colspan} className="px-6 py-12 text-center text-slate-500">
+      No users match the current filters.
+    </td>
+  )}
+  renderPagination={({ pagination }) => (
+    <div className="text-right text-sm text-slate-500">
+      Page {pagination.currentPage} of {pagination.lastPage}
+    </div>
+  )}
+/>
+~~~
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="svelte">
+
+~~~svelte
+<ZonvoirTable table={users}>
+  {#snippet renderLoadingState({ colspan })}
+    <td {colspan} class="px-6 py-12 text-center text-slate-500">
+      Loading employees...
+    </td>
+  {/snippet}
+
+  {#snippet renderEmptyState({ colspan })}
+    <td {colspan} class="px-6 py-12 text-center text-slate-500">
+      No users match the current filters.
+    </td>
+  {/snippet}
+
+  {#snippet renderPagination({ pagination })}
+    <div class="text-right text-sm text-slate-500">
+      Page {pagination.currentPage} of {pagination.lastPage}
+    </div>
+  {/snippet}
+</ZonvoirTable>
+~~~
+
+</div>
 
 For visual-only changes, use the class configuration in the [Styling](/advanced/styling/) guide. Use a slot when markup or behavior needs to change.

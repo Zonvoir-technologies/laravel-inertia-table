@@ -1,9 +1,10 @@
 ---
 title: Normalized Table Payload Shape
-description: JSON schema and structure for normalized table payloads serialized from Laravel to Inertia and Vue frontend adapters.
+description: JSON schema and structure for normalized table payloads serialized from Laravel to Inertia Vue, React, and Svelte frontend adapters.
+
 ---
 
-`Table::payload()` returns a table definition. `Table::results()` returns the full, renderable payload including queried rows; this is the payload consumed by the Vue adapter.
+`Table::payload()` returns a table definition. `Table::results()` returns the full, renderable payload including queried rows; this is the payload consumed by the Vue, React, and Svelte adapters.
 
 ```json
 {
@@ -113,7 +114,7 @@ Normalized columns use `attribute` as their key and `header` as their label.
 ## Pro payload extensions
 
 :::tip[Zonvoir Table Pro Feature]
-The fields below are added or activated by the optional paid backend package. The same Vue adapter normalizes both core and Pro payloads.
+The fields below are added or activated by the optional paid backend package. The Vue, React, and Svelte adapters normalize both core and Pro payloads.
 :::
 
 | Field | Purpose |

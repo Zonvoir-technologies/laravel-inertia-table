@@ -11,6 +11,40 @@ import GlobalFooter from './GlobalFooter.astro';
 <GlobalFooter />
 
 <script>
+  const inheritedFrameworkLinks = new WeakSet<HTMLAnchorElement>();
+
+  const updateFrameworkLinks = (root: Document | Element = document) => {
+    const framework = new URLSearchParams(window.location.search).get('framework');
+    if (!framework || !['vue', 'react', 'svelte'].includes(framework)) return;
+
+    const links = root instanceof HTMLAnchorElement ? [root] : root.querySelectorAll<HTMLAnchorElement>('a[href]');
+    for (const link of links) {
+      const href = link.getAttribute('href');
+      if (!href || href.startsWith('#') || link.hasAttribute('download')) continue;
+
+      const url = new URL(link.href);
+      if (url.origin !== window.location.origin || !url.pathname.endsWith('/')) continue;
+      if (url.searchParams.has('framework') && !inheritedFrameworkLinks.has(link)) continue;
+
+      url.searchParams.set('framework', framework);
+      link.setAttribute('href', `${url.pathname}${url.search}${url.hash}`);
+      inheritedFrameworkLinks.add(link);
+    }
+  };
+
+  updateFrameworkLinks();
+  window.addEventListener('zv:framework-change', () => updateFrameworkLinks());
+  document.addEventListener('astro:page-load', () => updateFrameworkLinks());
+
+  // Starlight search adds result links after the initial page load.
+  new MutationObserver((records) => {
+    for (const record of records) {
+      for (const node of record.addedNodes) {
+        if (node instanceof Element) updateFrameworkLinks(node);
+      }
+    }
+  }).observe(document.body, { childList: true, subtree: true });
+
   const updateFooterOffset = () => {
     const footer = document.querySelector('.zv-global-footer');
     if (!footer) {
