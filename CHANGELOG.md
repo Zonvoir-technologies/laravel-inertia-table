@@ -13,7 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [Inline Editing](https://zonvoir-table.com/core-concepts/inline-editing/) lets Pro users edit supported table cells and Kanban card fields in place with server-side authorization and validation.
 
 See the [Pro installation and upgrade guide](https://zonvoir-table.com/getting-started/installation/#upgrade-for-kanban-and-inline-editing) for the matching core and Vue adapter versions.
-## [Unreleased]
+
+## [1.3.0] - 2026-12-29
 
 ### Added
 - **Docs**: `/llms-full.txt`, the full text of every documentation page as Markdown in one file, regenerated from the doc pages on every docs build.
