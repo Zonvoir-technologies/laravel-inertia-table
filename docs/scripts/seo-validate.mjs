@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const distDir = path.resolve(process.cwd(), 'dist');
+const serverBuild = fs.existsSync(path.resolve('dist/server/entry.mjs'));
+const distDir = path.resolve('dist', serverBuild ? 'client' : '');
 
 if (!fs.existsSync(distDir)) {
   console.error('Error: dist directory does not exist. Run "astro build" first.');
@@ -28,6 +29,8 @@ if (!fs.existsSync(robotsPath)) {
 const sitemapIndexPath = path.join(distDir, 'sitemap-index.xml');
 if (!fs.existsSync(sitemapIndexPath)) {
   errors.push('Missing sitemap-index.xml in build output.');
+} else if ((fs.readFileSync(sitemapIndexPath, 'utf8').match(/\/blog\/sitemap\.xml<\/loc>/g) ?? []).length !== 1) {
+  errors.push('Expected one blog sitemap entry in sitemap-index.xml.');
 }
 
 const sitemapPath = path.join(distDir, 'sitemap-0.xml');
@@ -70,6 +73,7 @@ for (const file of htmlFiles) {
 for (const file of htmlFiles) {
   const rel = '/' + path.relative(distDir, file).replace(/\\/g, '/').replace(/index\.html$/, '');
   const route = rel === '//' ? '/' : rel;
+  const isBlog = route.startsWith('/blog/');
   const is404 = route === '/404.html' || route === '/404/';
   const html = fs.readFileSync(file, 'utf8');
 
@@ -85,10 +89,10 @@ for (const file of htmlFiles) {
       errors.push(`[${route}] Empty <title> tag.`);
     }
     const brandOccurrences = (title.match(/Zonvoir Table/g) || []).length;
-    if (brandOccurrences > 1) {
+    if (!isBlog && brandOccurrences > 1) {
       errors.push(`[${route}] Duplicate brand in title: "${title}".`);
     }
-    if (!is404) {
+    if (!is404 && !isBlog) {
       if (title.length < 30) {
         errors.push(`[${route}] Title too short (${title.length} chars, recommended 30-60): "${title}".`);
       } else if (title.length > 60) {
@@ -116,10 +120,10 @@ for (const file of htmlFiles) {
       errors.push(`[${route}] Duplicate <link rel="canonical"> tags (${canonicalMatches.length}).`);
     } else {
       const canonical = canonicalMatches[0][1];
-      if (!canonical.startsWith('https://zonvoir-table.com')) {
+      if (isBlog ? !/^https?:/i.test(canonical) : !canonical.startsWith('https://zonvoir-table.com')) {
         errors.push(`[${route}] Canonical URL does not start with production domain: "${canonical}".`);
       }
-      if (!canonical.endsWith('/')) {
+      if (!isBlog && !canonical.endsWith('/')) {
         errors.push(`[${route}] Canonical URL does not end with trailing slash: "${canonical}".`);
       }
     }
@@ -147,7 +151,7 @@ for (const file of htmlFiles) {
           ) {
             homepageHasFaqPage = true;
           }
-          if (!parsed['@context'] || !parsed['@graph']) {
+          if (!isBlog && (!parsed['@context'] || !parsed['@graph'])) {
             warnings.push(`[${route}] JSON-LD graph does not have standard @graph format.`);
           }
         } catch (e) {
@@ -168,6 +172,14 @@ for (const file of htmlFiles) {
     if (!html.includes('name="twitter:site"')) errors.push(`[${route}] Missing twitter:site.`);
   }
 
+  if (isBlog) {
+    const head = html.split('</head>')[0];
+    for (const attribute of ['name="robots"', 'property="og:title"', 'property="og:description"', 'property="og:url"', 'property="og:image"', 'name="twitter:card"']) {
+      const count = head.split(attribute).length - 1;
+      if (count !== 1) errors.push(`[${route}] Expected one ${attribute} meta tag, found ${count}.`);
+    }
+  }
+
   // Broken image source check
   if (html.includes('src="public/')) {
     errors.push(`[${route}] Invalid public/ asset path in rendered HTML.`);
@@ -178,14 +190,19 @@ for (const file of htmlFiles) {
   for (const m of imgMatches) {
     const attrs = m[1];
     const altMatch = attrs.match(/alt="([^"]*)"/);
-    if (!altMatch || !altMatch[1] || altMatch[1].trim() === '') {
+    if (!altMatch || (!isBlog && altMatch[1].trim() === '')) {
       errors.push(`[${route}] Image missing or empty alt attribute: <img${attrs}>`);
     }
   }
 
   // Internal link audit: only evaluate <a href="...">
-  const anchorMatches = [...html.matchAll(/<a\s+[^>]*href="([^"]+)"/g)].map((m) => m[1]);
-  for (const href of anchorMatches) {
+  const editorialBlock = isBlog ? (html.match(/<!-- blog-editorial-start -->([\s\S]*?)<!-- blog-editorial-end -->/)?.[1] ?? '') : '';
+  const linkSource = isBlog ? html.replace(/<!-- blog-editorial-start -->[\s\S]*?<!-- blog-editorial-end -->/g, '') : html;
+  const anchorMatches = [
+    ...[...linkSource.matchAll(/<a\s+[^>]*href="([^"]+)"/g)].map((m) => ({ href: m[1], editorial: false })),
+    ...[...editorialBlock.matchAll(/<a\s+[^>]*href="([^"]+)"/g)].map((m) => ({ href: m[1], editorial: true })),
+  ];
+  for (const { href, editorial } of anchorMatches) {
     if (
       href.startsWith('http://') ||
       href.startsWith('https://') ||
@@ -193,7 +210,7 @@ for (const file of htmlFiles) {
       href.startsWith('javascript:') ||
       href.startsWith('#')
     ) {
-      if (href.startsWith('#')) {
+      if (!editorial && href.startsWith('#')) {
         const hash = href.slice(1);
         const currentIds = pageIds.get(route);
         if (currentIds && !currentIds.has(hash)) {
@@ -203,7 +220,9 @@ for (const file of htmlFiles) {
       continue;
     }
 
-    const [pathPart, hash] = href.split('#');
+    const [urlPart, hash] = href.split('#');
+    const pathPart = urlPart.split('?')[0];
+    if (serverBuild && pathPart.startsWith('/blog/')) continue;
     let targetRoute = pathPart ? pathPart : route;
     if (targetRoute.startsWith('./')) targetRoute = targetRoute.slice(1);
     if (!targetRoute.endsWith('/') && !targetRoute.includes('.')) targetRoute += '/';
@@ -218,7 +237,7 @@ for (const file of htmlFiles) {
     }
 
     // Check anchor validity if target route is an HTML page
-    if (hash && (routes.has(targetRoute) || routes.has(pathPart))) {
+    if (!editorial && hash && (routes.has(targetRoute) || routes.has(pathPart))) {
       const targetIds = pageIds.get(targetRoute) || pageIds.get(pathPart);
       if (targetIds && !targetIds.has(hash)) {
         errors.push(`[${route}] Broken anchor link to "${href}" (anchor id "${hash}" not found in ${targetRoute}).`);

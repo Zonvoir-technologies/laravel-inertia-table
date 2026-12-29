@@ -3,7 +3,11 @@ title: Inline Editing
 description: Edit table cells and Kanban card fields in place with validation, authorization, selectable editor types, and Inertia-powered updates.
 ---
 
-Inline Editing is a premium capability included with **Zonvoir Table Pro**. It lets users update values directly from a table cell or Kanban card without opening a separate form.
+:::tip[Introduced in Zonvoir Table Pro 1.1.0]
+Inline Editing requires **Zonvoir Table Pro**. See the [Pro installation and upgrade guide](/getting-started/installation/#upgrade-for-kanban-and-inline-editing) for the matching core and Vue adapter versions.
+:::
+
+Inline editing lets users update values directly from a table cell or Kanban card.
 
 The same column configuration powers both views. Validation and authorization remain on the server, while successful updates refresh the table through Inertia so the displayed value stays consistent with your backend data.
 
