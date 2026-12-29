@@ -1,9 +1,11 @@
 ---
-title: TypeScript Types & Vue Definitions
-description: TypeScript interface and type definitions exported by the Zonvoir Table Vue 3 adapter for type-safe components and props.
+title: TypeScript Types & Adapter Definitions
+description: TypeScript interface and type definitions exported by the Vue, React, and Svelte adapters for type-safe components and props.
 ---
 
-The Vue adapter exports its table payload types from `@zonvoir/inertia-table-vue`.
+Each frontend adapter exports its full table payload and component types:
+
+<div class="zv-lang-panel" data-zv-lang="vue">
 
 ```ts
 import type {
@@ -14,6 +16,42 @@ import type {
   TableRow,
 } from '@zonvoir/inertia-table-vue';
 ```
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="react">
+
+```ts
+import type {
+  TableAction,
+  TableColumn,
+  TableDefinition,
+  TableProps,
+  TableRef,
+  TableResource,
+  TableRow,
+  TableSlots,
+} from '@zonvoir/inertia-table-react';
+```
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="svelte">
+
+```ts
+import type {
+  TableAction,
+  TableColumn,
+  TableDefinition,
+  TableProps,
+  TableRef,
+  TableResource,
+  TableRow,
+  TableSlots,
+} from '@zonvoir/inertia-table-svelte';
+```
+
+</div>
 
 ## Core payload types
 

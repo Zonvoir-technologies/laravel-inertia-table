@@ -43,7 +43,7 @@ Use this index to jump from namespaces to focused reference pages. The layout is
   <li><a href="/api/builders/"><code>TablePayloadBuilder</code><span>Payload construction.</span></a></li>
   <li><a href="/api/builders/"><code>TablePaginationBuilder</code><span>Paginator execution.</span></a></li>
   <li><a href="/api/payload/"><code>Payload Shape</code><span>Normalized Inertia table transport structure.</span></a></li>
-  <li><a href="/api/frontend-api/"><code>ZonvoirTable</code><span>Vue adapter export.</span></a></li>
+  <li><a href="/api/frontend-api/"><code>ZonvoirTable</code><span>Vue, React, and Svelte adapter export.</span></a></li>
 </ul>
 
 ## Zonvoir\InertiaTablePro\Concerns
@@ -52,10 +52,10 @@ Use this index to jump from namespaces to focused reference pages. The layout is
 
 <ul class="api-list">
   <li><a href="/api/kanban/"><code>HasKanban</code><span>Kanban configuration, view switching, lane pagination, and card mutations.</span></a></li>
-  <li><a href="/api/inline-editing/"><code>Inline Editing</code><span>Editable column configuration, update transport, and Vue event contract.</span></a></li>
+  <li><a href="/api/inline-editing/"><code>Inline Editing</code><span>Editable column configuration, update transport, and frontend event contract.</span></a></li>
   <li><a href="/api/column-reordering/"><code>HasColumnPersistence</code><span>User preference column ordering and persistence trait.</span></a></li>
   <li><a href="/api/column-reordering/#php-service-tablepreferenceservice"><code>TablePreferenceService</code><span>Backend preference persistence service.</span></a></li>
-  <li><a href="/api/column-reordering/#vue-composable-usecolumnpersistence"><code>useColumnPersistence</code><span>Vue persistence composable.</span></a></li>
+  <li><a href="/api/column-reordering/#frontend-hook-usecolumnpersistence"><code>useColumnPersistence</code><span>Column persistence hook / composable.</span></a></li>
 </ul>
 
 ## Zonvoir\InertiaTablePro\Filters

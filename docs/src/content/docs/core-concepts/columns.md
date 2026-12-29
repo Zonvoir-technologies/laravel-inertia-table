@@ -424,7 +424,7 @@ public function columns(): array
 }
 ```
 
-The Vue adapter calculates the number from the row position and the paginator offset, so a paginated table continues its numbering on subsequent pages.
+The frontend adapter calculates the number from the row position and the paginator offset, so a paginated table continues its numbering on subsequent pages.
 
 ---
 ## ActionColumn

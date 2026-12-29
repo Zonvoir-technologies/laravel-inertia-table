@@ -1,16 +1,19 @@
 ---
 title: Translations & Interface Labels
-description: Translate every built-in Vue adapter table label globally or per table.
+description: Translate every built-in Vue, React, and Svelte adapter table label globally or per table.
 ---
 
-Customize every Vue adapter interface label with labels. Supplied values merge with the defaults, so only translate the keys your application needs.
+Customize every frontend adapter interface label with `labels`. Supplied values merge with the defaults, so only translate the keys your application needs.
 
 ## Global translations
 
-Call configureTable once during application setup. Use your own translation helper when your locale changes.
+Call `configureTable` once during application setup. Use your own translation helper when your locale changes.
+
+<div class="zv-lang-panel" data-zv-lang="vue">
 
 ~~~ts
 import { configureTable } from '@zonvoir/inertia-table-vue';
+
 configureTable({
   labels: {
     search: 'Suchen...',
@@ -19,6 +22,40 @@ configureTable({
   },
 });
 ~~~
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="react">
+
+~~~ts
+import { configureTable } from '@zonvoir/inertia-table-react';
+
+configureTable({
+  labels: {
+    search: 'Suchen...',
+    noResults: 'Keine Ergebnisse gefunden.',
+    rowsPerPage: 'Zeilen pro Seite',
+  },
+});
+~~~
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="svelte">
+
+~~~ts
+import { configureTable } from '@zonvoir/inertia-table-svelte';
+
+configureTable({
+  labels: {
+    search: 'Suchen...',
+    noResults: 'Keine Ergebnisse gefunden.',
+    rowsPerPage: 'Zeilen pro Seite',
+  },
+});
+~~~
+
+</div>
 
 ## Per-table labels
 

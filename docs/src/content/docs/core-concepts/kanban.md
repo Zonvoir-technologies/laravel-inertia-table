@@ -95,7 +95,7 @@ class EmployeesTable extends Table
 
 ## Pagination Mode
 
-Kanban lanes use infinite scrolling by default. As a user nears the bottom of a lane, the Vue adapter requests the next page through the existing Inertia visit and merges the returned cards into that lane.
+Kanban lanes use infinite scrolling by default. As a user nears the bottom of a lane, the frontend adapter requests the next page through the existing Inertia visit and merges the returned cards into that lane.
 
 ```php
 Kanban::make()
@@ -126,7 +126,7 @@ Kanban::make()
     ->columnMetric('points', 'sum');
 ```
 
-The backend calculates the metric from the complete filtered lane query, so pagination does not produce partial totals. Supported aggregates are `sum`, `average`, `min`, and `max`. The Vue adapter treats this value as backend-owned and does not infer or recalculate it from the currently loaded cards. Card moves use an Inertia POST by default, matching inline editing: the controller redirects back and the refreshed page props immediately supply the updated metrics while preserving scroll. Set `autoVisit` to `false` to use the JSON transport and manage refreshing from the parent application.
+The backend calculates the metric from the complete filtered lane query, so pagination does not produce partial totals. Supported aggregates are `sum`, `average`, `min`, and `max`. The frontend adapter treats this value as backend-owned and does not infer or recalculate it from the currently loaded cards. Card moves use an Inertia POST by default, matching inline editing: the controller redirects back and the refreshed page props immediately supply the updated metrics while preserving scroll. Set `autoVisit` to `false` to use the JSON transport and manage refreshing from the parent application.
 
 ---
 
@@ -268,13 +268,15 @@ Restrict which status transitions are allowable:
 
 ## Frontend Customization & Slots
 
-The Vue `Table` component exposes dedicated slots to customize any part of the Kanban board:
+The `Table` / `ZonvoirTable` component exposes dedicated slots, render props, and Svelte snippets to customize any part of the Kanban board:
+
+<div class="zv-lang-panel" data-zv-lang="vue">
 
 ```vue
 <template>
   <Table :table="table">
     <!-- Custom card rendering -->
-    <template #kanban-card="{ card, column }">
+    <template #kanban-card="{ card }">
       <div class="custom-card p-4 rounded bg-white shadow">
         <h3>{{ card.title }}</h3>
         <p>{{ card.description }}</p>
@@ -290,21 +292,74 @@ The Vue `Table` component exposes dedicated slots to customize any part of the K
     </template>
 
     <!-- Custom empty state -->
-    <template #kanban-empty="{ column }">
+    <template #kanban-empty>
       <p class="text-xs text-slate-400">No cards in this column.</p>
     </template>
   </Table>
 </template>
 ```
 
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="react">
+
+```tsx
+<Table
+  table={table}
+  renderKanbanCard={({ card }) => (
+    <div className="custom-card p-4 rounded bg-white shadow">
+      <h3>{card.title}</h3>
+      <p>{card.description}</p>
+    </div>
+  )}
+  renderKanbanHeader={({ column }) => (
+    <div className="flex items-center justify-between">
+      <span className="font-bold">{column.label}</span>
+      <span className="badge">{column.metric}</span>
+    </div>
+  )}
+  renderKanbanEmpty={() => (
+    <p className="text-xs text-slate-400">No cards in this column.</p>
+  )}
+/>
+```
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="svelte">
+
+```svelte
+<Table table={table}>
+  {#snippet renderKanbanCard({ card })}
+    <div class="custom-card p-4 rounded bg-white shadow">
+      <h3>{card.title}</h3>
+      <p>{card.description}</p>
+    </div>
+  {/snippet}
+
+  {#snippet renderKanbanHeader({ column })}
+    <div class="flex items-center justify-between">
+      <span class="font-bold">{column.label}</span>
+      <span class="badge">{column.metric}</span>
+    </div>
+  {/snippet}
+
+  {#snippet renderKanbanEmpty()}
+    <p class="text-xs text-slate-400">No cards in this column.</p>
+  {/snippet}
+</Table>
+```
+
+</div>
+
 ### Available Kanban Slots
 
-| Slot Name | Props | Description |
-| --- | --- | --- |
-| `#kanban` | `kanban`, `table`, `tableApi` | Replaces the entire Kanban board component. |
-| `#kanban-column` | `column`, `cards` | Replaces an individual column. |
-| `#kanban-header` | `column` | Customizes column header. |
-| `#kanban-card` | `card`, `column`, `draggable`, `onDragstart` | Customizes individual card layout. |
-| `#kanban-empty` | `column` | Customizes column empty state. |
-| `#kanban-footer` | `column` | Customizes column footer or pagination. |
-| `#view-switcher` | `activeView`, `availableViews`, `setView` | Customizes the Table / Kanban view toggle buttons. |
+| Slot Name | React / Svelte Prop | Props | Description |
+| --- | --- | --- | --- |
+| `kanban` | `renderKanban` | `kanban`, `table`, `tableApi` | Replaces the entire Kanban board component. |
+| `kanban-column` | `renderKanbanColumn` | `column`, `cards` | Replaces an individual column. |
+| `kanban-header` | `renderKanbanHeader` | `column` | Customizes column header. |
+| `kanban-card` | `renderKanbanCard` | `card`, `column`, `draggable`, `onDragstart` | Customizes individual card layout. |
+| `kanban-empty` | `renderKanbanEmpty` | `column` | Customizes column empty state. |
+| `kanban-footer` | `renderKanbanFooter` | `column` | Customizes column footer or pagination. |
+| `view-switcher` | `renderViewSwitcher` | `activeView`, `availableViews`, `setView` | Customizes the Table / Kanban view toggle buttons. |

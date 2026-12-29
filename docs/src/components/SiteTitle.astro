@@ -3,6 +3,7 @@ import config from 'virtual:starlight/user-config';
 import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
 import { Icon, Badge } from '@astrojs/starlight/components';
 import logo from '../assets/logo.svg';
+import FrameworkSwitcher from './FrameworkSwitcher.astro';
 
 const { hasSidebar, siteTitle, siteTitleHref } = Astro.locals.starlightRoute;
 const socialLinks = config.social || [];
@@ -55,6 +56,7 @@ const normalizeBadge = (badge?: DrawerBadge) => {
 <nav class:list={['zv-drawer-nav', { 'zv-docs-nav': hasSidebar }]} aria-label="Mobile">
           {hasSidebar ? (
             <>
+              <FrameworkSwitcher variant="drawer" />
               <a href="https://app.zonvoir-table.com/login" target="_blank" rel="noopener noreferrer">
                 <Icon name="external" /><span>Sign In</span>
               </a>

@@ -1,6 +1,6 @@
 ---
 title: Introduction & Overview
-description: 'A practical overview of the free Zonvoir Table core and optional Pro filters, column persistence, Kanban boards, and inline editing for Laravel and Inertia Vue.'
+description: 'A practical overview of the free Zonvoir Table core and optional Pro filters, column persistence, Kanban boards, and inline editing for Laravel and Inertia (Vue, React, Svelte).'
 ---
 
 <div class="not-content my-8 relative overflow-hidden rounded-2xl border border-[#f05a45]/20 bg-gradient-to-br from-[#fff5f2] via-slate-50/70 to-[#fff0ed] p-6 sm:p-8 md:p-10 shadow-lg shadow-[#f05a45]/5 dark:border-[#f05a45]/25 dark:from-slate-900 dark:via-slate-900/90 dark:to-[#1a0f0d] dark:shadow-black/40" aria-label="Zonvoir Table Overview">
@@ -114,7 +114,7 @@ The free, open-source package is designed for application tables that need to do
 - **[Column visibility](/core-concepts/toggle-columns/) and [sticky columns](/core-concepts/sticky-columns/)** let users scan wide datasets without losing important context.
 - **[Row actions](/core-concepts/row-actions/) and [bulk actions](/core-concepts/bulk-actions/)** provide interactive workflows from the table surface.
 - **[Excel exports](/core-concepts/exports/)** can be limited to filtered rows or selected rows.
-- **[Vue 3 adapter support](/api/frontend-api/)** renders the normalized table payload in Inertia-powered pages.
+- **[First-party Vue 3, React 18/19, and Svelte 5 adapters](/api/frontend-api/)** render the normalized table payload in Inertia-powered pages.
 
 ### What Pro Adds
 
@@ -125,7 +125,7 @@ The free, open-source package is designed for application tables that need to do
 - **[Kanban boards](/core-concepts/kanban/)** with table/Kanban view switching, independently paginated lanes, and authorized card movement and reordering.
 - **[Inline editing](/core-concepts/inline-editing/)** for supported table cells and Kanban card fields with server-side authorization and Laravel validation.
 
-Pro uses the same table definitions and Vue adapter as the core package. See [Installation & Setup](/getting-started/installation/#install-zonvoir-table-pro-paid) for the private Composer installation steps.
+Pro uses the same table definitions and frontend adapters (`@zonvoir/inertia-table-vue`, `@zonvoir/inertia-table-react`, and `@zonvoir/inertia-table-svelte`) as the core package. See [Installation & Setup](/getting-started/installation/#install-zonvoir-table-pro-paid) for the private Composer installation steps.
 
 ## Why It Exists
 
@@ -168,7 +168,9 @@ class UsersTable extends Table
 }
 ```
 
-Render the table payload with the frontend adapter:
+Render the table payload with your selected frontend adapter:
+
+<div class="zv-lang-panel" data-zv-lang="vue">
 
 ```vue
 <script setup lang="ts">
@@ -184,13 +186,41 @@ const props = defineProps<{
 </template>
 ```
 
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="react">
+
+```tsx
+import { ZonvoirTable, type TableResource } from '@zonvoir/inertia-table-react';
+
+export default function UsersIndex({ users }: { users: TableResource }) {
+  return <ZonvoirTable table={users} />;
+}
+```
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="svelte">
+
+```svelte
+<script lang="ts">
+  import { ZonvoirTable, type TableResource } from '@zonvoir/inertia-table-svelte';
+
+  let { users }: { users: TableResource } = $props();
+</script>
+
+<ZonvoirTable table={users} />
+```
+
+</div>
+
 ## Core Idea
 
 Define table behavior once on the backend, then send a stable payload to the frontend. Laravel owns the data and query rules. The adapter owns rendering and browser interaction.
 
 ## Next Steps
 
-- Check [Requirements](/getting-started/requirements/) for supported PHP, Laravel, and Vue versions.
+- Check [Requirements](/getting-started/requirements/) for supported PHP, Laravel, Vue, React, and Svelte versions.
 - Follow [Installation](/getting-started/installation/) to install the Composer and npm packages.
-- Read [Basic Usage](/core-concepts/basic-usage/) to configure your first table controller and Vue page.
+- Read [Basic Usage](/core-concepts/basic-usage/) to configure your first table controller and frontend page.
 - Explore [Table Generation](/core-concepts/generate-tables/) to scaffold table classes with Artisan.

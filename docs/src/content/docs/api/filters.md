@@ -1,6 +1,6 @@
 ---
 title: Filters API Reference
-description: Complete PHP and Vue API reference for Zonvoir Table filters, including Filter base class, typed filters, Clause enum, and frontend filter helpers.
+description: Complete PHP and frontend API reference for Zonvoir Table filters, including Filter base class, typed filters, Clause enum, and Vue/React/Svelte filter helpers.
 ---
 
 :::tip[Zonvoir Table Pro Feature]
@@ -154,7 +154,7 @@ This API reference covers the commercial **Zonvoir Table Pro** package.
     <div class="api-method-body">
       <p><strong>Signature</strong></p>
       <pre><code>public function component(string $component): static</code></pre>
-      <p>Specify the name of a custom Vue component used to render the filter editor.</p>
+      <p>Specify the name of a custom frontend component used to render the filter editor.</p>
     </div>
   </details>
 </div>
@@ -396,9 +396,11 @@ This API reference covers the commercial **Zonvoir Table Pro** package.
 
 ---
 
-## Frontend Vue API Reference
+## Frontend Adapter API Reference
 
-Filter components and composables are exported directly by `@zonvoir/inertia-table-vue`:
+Filter components and helpers are exported directly by `@zonvoir/inertia-table-vue`, `@zonvoir/inertia-table-react`, and `@zonvoir/inertia-table-svelte`:
+
+<div class="zv-lang-panel" data-zv-lang="vue">
 
 ```ts
 import {
@@ -419,6 +421,54 @@ import {
 } from '@zonvoir/inertia-table-vue';
 ```
 
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="react">
+
+```ts
+import {
+  setClauseSymbols,
+  getClauseSymbol,
+  resetClauseSymbols,
+  useTableFilters,
+  TableFilterButton,
+  TableFilterDrawer,
+  TableFilterHeader,
+  TableFilterPanel,
+  ActiveFilters,
+  TextFilter,
+  NumericFilter,
+  SetFilter,
+  DateFilter,
+  BooleanFilter,
+} from '@zonvoir/inertia-table-react';
+```
+
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="svelte">
+
+```ts
+import {
+  setClauseSymbols,
+  getClauseSymbol,
+  resetClauseSymbols,
+  useTableFilters,
+  TableFilterButton,
+  TableFilterDrawer,
+  TableFilterHeader,
+  TableFilterPanel,
+  ActiveFilters,
+  TextFilter,
+  NumericFilter,
+  SetFilter,
+  DateFilter,
+  BooleanFilter,
+} from '@zonvoir/inertia-table-svelte';
+```
+
+</div>
+
 ### Methods
 
 | Function | Signature | Description |
@@ -426,17 +476,17 @@ import {
 | `setClauseSymbols()` | `(symbols: Record<string, string>) => void` | Register custom symbols for filter clauses in header pills. |
 | `getClauseSymbol()` | `(key: string) => string \| undefined` | Retrieve the symbol configured for a clause. |
 | `resetClauseSymbols()` | `() => void` | Clear custom clause symbols and restore default labels. |
-| `useTableFilters()` | `(table, options?) => UseTableFiltersReturn` | Filter management composable powering table filter states. |
+| `useTableFilters()` | `(table, options?) => UseTableFiltersReturn` | Filter management helper powering table filter states. |
 
 ### Filter Slots
 
 | Slot | Scope Props | Description |
 | --- | --- | --- |
-| `filter-button` | `table`, `open`, `toggle`, `table-api` | Replaces the filter toggle button in the toolbar. |
-| `filter-panel` | `table`, `open`, `close`, `table-api` | Replaces the entire slide-out filter panel / sidebar container. |
-| `filters` | `table`, `open`, `close`, `layout`, `table-api` | Container wrapper slot around `filter-panel`. |
-| `filter-header` | `table`, `open`, `close`, `table-api` | Replaces the horizontal filter bar in header layout. |
+| `filter-button` | `table`, `open`, `toggle`, `tableApi` | Replaces the filter toggle button in the toolbar. |
+| `filter-panel` | `table`, `open`, `close`, `tableApi` | Replaces the entire slide-out filter panel / sidebar container. |
+| `filters` | `table`, `open`, `close`, `layout`, `tableApi` | Container wrapper slot around `filter-panel`. |
+| `filter-header` | `table`, `open`, `close`, `tableApi` | Replaces the horizontal filter bar in header layout. |
 | `filter(attribute)` | `filter`, `value`, `update`, `table`, `close` | Replaces the editor input for a specific filter attribute. |
 
-For detailed examples, see the [Vue Slots Guide](/advanced/slots/#filter-slots).
+For detailed examples, see the [Slots Guide](/advanced/slots/#filter-slots).
 

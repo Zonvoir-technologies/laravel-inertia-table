@@ -8,6 +8,8 @@ Zonvoir Table uses Tailwind CSS and exposes two customization paths:
 1. Target the stable zt-* selectors in your stylesheet.
 2. Pass classes through config.classes when you want to extend the defaults for one table.
 
+<div class="zv-lang-panel" data-zv-lang="vue">
+
 ~~~vue
 <ZonvoirTable
   :table="employees"
@@ -20,11 +22,29 @@ Zonvoir Table uses Tailwind CSS and exposes two customization paths:
 />
 ~~~
 
+</div>
+
+<div class="zv-lang-panel" data-zv-lang="react svelte">
+
+~~~tsx
+<ZonvoirTable
+  table={employees}
+  config={{
+    classes: {
+      root: 'rounded-2xl border-indigo-200 shadow-lg',
+      headerCell: 'bg-indigo-50 text-indigo-950',
+    },
+  }}
+/>
+~~~
+
+</div>
+
 Configured classes are merged with the adapter defaults, so the built-in zt-* hooks remain available.
 
 ## Available CSS classes
 
-These are all stable zt-* selectors rendered by the current Vue adapter.
+These are all stable zt-* selectors rendered by the Vue, React, and Svelte adapters.
 
 ### General classes
 
