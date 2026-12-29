@@ -1,0 +1,168 @@
+---
+import { Icon } from '@astrojs/starlight/components';
+import { isBlogSsr } from '../../lib/blog/api';
+import { recentPosts } from '../../lib/blog/recent';
+
+const live = isBlogSsr();
+const posts = live ? [] : await recentPosts().catch(() => []);
+---
+
+{(live || posts.length > 0) && (
+  <section class="home-recent" aria-labelledby="home-recent-title" data-live-recent={live ? '' : undefined}>
+    <div class="recent-header">
+      <h2 id="home-recent-title">Recent blog posts</h2>
+      <a href="/blog/" class="recent-all">View all posts <Icon name="right-arrow" aria-hidden="true" /></a>
+    </div>
+    <div class="recent-grid" data-recent-grid hidden={posts.length === 0}>
+      {[...posts, ...(live ? [null] : [])].map((post) => {
+        const Card = post ? 'article' : 'template';
+
+        return (
+          <Card class="recent-card">
+            {post?.image && <img src={post.image.url} alt={post.image.alt} width="640" height="360" loading="lazy" decoding="async" />}
+            <div class="recent-card-body">
+              <time datetime={post?.date}>{post?.dateLabel}</time>
+              <h3><a href={post?.href}>{post?.title}</a></h3>
+              <p>{post?.excerpt}</p>
+            </div>
+          </Card>
+        );
+      })}
+    </div>
+  </section>
+)}
+
+<script>
+  import { blogSlugPattern } from '../../lib/blog/api';
+  import type { RecentPost } from '../../lib/blog/recent';
+
+  const section = document.querySelector<HTMLElement>('[data-live-recent]');
+  const grid = section?.querySelector<HTMLElement>('[data-recent-grid]');
+  const template = grid?.querySelector('template');
+
+  if (section && grid && template) {
+    const targetSection = section;
+    const target = grid;
+    const cardTemplate = template;
+    void fetch('/blog/recent.json', { signal: AbortSignal.timeout(5000) })
+      .then(async (response) => {
+        if (!response.ok) {
+          targetSection.hidden = true;
+          return;
+        }
+        const posts: RecentPost[] = await response.json();
+        for (const post of posts.slice(0, 3)) {
+          const card = document.createElement('article');
+          for (const { name, value } of cardTemplate.attributes) card.setAttribute(name, value);
+          card.append(cardTemplate.content.cloneNode(true));
+
+          const link = card.querySelector('a');
+          const time = card.querySelector('time');
+          const excerpt = card.querySelector('p');
+          const slugMatch = post.href.match(/^\/blog\/([^/]+)\/$/);
+          if (!link || !time || !excerpt || !slugMatch || !blogSlugPattern.test(slugMatch[1])) continue;
+
+          link.href = post.href;
+          link.textContent = post.title;
+          time.dateTime = post.date;
+          time.textContent = post.dateLabel;
+          excerpt.textContent = post.excerpt;
+
+          if (post.image && /^https?:\/\//i.test(post.image.url)) {
+            const image = document.createElement('img');
+            image.src = post.image.url;
+            image.alt = post.image.alt;
+            image.loading = 'lazy';
+            image.decoding = 'async';
+            image.width = 640;
+            image.height = 360;
+            card.prepend(image);
+          }
+          target.append(card);
+        }
+        const hasCards = Boolean(target.querySelector('article'));
+        target.hidden = !hasCards;
+        targetSection.hidden = !hasCards;
+      })
+      .catch(() => {
+        targetSection.hidden = true;
+      });
+  }
+</script>
+
+<style>
+  .home-recent {
+    border-top: 1px solid var(--sl-color-gray-5);
+    margin-block: clamp(2.25rem, 5vw, 4.5rem) 1rem;
+    padding-block: clamp(1.35rem, 3vw, 2.5rem);
+  }
+
+  .recent-header {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .65rem 1rem;
+    justify-content: space-between;
+    margin-bottom: 1.15rem;
+  }
+
+  .home-recent .recent-header h2 {
+    color: var(--sl-color-white);
+    font-family: var(--zv-font-heading);
+    font-size: clamp(1.65rem, 3vw, 2.5rem);
+    font-weight: 750;
+    letter-spacing: -.035em;
+    line-height: 1.12;
+    margin: 0;
+  }
+
+  .recent-all {
+    align-items: center;
+    border: 1px solid var(--zv-line);
+    border-radius: .55rem;
+    color: var(--sl-color-accent-high);
+    display: inline-flex;
+    font-size: .88rem;
+    font-weight: 650;
+    gap: .5rem;
+    margin: 0;
+    padding: .45rem .72rem;
+    text-decoration: none;
+  }
+
+  .recent-all:hover { background: var(--sl-color-accent-low); }
+
+  .recent-grid:not([hidden]) {
+    display: grid;
+    gap: clamp(.85rem, 2vw, 1.35rem);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  }
+
+  .recent-card {
+    background: var(--zv-surface);
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: .85rem;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .recent-card:hover, .recent-card:focus-within { border-color: var(--sl-color-accent); }
+  .recent-card :global(img) { aspect-ratio: 16 / 9; display: block; height: auto; object-fit: cover; width: 100%; }
+  .recent-card-body { padding: 1rem 1.1rem; }
+  .recent-card-body time { color: var(--sl-color-gray-3); font-size: .8rem; }
+  .home-recent .recent-card-body h3 { font-size: 1.25rem; line-height: 1.25; margin: .3rem 0 .4rem; overflow-wrap: anywhere; }
+  .recent-card-body a { color: var(--sl-color-white); text-decoration: none; }
+  .recent-card-body a:hover { text-decoration: underline; text-underline-offset: .15em; }
+  .recent-card-body a::after { content: ''; inset: 0; position: absolute; }
+  .home-recent .recent-card-body p {
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    color: var(--sl-color-gray-2);
+    display: -webkit-box;
+    font-size: .88rem;
+    line-height: 1.55;
+    margin: 0;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+</style>

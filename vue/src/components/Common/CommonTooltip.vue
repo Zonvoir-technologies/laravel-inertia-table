@@ -3,6 +3,7 @@ import {
   computed,
   nextTick,
   onBeforeUnmount,
+  onMounted,
   ref,
   type ComputedRef,
   type Ref,
@@ -110,8 +111,10 @@ onBeforeUnmount((): void => {
   window.removeEventListener('resize', handleResize)
 })
 
-window.addEventListener('scroll', handleScroll, true)
-window.addEventListener('resize', handleResize)
+onMounted((): void => {
+  window.addEventListener('scroll', handleScroll, true)
+  window.addEventListener('resize', handleResize)
+})
 </script>
 
 <template>

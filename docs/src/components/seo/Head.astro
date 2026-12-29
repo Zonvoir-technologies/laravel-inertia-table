@@ -7,6 +7,16 @@ const { id, head } = Astro.locals.starlightRoute;
 const cleanSlug = id ? id.replace(/^\/+|\/+$/g, '').replace(/\.(md|mdx)$/, '') : '';
 const isHome = cleanSlug === '' || cleanSlug === 'index';
 
+const isBlog = Astro.url.pathname.startsWith('/blog/');
+if (isBlog) {
+  for (let index = head.length - 1; index >= 0; index--) {
+    const attrs = head[index].attrs;
+    if (attrs?.name === 'keywords' || (attrs?.property === 'og:image:alt' && !attrs.content)) {
+      head.splice(index, 1);
+    }
+  }
+}
+
 if (isHome) {
   const titleTag = head.find((tag) => tag.tag === 'title');
   if (titleTag && (!titleTag.content || titleTag.content.includes('Zonvoir Table | Zonvoir Table') || titleTag.content === 'Zonvoir Table')) {
@@ -16,4 +26,4 @@ if (isHome) {
 ---
 
 <Default><slot /></Default>
-<StructuredData />
+{!isBlog && <StructuredData />}

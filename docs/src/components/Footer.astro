@@ -2,7 +2,13 @@
 import EditLink from '@astrojs/starlight/components/EditLink.astro';
 import LastUpdated from '@astrojs/starlight/components/LastUpdated.astro';
 import Pagination from '@astrojs/starlight/components/Pagination.astro';
+import RecentPosts from './blog/RecentPosts.astro';
+
+const { id } = Astro.locals.starlightRoute;
+const isHome = id === '' || id === 'index';
 ---
+
+{isHome && <RecentPosts />}
 
 <footer class="zv-docs-meta-footer">
   <div class="zv-docs-meta">
