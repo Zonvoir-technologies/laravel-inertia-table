@@ -1,0 +1,38 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import config from 'virtual:starlight/user-config';
+import FrameworkContent from '../../components/FrameworkContent.astro';
+import { frameworkGuides, frameworkNames, frameworks, type Framework } from '../../lib/frameworks';
+
+export async function getStaticPaths() {
+  const entries = await frameworkGuides();
+  const guides = entries.map(({ id }) => `/${id}/`);
+  return entries.flatMap((entry) => frameworks.map((framework) => ({
+    params: { guide: entry.id, framework },
+    props: { entry, framework, guides },
+  })));
+}
+
+interface Props { entry: CollectionEntry<'docs'>; framework: Framework; guides: string[] }
+const { entry, framework, guides } = Astro.props;
+const { Content, headings } = await render(entry);
+const name = frameworkNames[framework];
+const subject = entry.id === 'advanced/typescript' ? 'TypeScript Adapter Types' : entry.data.title;
+const title = `${name} ${subject}`;
+const description = `${name} guide. ${entry.data.description ?? entry.data.title}`;
+type Item = NonNullable<typeof config.sidebar>[number];
+function adaptItem(item: Item): Item {
+  if ('items' in item) return { ...item, items: item.items.map(adaptItem) };
+  if ('slug' in item && guides.includes(`/${item.slug}/`)) {
+    const { slug, ...rest } = item;
+    return { ...rest, label: item.label ?? slug, link: `/${slug}/${framework}/` };
+  }
+  return item;
+}
+const page = {
+  frontmatter: { title, description, pagefind: false },
+  headings,
+  sidebar: config.sidebar?.map(adaptItem),
+};
+---
+<FrameworkContent {framework} {guides} {page}><Content /></FrameworkContent>

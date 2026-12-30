@@ -2358,7 +2358,17 @@ div.header {
   }
 }
 
+@media (min-width: 50rem) {
+  .main-frame:has(main > .content-panel:first-child #_top:not(.hero-title)):has(.pricing-wrapper) {
+    padding-top: 0;
+  }
+}
+
 /* Compact the title panel at the top of every documentation page. */
+main:has(.pricing-wrapper) > .content-panel:first-child:has(#_top:not(.hero-title)) {
+  display: none;
+}
+
 main>.content-panel:first-child {
   padding-block-start: 0.2rem;
   padding-block-end: 0.6rem;
@@ -3505,6 +3515,7 @@ main:has(.zv-legal-page) > .content-panel:first-child h1 {
 }
 
 .zv-switcher-option {
+  text-decoration: none;
   width: 100%;
   display: flex;
   align-items: center;

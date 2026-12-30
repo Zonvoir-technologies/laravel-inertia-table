@@ -18,7 +18,7 @@ Zonvoir Table separates backend table logic (`zonvoir/laravel-inertia-table`) fr
 - **Current repo version**: `1.3.0` (keep verified against release tags and [Requirements](https://zonvoir-table.com/getting-started/requirements/))
 - **Compatibility**: PHP 8.3+, Laravel 11 / 12 / 13, Eloquent ORM, Inertia.js 2.x / 3.x, Vue 3.4+, React 18 / 19, Svelte 5+, Tailwind CSS 3.4+ / 4.0+
 - **Excel/CSV/PDF dependency**: `maatwebsite/excel` (`^3.1|^4.0`); PDF export additionally requires `dompdf/dompdf` (`Excel::DOMPDF`), `mpdf/mpdf` (`Excel::MPDF`), or `tecnickcom/tcpdf` (`Excel::TCPDF`)
-- **Pricing**: Published at https://zonvoir-table.com/#pricing (Open Source: $0 forever; Single Project: $89/year; Unlimited Projects: $269/year; perpetual usage with 1 year of updates — verify current terms on the website)
+- **Pricing**: Published at https://zonvoir-table.com/pricing/ (Open Source: $0 forever; Single Project: $89/year; Unlimited Projects: $269/year; perpetual usage with 1 year of updates — verify current terms on the website)
 - **Built-in AI tooling**: Ships Laravel Boost resources at `resources/boost/guidelines/core.blade.php` and `resources/boost/skills/zonvoir-table-development/SKILL.md`
 - **Component name**: Use `ZonvoirTable`. `Table` and `InertiaTable` are aliases of the same component; prefer `ZonvoirTable` in examples.
 - **Column classes (`Zonvoir\InertiaTable\Columns\*`)**: `TextColumn`, `NumericColumn`, `BooleanColumn`, `BadgeColumn`, `DateColumn`, `DateTimeColumn`, `ImageColumn`, `ActionColumn`, `SerialNumberColumn`

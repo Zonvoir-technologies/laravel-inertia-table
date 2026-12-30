@@ -1,0 +1,56 @@
+---
+import StarlightPage, { type StarlightPageProps } from '@astrojs/starlight/components/StarlightPage.astro';
+import { fromHtml } from 'hast-util-from-html';
+import { toHtml } from 'hast-util-to-html';
+import type { Element, Root } from 'hast';
+import type { Framework } from '../lib/frameworks';
+
+interface Props { framework: Framework; guides: string[]; page: StarlightPageProps }
+const { framework, guides, page } = Astro.props;
+const tree = fromHtml(await Astro.slots.render('default'), { fragment: true });
+
+const visibleIds = new Set<string>();
+
+function selectExamples(parent: Root | Element, visible = true) {
+  parent.children = parent.children.filter((node) => {
+    if (node.type !== 'element') return true;
+    const languages = node.properties.dataZvLang;
+    if (typeof languages === 'string') {
+      if (!languages.split(' ').includes(framework)) {
+        selectExamples(node, false);
+        return false;
+      }
+      delete node.properties.dataZvLang;
+    }
+    if (Array.isArray(node.properties.className) && node.properties.className.includes('expressive-code')) {
+      if (visible) {
+        node.children.unshift(...assets.splice(0));
+      } else {
+        for (const child of node.children) {
+          if (child.type === 'element' && ['link', 'script', 'style'].includes(child.tagName)) assets.push(child);
+        }
+      }
+    }
+    if (!visible) {
+      selectExamples(node, false);
+      return true;
+    }
+    if (typeof node.properties.id === 'string') visibleIds.add(node.properties.id);
+    const href = node.properties.href;
+    if (node.tagName === 'a' && typeof href === 'string' && href.startsWith('/')) {
+      const url = new URL(href, Astro.site);
+      if (url.origin === Astro.site?.origin && guides.includes(url.pathname)) {
+        node.properties.href = url.pathname + framework + '/' + url.search + url.hash;
+      }
+    }
+    selectExamples(node);
+    return true;
+  });
+}
+// Expressive Code emits shared assets only in the first block, which may be filtered out.
+const assets: Element[] = [];
+selectExamples(tree);
+---
+<StarlightPage {...page} headings={page.headings?.filter(({ slug }) => visibleIds.has(slug))}>
+  <Fragment set:html={toHtml(tree)} />
+</StarlightPage>
