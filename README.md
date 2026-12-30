@@ -1,60 +1,89 @@
+<div align="center">
+
 # Zonvoir Table
 
-Expressive Laravel and Inertia Vue tables, keeping query orchestration and presentation tightly integrated.
+[![Tests and build](https://img.shields.io/github/actions/workflow/status/Zonvoir-technologies/laravel-inertia-table/ci.yml?branch=main&label=tests%20%26%20build&logo=github)](https://github.com/Zonvoir-technologies/laravel-inertia-table/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/packagist/v/zonvoir/laravel-inertia-table?color=2563eb)](https://packagist.org/packages/zonvoir/laravel-inertia-table)
+[![Total downloads](https://img.shields.io/packagist/dt/zonvoir/laravel-inertia-table?color=0d9488)](https://packagist.org/packages/zonvoir/laravel-inertia-table)
+[![License](https://img.shields.io/packagist/l/zonvoir/laravel-inertia-table?color=64748b)](https://packagist.org/packages/zonvoir/laravel-inertia-table)
+
+[![Vue](https://img.shields.io/badge/Vue-35976f?logo=vuedotjs&logoColor=white)](https://www.npmjs.com/package/@zonvoir/inertia-table-vue)
+[![React](https://img.shields.io/badge/React-087ea4?logo=react&logoColor=white)](https://www.npmjs.com/package/@zonvoir/inertia-table-react)
+[![Svelte](https://img.shields.io/badge/Svelte-ff3e00?logo=svelte&logoColor=white)](https://www.npmjs.com/package/@zonvoir/inertia-table-svelte)
+
+**Laravel and Inertia tables for Vue, React, and Svelte**
+
+Define queries and columns in Laravel. Render the results with a first-party adapter.
+
+[Installation](#installation) · [Table definition](#backend-table-definition) · [Columns](#columns) · [Dark mode](#dark-mode) · [Custom colors](#custom-dynamic-colors)
+
+</div>
 
 ## Requirements
 
-PHP 8.3+
-Laravel 11, 12, or 13
-Inertia.js 2.x or 3.x
-Vue 3.4+
-Tailwind CSS 3.4+ or 4.0+
+| Dependency | Supported versions |
+| --- | --- |
+| PHP | 8.3+ |
+| Laravel | 11, 12, or 13 |
+| Inertia.js | 2.x or 3.x |
+| Tailwind CSS | 3.4+ or 4.x |
 
 ## Installation
 
-### Standard Installation
-
-Install the Laravel backend package via Composer:
+### 1. Install the Laravel package
 
 ```bash
 composer require zonvoir/laravel-inertia-table
 ```
 
-Install the Vue adapter package via npm:
+### 2. Choose your frontend adapter
 
-```bash
-npm install @zonvoir/inertia-table-vue
-```
+| Framework | Install |
+| --- | --- |
+| **Vue** 3.4+ | `npm install @zonvoir/inertia-table-vue` |
+| **React** and **React DOM** 18 or 19 | `npm install @zonvoir/inertia-table-react` |
+| **Svelte** 5 | `npm install @zonvoir/inertia-table-svelte` |
 
-> **Architecture Note**: Zonvoir Table decouples backend table querying and hydration (`zonvoir/laravel-inertia-table`) from frontend presentation adapters (`@zonvoir/inertia-table-vue`). React and Svelte adapters will be available in future releases. Both packages are version-synchronized.
+Use the matching import in your Inertia page.
 
-Import it in your app:
+| Framework | Import |
+| --- | --- |
+| Vue | `import { ZonvoirTable } from '@zonvoir/inertia-table-vue';` |
+| React | `import { ZonvoirTable } from '@zonvoir/inertia-table-react';` |
+| Svelte | `import { ZonvoirTable } from '@zonvoir/inertia-table-svelte';` |
 
-```ts
-import { ZonvoirTable } from '@zonvoir/inertia-table-vue';
-```
+### 3. Configure Tailwind CSS
 
-Configure Tailwind to scan the package so it generates the utility classes used by the components.
+Configure Tailwind to scan your installed adapter. Keep only the package path for your framework in the examples below.
 
-For Tailwind CSS 4:
+**Tailwind CSS 4**
 
 ```css
 @import "tailwindcss";
 
 @source "../../node_modules/@zonvoir/inertia-table-vue/**/*.{js,vue}";
+@source "../../node_modules/@zonvoir/inertia-table-react/**/*.{js,jsx,ts,tsx}";
+@source "../../node_modules/@zonvoir/inertia-table-svelte";
 ```
 
-For Tailwind CSS 3.4, add the package path to `content` in `tailwind.config.js`:
+<details>
+<summary><strong>Tailwind CSS 3.4</strong></summary>
+
+Add the package path to `content` in `tailwind.config.js`.
 
 ```js
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: [
-    './resources/**/*.{blade.php,js,ts,vue}',
+    './resources/**/*.{blade.php,js,jsx,ts,tsx,vue,svelte}',
     './node_modules/@zonvoir/inertia-table-vue/**/*.{js,vue}',
+    './node_modules/@zonvoir/inertia-table-react/**/*.{js,jsx,ts,tsx}',
+    './node_modules/@zonvoir/inertia-table-svelte/**/*.{js,mjs,svelte}',
   ],
 };
 ```
+
+</details>
 
 ## Backend Table Definition
 
@@ -285,8 +314,16 @@ Example payload:
 
 The table defaults to light mode. Set `config.darkMode` to `'dark'` (or `true`) for dark mode, or to `'system'` to reactively follow `prefers-color-scheme`.
 
+Vue:
+
 ```vue
 <ZonvoirTable :table="users" :config="{ darkMode: 'system' }" />
+```
+
+React and Svelte:
+
+```jsx
+<ZonvoirTable table={users} config={{ darkMode: 'system' }} />
 ```
 
 The adapter uses Tailwind's `dark:` utilities and applies its dark class when the resolved mode is dark.
