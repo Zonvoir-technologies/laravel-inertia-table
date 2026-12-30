@@ -246,6 +246,9 @@ for (const file of htmlFiles) {
   }
 }
 
+// The LLM indexes contain each source guide once with examples for all three frameworks.
+const sourceGuideRoute = (route) => route.replace(/\/(?:react|vue|svelte)\/$/, '/');
+
 // 3. Verify llms.txt
 const llmsPath = path.join(distDir, 'llms.txt');
 if (!fs.existsSync(llmsPath)) {
@@ -269,7 +272,7 @@ if (!fs.existsSync(llmsPath)) {
 
   for (const route of routes) {
     if (route === '/' || route === '/404.html' || route === '/404/') continue;
-    if (!llmsRoutes.has(route)) {
+    if (!llmsRoutes.has(sourceGuideRoute(route))) {
       errors.push(`[llms.txt] Documentation page is not listed in llms.txt: https://zonvoir-table.com${route}`);
     }
   }
@@ -351,7 +354,7 @@ if (!fs.existsSync(llmsFullPath)) {
 
   for (const route of routes) {
     if (excludedFromFull.has(route)) continue;
-    if (!llmsFullContent.includes(`Source: https://zonvoir-table.com${route}\n`)) {
+    if (!llmsFullContent.includes(`Source: https://zonvoir-table.com${sourceGuideRoute(route)}\n`)) {
       errors.push(`[llms-full.txt] Missing documentation page: https://zonvoir-table.com${route}`);
     }
   }

@@ -24,8 +24,14 @@ export interface Post {
   featured_image: { url: string; thumbnail_url?: string; alt: string } | null;
 }
 
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
 export interface Article extends Post {
   html: string;
+  faqs?: FaqItem[] | null;
   seo_title: string | null;
   seo_description: string | null;
   og_title?: string | null;

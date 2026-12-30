@@ -12,34 +12,77 @@ interface Props {
 
 const { article, related, crumbs, published, modified } = Astro.props;
 const html = renderArticle(article.html);
+const publishedDate = published && formatDate(published);
+const updatedDate = modified && formatDate(modified);
+const showUpdate = updatedDate && updatedDate !== publishedDate &&
+  (!published || Date.parse(modified) > Date.parse(published));
 const heroImageUrl = safeHttpUrl(article.featured_image?.url);
+const initials = article.author?.name?.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase();
 ---
 
+<article class="blog-article">
+<header class="blog-article-header">
 <nav aria-label="Breadcrumb" class="blog-breadcrumbs">
   <ol>
-    {crumbs.map(({ name, href }, index) => <li>{index === crumbs.length - 1 ? <span aria-current="page">{name}</span> : <a href={href}>{name}</a>}</li>)}
+    {crumbs.slice(0, -1).map(({ name, href }) => <li><a href={href}>{name}</a></li>)}
   </ol>
 </nav>
-<article class="blog-article">
-  <p class="blog-byline">
-    {article.author?.name && <span>{article.author.name}</span>}
-    {published && <time datetime={published}>{formatDate(published)}</time>}
-    {modified && (!published || modified > published) && <span>Updated <time datetime={modified}>{formatDate(modified)}</time></span>}
-    <span>{article.reading_minutes} min read</span>
-  </p>
-  <p class="blog-intro">{article.excerpt}</p>
+  <h1>{article.title}</h1>
+  {article.excerpt && <p class="blog-intro">{article.excerpt}</p>}
+  <div class="blog-byline">
+    {initials && <span class="blog-avatar" aria-hidden="true">{initials}</span>}
+    <div>
+      {initials && <strong>{article.author.name}</strong>}
+      <div class="blog-dates">
+        {publishedDate && <time datetime={published}>{publishedDate}</time>}
+        {showUpdate && <span>Updated <time datetime={modified}>{updatedDate}</time></span>}
+        <span>{article.reading_minutes} min read</span>
+      </div>
+    </div>
+  </div>
+</header>
   {article.featured_image && heroImageUrl && <img class="blog-hero" src={heroImageUrl} alt={article.featured_image.alt} width="1200" height="630" decoding="async" fetchpriority="high" />}
   <div class="blog-prose" data-blog-prose><!-- blog-editorial-start --><Fragment set:html={html} /><!-- blog-editorial-end --></div>
+  {article.faqs && article.faqs.length > 0 && <section aria-labelledby="blog-faq-heading" class="blog-faqs">
+    <div class="blog-faqs-header">
+      <h2 id="blog-faq-heading">Frequently asked questions</h2>
+    </div>
+    <div class="blog-faq-list">
+      {article.faqs.map((faq) => (
+        <details class="blog-faq-item">
+          <summary>
+            <span>{faq.question}</span>
+            <svg class="blog-faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </summary>
+          <div class="blog-faq-answer">
+            <p>{faq.answer}</p>
+          </div>
+        </details>
+      ))}
+    </div>
+  </section>}
   {(article.category || article.tags.length > 0) && <nav aria-label="Article topics" class="blog-topics">
     {article.category && <a href={`/blog/category/${article.category.slug}/`}>{article.category.name}</a>}
     {article.tags.map((tag) => <a href={`/blog/tag/${tag.slug}/`}>{tag.name}</a>)}
   </nav>}
-  {related.length > 0 && <section aria-labelledby="related-posts" class="blog-related">
-    <h2 id="related-posts">Related articles</h2>
-    <ul>{related.map((post) => <li><a href={postUrl(post)}>{post.title}</a></li>)}</ul>
-  </section>}
   <p><a href="/blog/">All blog posts</a></p>
 </article>
+{related.length > 0 && <aside aria-labelledby="related-posts" class="blog-related">
+    <h2 id="related-posts">Related articles</h2>
+    <ul>{related.map((post) => {
+      const thumbUrl = safeHttpUrl(post.featured_image?.thumbnail_url ?? post.featured_image?.url);
+      return (
+        <li>
+          <a href={postUrl(post)} class="blog-related-link">
+            {thumbUrl && <img class="blog-related-thumb" src={thumbUrl} alt={post.featured_image?.alt ?? ''} width="64" height="64" loading="lazy" decoding="async" />}
+            <span>{post.title}</span>
+          </a>
+        </li>
+      );
+    })}</ul>
+  </aside>}
 
 <script>
   const enhanceCodeBlocks = () => {

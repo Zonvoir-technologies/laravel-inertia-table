@@ -15,6 +15,11 @@ interface Props {
 }
 
 const { listing, categories, search, basePath, taxonomy, slug, staticBuild, title, intro } = Astro.props;
+const topics = categories.length ? categories : [
+  ...new Map(listing.data.flatMap(({ category }) =>
+    category ? [[category.slug, category] as const] : []
+  )).values(),
+];
 const { current_page: current, last_page: last } = listing.meta;
 const pageUrl = (page: number, path = basePath) =>
   (page === 1 ? path : `${path}page/${page}/`) + (search ? '?' + new URLSearchParams({ q: search }) : '');
@@ -42,9 +47,9 @@ const pageLinks = pages.flatMap((page, index): (number | 'gap')[] => {
     </div>
   </div>
   {intro && <p class="blog-intro">{intro}</p>}
-  {categories.length > 0 && <nav class="blog-topics" aria-label="Filter by category">
+  {topics.length > 0 && <nav class="blog-topics" aria-label="Filter by category">
     <a href={pageUrl(1, '/blog/')} aria-current={!taxonomy ? 'page' : undefined}>All posts</a>
-    {categories.map((term) => <a href={pageUrl(1, `/blog/category/${term.slug}/`)} aria-current={taxonomy === 'category' && slug === term.slug ? 'page' : undefined}>{term.name}</a>)}
+    {topics.map((term) => <a href={pageUrl(1, `/blog/category/${term.slug}/`)} aria-current={taxonomy === 'category' && slug === term.slug ? 'page' : undefined}>{term.name}</a>)}
   </nav>}
   <div id="blog-static-results" class="blog-empty" hidden>
     <p id="blog-search-status" role="status"></p>

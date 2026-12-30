@@ -1,4 +1,5 @@
 ---
+import { frameworks, hasFrameworkExamples } from '../../lib/frameworks';
 import Default from '@astrojs/starlight/components/Head.astro';
 import StructuredData from './StructuredData.astro';
 import { siteConfig } from '../../lib/seo/config';
@@ -6,6 +7,9 @@ import { siteConfig } from '../../lib/seo/config';
 const { id, head } = Astro.locals.starlightRoute;
 const cleanSlug = id ? id.replace(/^\/+|\/+$/g, '').replace(/\.(md|mdx)$/, '') : '';
 const isHome = cleanSlug === '' || cleanSlug === 'index';
+
+const selectedFramework = frameworks.find((name) => name === Astro.params.framework);
+const hasVariants = !!selectedFramework || hasFrameworkExamples(Astro.locals.starlightRoute.entry);
 
 const isBlog = Astro.url.pathname.startsWith('/blog/');
 if (isBlog) {
@@ -25,5 +29,24 @@ if (isHome) {
 }
 ---
 
+<script is:inline define:vars={{ choices: frameworks, selectedFramework: selectedFramework ?? null, hasVariants }}>
+  const url = new URL(location.href);
+  const legacy = url.searchParams.get('framework');
+  let framework = selectedFramework || (choices.includes(legacy) ? legacy : null);
+  try {
+    if (framework) localStorage.setItem('zv-docs-frontend', framework);
+    else framework = localStorage.getItem('zv-docs-frontend');
+  } catch {}
+  document.documentElement.dataset.zvFrontend = choices.includes(framework) ? framework : 'vue';
+  if (choices.includes(legacy)) {
+    url.searchParams.delete('framework');
+    if (hasVariants && !selectedFramework) {
+      url.pathname = url.pathname.replace(/\/?$/, '/') + legacy + '/';
+      location.replace(url);
+    } else {
+      history.replaceState(history.state, '', url);
+    }
+  }
+</script>
 <Default><slot /></Default>
 {!isBlog && <StructuredData />}

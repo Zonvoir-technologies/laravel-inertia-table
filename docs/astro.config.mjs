@@ -11,7 +11,7 @@ const blogSsr = (process.env.BLOG_SSR ?? loadEnv('production', process.cwd(), ''
 
 export default defineConfig({
   site,
-  trailingSlash: 'always',
+  trailingSlash: 'ignore',
   ...(blogSsr ? { adapter: node({ mode: 'standalone' }) } : {}),
   vite: {
     plugins: [tailwindcss()],
@@ -41,25 +41,6 @@ export default defineConfig({
       favicon: '/favicon.ico',
       description: 'Build Laravel Inertia tables for Vue, React, and Svelte with a free open-source core and optional Pro filters, column reordering, Kanban boards, and inline editing.',
       head: [
-        {
-          tag: 'script',
-          content: `
-            (() => {
-              var feValid = ['vue', 'react', 'svelte'];
-              var qFe = new URLSearchParams(window.location.search).get('framework');
-              var fe = feValid.indexOf(qFe) !== -1 ? qFe : 'vue';
-              try {
-                if (feValid.indexOf(qFe) !== -1) {
-                  window.localStorage.setItem('zv-docs-frontend', fe);
-                } else {
-                  var sFe = window.localStorage.getItem('zv-docs-frontend');
-                  if (feValid.indexOf(sFe) !== -1) fe = sFe;
-                }
-              } catch (e) {}
-              document.documentElement.dataset.zvFrontend = fe;
-            })();
-          `,
-        },
         {
           tag: 'script',
           attrs: { type: 'module' },

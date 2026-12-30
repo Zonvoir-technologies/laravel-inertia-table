@@ -1,9 +1,16 @@
 ---
+import { frameworks, hasFrameworkExamples } from '../lib/frameworks';
+const route = Astro.locals.starlightRoute;
+const selected = frameworks.find((name) => name === Astro.params.framework);
+const base = selected ? route.id.slice(0, -(selected.length + 1)) : route.id;
+const hasVariants = !!selected || hasFrameworkExamples(route.entry);
+const OptionTag = hasVariants ? 'a' : 'button';
+
 interface Props {
   variant?: 'sidebar' | 'drawer';
 }
 
-const { variant = 'sidebar' } = Astro.props;
+const { variant = 'sidebar' }: Props = Astro.props;
 
 const frontendOptions = [
   { id: 'vue', label: 'Vue' },
@@ -42,12 +49,13 @@ const frontendOptions = [
 
     <div class="zv-switcher-menu" role="listbox" aria-label="Frontend frameworks" hidden>
       {frontendOptions.map((opt) => (
-        <button
-          type="button"
+        <OptionTag
+          href={hasVariants ? `/${base}/${opt.id}/` : undefined}
+          type={hasVariants ? undefined : 'button'}
           class="zv-switcher-option"
           role="option"
           data-value={opt.id}
-          aria-selected={opt.id === 'vue' ? 'true' : 'false'}
+          aria-selected={opt.id === (selected ?? 'vue') ? 'true' : 'false'}
         >
           <span class="zv-switcher-option-left">
             <span class="zv-switcher-icon">
@@ -76,7 +84,7 @@ const frontendOptions = [
           <svg class="zv-switcher-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="20 6 9 17 4 12" />
           </svg>
-        </button>
+        </OptionTag>
       ))}
     </div>
   </zv-stack-dropdown>
@@ -84,18 +92,9 @@ const frontendOptions = [
 
 <script>
   const STORAGE_KEY = 'zv-docs-frontend';
-  const VALID_VALUES = ['vue', 'react', 'svelte'] as const;
 
   const readFramework = (): string => {
-    try {
-      const param = new URLSearchParams(window.location.search).get('framework');
-      if (param && (VALID_VALUES as readonly string[]).includes(param)) return param;
-      const stored = window.localStorage.getItem(STORAGE_KEY);
-      if (stored && (VALID_VALUES as readonly string[]).includes(stored)) return stored;
-    } catch {
-      // Ignore storage restrictions
-    }
-    return 'vue';
+    return document.documentElement.dataset.zvFrontend || 'vue';
   };
 
   const applyFrameworkToDocument = (value: string, persist = true) => {
@@ -122,19 +121,23 @@ const frontendOptions = [
     private menu!: HTMLDivElement;
     private activeIcon!: HTMLElement;
     private activeLabel!: HTMLElement;
-    private options: HTMLButtonElement[] = [];
+    private options: HTMLElement[] = [];
 
     connectedCallback() {
       this.trigger = this.querySelector<HTMLButtonElement>('.zv-switcher-trigger')!;
       this.menu = this.querySelector<HTMLDivElement>('.zv-switcher-menu')!;
       this.activeIcon = this.querySelector<HTMLElement>('[data-zv-active-icon]')!;
       this.activeLabel = this.querySelector<HTMLElement>('[data-zv-active-label]')!;
-      this.options = Array.from(this.querySelectorAll<HTMLButtonElement>('.zv-switcher-option'));
+      this.options = Array.from(this.querySelectorAll<HTMLElement>('.zv-switcher-option'));
 
       this.trigger.addEventListener('click', this.onTriggerClick);
       this.trigger.addEventListener('keydown', this.onKeyDown);
       this.menu.addEventListener('keydown', this.onKeyDown);
-      this.options.forEach((opt) => opt.addEventListener('click', () => this.select(opt.dataset.value!)));
+      this.options.forEach((opt) => {
+        if (!(opt instanceof HTMLAnchorElement)) {
+          opt.addEventListener('click', () => this.select(opt.dataset.value!));
+        }
+      });
       document.addEventListener('click', this.onDocumentClick);
 
       this.syncValue(readFramework());
@@ -198,6 +201,14 @@ const frontendOptions = [
     };
 
     private open() {
+      for (const option of this.options) {
+        if (!(option instanceof HTMLAnchorElement)) continue;
+        const url = new URL(option.href);
+        url.search = location.search;
+        url.searchParams.delete('framework');
+        url.hash = location.hash;
+        option.href = url.href;
+      }
       document.querySelectorAll<ZvStackDropdown>('zv-stack-dropdown').forEach((other) => {
         if (other !== this) other.close();
       });
@@ -213,9 +224,6 @@ const frontendOptions = [
     }
 
     private select(value: string) {
-      const url = new URL(window.location.href);
-      url.searchParams.set('framework', value);
-      window.history.replaceState(window.history.state, '', url);
       applyFrameworkToDocument(value, true);
       this.close();
       this.trigger.focus();

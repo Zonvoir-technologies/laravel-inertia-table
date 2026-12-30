@@ -30,14 +30,24 @@ if (!isHome && cleanSlug !== '404') {
     graph.push(breadcrumbs);
   }
 
-  const article = generateTechArticleSchema(
-    cleanSlug,
-    entry.data.title,
-    entry.data.description,
-    canonicalUrl
-  );
-  if (article) {
-    graph.push(article);
+  if (cleanSlug === 'pricing') {
+    graph.push({
+      '@type': 'WebPage',
+      '@id': canonicalUrl,
+      url: canonicalUrl,
+      name: entry.data.title,
+      description: entry.data.description,
+      about: { '@id': `${siteConfig.siteUrl}/#software` },
+      isPartOf: { '@id': `${siteConfig.siteUrl}/#website` },
+    });
+  } else {
+    const article = generateTechArticleSchema(
+      cleanSlug,
+      entry.data.title,
+      entry.data.description,
+      canonicalUrl
+    );
+    if (article) graph.push(article);
   }
 }
 
