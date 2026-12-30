@@ -57,11 +57,27 @@ try {
   if ((segments.length && !taxonomy && !articleSlug) || page < 1 || (pageMatch && page === 1)) throw new BlogApiError(404);
   if (articleSlug) {
     article = (await api<{ data: Article }>(`posts/${articleSlug}`)).data;
-    const category = article.category?.slug;
+    const { category, tags } = article;
+    const tagSlugs = new Set(tags.map(tag => tag.slug));
+    const paths = tags.map(tag => `tags/${tag.slug}/posts`);
+    if (category) paths.push(`categories/${category.slug}/posts`);
     const candidates = Astro.isPrerendered
-      ? (await postsForStaticBuild()).filter((post) => !category || post.category?.slug === category)
-      : await api<Listing<Post>>('posts', { per_page: 4, ...(category ? { category } : {}) }).then((items) => items.data).catch(() => []);
-    related = candidates.filter((post) => post.slug !== articleSlug).slice(0, 3);
+      ? await postsForStaticBuild()
+      : (await Promise.all(paths.map(path =>
+          api<Listing<Post>>(path, { per_page: 4 }).then(items => items.data).catch(() => [])
+        ))).flat();
+    const unique = new Map(candidates.map(post => [post.slug, post]));
+    unique.delete(article.slug);
+    related = [...unique.values()]
+      .map(post => ({
+        post,
+        score: post.tags.filter(tag => tagSlugs.has(tag.slug)).length
+          + (category && post.category?.slug === category.slug ? 1 : 0),
+      }))
+      .filter(item => item.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 3)
+      .map(item => item.post);
   } else if (Astro.isPrerendered) {
     const posts = await postsForStaticBuild();
     const matches = posts.filter(matchesTerm);
@@ -121,6 +137,18 @@ const articleSchema = article
   ? customSchema && typeof customSchema === 'object' && !Array.isArray(customSchema)
     ? customSchema : blogPosting(article, config)
   : undefined;
+const faqSchema = article?.faqs?.length ? {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: article.faqs.map(({ question, answer }) => ({
+    '@type': 'Question',
+    name: question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: answer,
+    },
+  })),
+} : undefined;
 const rssUrl = new URL('/blog/rss.xml', site).href;
 const documentTitle = blogDocumentTitle(seoTitle, config.site_name, page);
 ---
@@ -151,7 +179,7 @@ const documentTitle = blogDocumentTitle(seoTitle, config.site_name, page);
     ...(article?.author?.name ? [{ tag: 'meta' as const, attrs: { name: 'author', content: article.author.name } }] : []),
     ...(seo?.published ? [{ tag: 'meta' as const, attrs: { property: 'article:published_time', content: seo.published } }] : []),
     ...(seo?.modified ? [{ tag: 'meta' as const, attrs: { property: 'article:modified_time', content: seo.modified } }] : []),
-    ...[breadcrumb, articleSchema].flatMap((schema) => schema
+    ...[breadcrumb, articleSchema, faqSchema].flatMap((schema) => schema
       ? [{ tag: 'script' as const, attrs: { type: 'application/ld+json' }, content: serializeJsonLd(schema) }]
       : []),
   ],

@@ -14,7 +14,7 @@ const posts = live ? [] : await recentPosts().catch(() => []);
       <a href="/blog/" class="recent-all">View all posts <Icon name="right-arrow" aria-hidden="true" /></a>
     </div>
     <div class="recent-grid" data-recent-grid hidden={posts.length === 0}>
-      {[...posts, ...(live ? [null] : [])].map((post) => {
+      {[...posts.slice(0, 3), ...(live ? [null] : [])].map((post) => {
         const Card = post ? 'article' : 'template';
 
         return (
@@ -135,7 +135,7 @@ const posts = live ? [] : await recentPosts().catch(() => []);
   .recent-grid:not([hidden]) {
     display: grid;
     gap: clamp(.85rem, 2vw, 1.35rem);
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(17rem, 30%)), 1fr));
   }
 
   .recent-card {
